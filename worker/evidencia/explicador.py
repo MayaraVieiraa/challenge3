@@ -17,7 +17,7 @@ import re
 from . import guardas as g
 from .prompts import SYSTEM_PROMPT_LEGAL, build_rag_prompt
 
-MODELO_GERACAO = 'qwen3:8b-q8_0'
+MODELO_GERACAO = 'qwen3:8b'  # Q4_K_M: a q8_0 (~9 GB) não cabe no orçamento do worker (docs/agentes/arquitetura.md, seção 6)
 # num_ctx 16384: o maior prompt (6 fontes, artigos longos) passa de 10 mil tokens; com 8192 o Ollama cortaria o início.
 OPCOES_GERACAO = dict(temperature=0, seed=42, num_predict=1200, num_ctx=16384)
 ACOES_COM_BUSCA = ('responder', 'orientar_sem_aconselhar')
