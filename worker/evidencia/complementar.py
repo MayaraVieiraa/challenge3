@@ -210,3 +210,5 @@ def montar_revisao(pedido, resposta, saida, encontradas, max_fontes=None):
                 normas_faltantes=[dict(f, encontrada=fonte is not None, entregue=fonte is not None and id(fonte) in entregues)
                                   for f, fonte in encontradas],
                 pedido_sha256=_hash(pedido['modelo'], pedido['opcoes'], mensagens))
+
+

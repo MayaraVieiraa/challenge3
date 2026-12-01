@@ -91,7 +91,7 @@ def main():
         for p in novos:
             f.write(json.dumps(p, ensure_ascii=False) + '\n')
     for nome in ('duas_etapas.py', 'prompt_juridico.py'):
-        shutil.copyfile(ROOT / 'worker/evidencia' / nome, dataset / nome)
+        shutil.copyfile(ROOT / 'src/integracao' / nome, dataset / nome)
     (dataset / 'dataset-metadata.json').write_text(json.dumps(dict(
         title=dataset_nome, id=f'{USUARIO_KAGGLE}/{dataset_nome}', licenses=[dict(name='unknown')],
         description=('Pedidos privados de geração do LexIA em duas etapas (escolha de até 2 fontes e redação), com o '

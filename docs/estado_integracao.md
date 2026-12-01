@@ -180,7 +180,7 @@ Nas gerações v1, v3, v3.1 e v3.2, o modelo citou de memória 9 leis que não e
 
 ## Atualização de 2026-11-22 (noite): avaliação da base de precedentes (notebook 06) e quadros de dados
 
-**Notebook `06_avaliacao_recuperacao_precedentes`** (`avaliacao/scripts/criar_notebook_precedentes_06.py`, `src/precedentes/avaliacao.py`). Ele leva cerca de 80 minutos na CPU, sobretudo por causa do reranker.
+**Notebook `06_avaliacao_recuperacao_precedentes`** (`avaliacao/scripts/criar_notebook_precedentes_06.py`, `worker/evidencia/precedentes/avaliacao.py`). Ele leva cerca de 80 minutos na CPU, sobretudo por causa do reranker.
 
 **Gabarito A, especialista:** 7 perguntas reais em que o advogado apontou o precedente que faltou.
 - Com a busca híbrida + reranker, ficam em 1º as Súmulas 338, 276, 378 e 6 e o Tema 58. Na base de jurisprudência, eram da 8ª à 3.370ª posição.
@@ -215,7 +215,7 @@ Nas gerações v1, v3, v3.1 e v3.2, o modelo citou de memória 9 leis que não e
 
 ## Atualização de 2026-11-22 (noite): base de precedentes do TST, notebooks 00 a 05
 
-Pasta `notebooks/05_docs_precedentes/`, com os notebooks 00 a 05 executados e o `README.md`. **Os notebooks da pasta ainda não foram commitados, a pedido da usuária.** O código, os scripts geradores e os relatórios estão no Git (commits `57d1fe9` e `a0f314a`).
+Pasta `avaliacao/notebooks/05_docs_precedentes/`, com os notebooks 00 a 05 executados e o `README.md`. **Os notebooks da pasta ainda não foram commitados, a pedido da usuária.** O código, os scripts geradores e os relatórios estão no Git (commits `57d1fe9` e `a0f314a`).
 
 | Notebook | O que faz | Resultado |
 |---|---|---|
@@ -256,7 +256,7 @@ A notícia do cancelamento de 36 enunciados não é fonte oficial. Ela vira aler
 - **Caput antes dos itens:** passou a se repetir em cada trecho por item (OJ 225 da SBDI-1).
 - **Hashes:** o JSONL é gravado com LF, e o hash é calculado sobre os bytes.
 
-**Busca por palavras** (`src/precedentes/normalizacao.py`, versão `normalizacao-lexica-v1`):
+**Busca por palavras** (`worker/evidencia/precedentes/normalizacao.py`, versão `normalizacao-lexica-v1`):
 - **Onde vale:** só no índice e na pergunta. O texto guardado e entregue ao modelo continua o oficial.
 - **Normalizações:**
   - "§" vira "paragrafo" e "art." vira "artigo";
@@ -285,7 +285,7 @@ A medida que vale, com gabarito, fica no notebook 06.
 **Como reproduzir:**
 1. PDFs em `dados/raw/precedentes/`, fora do Git. O hash de cada um está em `dados/relatorios/precedentes/auditoria/inventario_documentos.csv`.
 2. `python avaliacao/scripts/criar_notebook_precedentes_00.py`, `avaliacao/scripts/criar_notebooks_precedentes_01_03.py` e `avaliacao/scripts/criar_notebooks_precedentes_04_05.py`.
-3. Executar na ordem, de 00 a 05, com `python avaliacao/scripts/executar_notebook_integracao.py notebooks/05_docs_precedentes/<notebook>.ipynb`. O 05 precisa do Postgres no Docker. Os vetores levam cerca de 9 minutos na CPU e depois ficam em cache, em `dados/processed/precedentes/vetores_bge_m3.npy`.
+3. Executar na ordem, de 00 a 05, com `python avaliacao/scripts/executar_notebook_integracao.py avaliacao/notebooks/05_docs_precedentes/<notebook>.ipynb`. O 05 precisa do Postgres no Docker. Os vetores levam cerca de 9 minutos na CPU e depois ficam em cache, em `dados/processed/precedentes/vetores_bge_m3.npy`.
 4. A cadeia confere os hashes: o 04 confere o JSONL do 03, e o 05 confere os trechos do 04. Se o texto mudar, nasce uma nova versão de `lex_precedentes`, e a anterior passa a `substituido`.
 
 ## Atualização de 2026-11-22: geração v3 medida (notebook 06, seção 6)
@@ -341,7 +341,7 @@ A Emenda Constitucional nº 141, de 16/10/2026, mudou o art. 7º da CF. A base d
 
 **Onde está registrado:**
 - Script: `avaliacao/scripts/atualizar_legislacao_ec141.py`. Ele é idempotente; `--verificar` confere os hashes.
-- Transcrição: `data/atualizacoes_legislacao/ec_141_2026/ec_141_2026.md`. O PDF do Planalto é só imagem, por isso a transcrição foi manual.
+- Transcrição: `dados/atualizacoes_legislacao/ec_141_2026/ec_141_2026.md`. O PDF do Planalto é só imagem, por isso a transcrição foi manual.
 - Relatório: `dados/relatorios/legislacao/atualizacoes/ec_141_2026.json`.
 
 **Atenção:**
@@ -388,7 +388,7 @@ Um advogado revisor avaliou às cegas 25 das 111 respostas do Qwen (sorteadas co
 - **Base de precedentes:** súmulas, OJs e temas de recursos repetitivos do TST vão para uma **terceira base**, `lex_precedentes`, e não para a de jurisprudência.
   - **Teste de ranking com BGE-M3:** misturada aos 303 mil chunks de acórdãos, a súmula certa ficou além da 100ª posição em 4 de 5 perguntas. Os textos das súmulas foram digitados de memória, só para o teste.
   - **Por que separar:** anexar também exigiria validar de novo o dataset congelado e quebraria a reprodutibilidade dos notebooks 01, 04 e 05.
-  - **Pasta:** `notebooks/05_docs_precedentes/`, com 00 introdução, 01 auditoria, 02 EDA, 03 limpeza e estruturação, 04 chunking, 05 embeddings e indexação, 06 avaliação da recuperação. Não renumerar as pastas 03 e 04.
+  - **Pasta:** `avaliacao/notebooks/05_docs_precedentes/`, com 00 introdução, 01 auditoria, 02 EDA, 03 limpeza e estruturação, 04 chunking, 05 embeddings e indexação, 06 avaliação da recuperação. Não renumerar as pastas 03 e 04.
   - **Documentos:** recebidos, em `dados/raw/precedentes/`. Os notebooks 00 a 05 estão prontos (ver a seção da noite de 2026-11-22).
 
 **Como reproduzir:**
@@ -431,7 +431,7 @@ As três configurações RAG + LLM usam o mesmo modelo, as mesmas opções e o m
 2. Subir o dataset e o kernel (`lexia-comparacao-rag-basico[-jur]`) e esperar a geração.
 3. `julgar --variante V`: monta os pedidos do juiz em `dados/output/kaggle/comparacao/juiz_basico[_jur]/`. Subir e rodar o kernel `lexia-comparacao-juiz-basico[-jur]`.
 4. `importar`: baixa todas as saídas e grava `dados/relatorios/integracao/comparacao/metricas_rag_llm_por_resposta.csv` e `recuperacao_rag_por_pergunta.csv` (só IDs, notas e tempos).
-5. `python avaliacao/scripts/criar_notebook_05_comparacao_rag_llm.py` e depois `python avaliacao/scripts/executar_notebook_jurisprudencia.py avaliacao/notebooks/03_integracao/05_comparacao_rag_llm.ipynb`. As conclusões ficam em `avaliacao/scripts/notebook_05_comparacao_rag_llm_conclusoes.md`.
+5. `python avaliacao/scripts/criar_notebook_05_comparacao_rag_llm.py` e depois `python worker/ingestao/scripts/executar_notebook_jurisprudencia.py avaliacao/notebooks/03_integracao/05_comparacao_rag_llm.ipynb`. As conclusões ficam em `avaliacao/scripts/notebook_05_comparacao_rag_llm_conclusoes.md`.
 
 **Observações da execução:**
 
@@ -445,7 +445,7 @@ A primeira implementação com LangGraph está em `src/multiagentes/`: Analista 
 
 A demonstração usa o Kaggle com corpus portátil de legislação e busca lexical, sem o banco local. O adaptador da busca híbrida no pgvector continua disponível como outro modo. Consulte [Sistema multiagentes](sistema_multiagentes.md), [Execução no Kaggle](execucao_multiagentes_kaggle.md) e [Resultados observados](resultados_multiagentes.md). A integração descrita nas seções seguintes permanece como registro do fluxo anterior.
 
-Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON original, embeddings BGE-M3 com revisão fixa, cache SQLite em `dados/dados/output/buscador_local/`, CLI de consulta independente e integração ao grafo por `--modo local`. A base local de 5.284 artigos foi validada estruturalmente. Os testes usam encoders fake para verificar recuperação, persistência, invalidação e integração; essa verificação não representa uma nova avaliação jurídica. A configuração de um remoto DVC e o recorte de jurisprudência da issue da equipe permanecem pendentes neste checkout.
+Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON original, embeddings BGE-M3 com revisão fixa, cache SQLite em `dados/output/buscador_local/`, CLI de consulta independente e integração ao grafo por `--modo local`. A base local de 5.284 artigos foi validada estruturalmente. Os testes usam encoders fake para verificar recuperação, persistência, invalidação e integração; essa verificação não representa uma nova avaliação jurídica. A configuração de um remoto DVC e o recorte de jurisprudência da issue da equipe permanecem pendentes neste checkout.
 
 ## Atualização de 2026-11-18 (Windows)
 
@@ -483,15 +483,15 @@ Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON o
 | Recuperação conjunta | `avaliacao/notebooks/03_integracao/01_recuperacao_conjunta.ipynb`, `worker/evidencia/recuperador.py` | concluída |
 | Guardrails de entrada e saída | `avaliacao/notebooks/03_integracao/02_guardrails.ipynb`, `worker/evidencia/guardas.py` | concluída |
 | Geração estruturada (Qwen3 8B) | `worker/evidencia/explicador.py`, `avaliacao/scripts/*geracao*`, `avaliacao/notebooks/03_integracao/03_geracao.ipynb` | integração v2 em validação; saídas em `geracao_v2` |
-| Juiz (Gemma 3 27B) | `worker/evidencia/juiz.py`, `avaliacao/scripts/*juiz*`, `dados/relatorios/integracao/juiz/*_27b*.csv` | validado com advogado revisor (25 respostas): concorda em 10 de 25, brando diante do especialista; faltam critérios novos detectáveis por regra |
+| Juiz (Gemma 3 27B) | `avaliacao/juiz.py`, `avaliacao/scripts/*juiz*`, `dados/relatorios/integracao/juiz/*_27b*.csv` | validado com advogado revisor (25 respostas): concorda em 10 de 25, brando diante do especialista; faltam critérios novos detectáveis por regra |
 | Avaliação e diagnóstico (notebook 04) | `avaliacao/notebooks/03_integracao/04_avaliacao.ipynb`, `avaliacao/scripts/criar_notebook_integracao_04.py`, `avaliacao/scripts/importar_revisao_juiz.py` | concluída com juiz 27B, validação com especialista e prioridades de correção |
 | Correções (notebook 06) | `avaliacao/notebooks/03_integracao/06_correcoes.ipynb`, `worker/evidencia/prompt_juridico.py` (v3, regras 16 a 24), `worker/evidencia/guardas.py` (validador v3) | concluída a medição de v3 e v3.1 no validador. Faltam o juiz 27B (feito pela usuária) e os critérios novos do juiz |
 | Precedentes como terceira fonte (notebook 07) | `avaliacao/notebooks/03_integracao/07_integracao_precedentes.ipynb`, `worker/evidencia/recuperador.py`, `worker/evidencia/sinonimos.py`, `worker/evidencia/prompt_juridico.py` (regra 25), `worker/evidencia/guardas.py` | código integrado; busca entrega 7 de 7 precedentes do gabarito. Falta a geração v3.2 para medir as respostas |
 | Legislação versionada (EC 141/2026) | `VERSOES_LEGISLACAO` em `worker/evidencia/recuperador.py`, `avaliacao/scripts/atualizar_legislacao_*.py` | concluída: versão `ec141_2026_notas` é o padrão da busca, e a `original` está preservada |
-| Base de precedentes do TST | `notebooks/05_docs_precedentes/`, `src/precedentes/`, schema `lex_precedentes` | notebooks 00 a 06 prontos; versão `bdf048e6…` validada e avaliada (gabarito A: 5 de 7 em 1º; gabarito B: Hit@3 0,53). Falta a integração como terceira fonte. Os notebooks não estão commitados |
+| Base de precedentes do TST | `avaliacao/notebooks/05_docs_precedentes/`, `worker/evidencia/precedentes/`, schema `lex_precedentes` | notebooks 00 a 06 prontos; versão `bdf048e6…` validada e avaliada (gabarito A: 5 de 7 em 1º; gabarito B: Hit@3 0,53). Falta a integração como terceira fonte. Os notebooks não estão commitados |
 | Comparação RAG × LLM (notebook 05) | `avaliacao/notebooks/03_integracao/05_comparacao_rag_llm.ipynb`, `avaliacao/scripts/comparacao_rag_basico.py`, `dados/relatorios/integracao/comparacao/` | concluída com 5 configurações; falta repetir básico + decisões × híbrido em mais perguntas |
-| Sistema multiagentes | `src/multiagentes/`, `notebooks/04_multiagentes/` | implementação e testes recebidos da branch remota |
-| Buscador local | `src/multiagentes/buscador_local.py`, `avaliacao/scripts/consultar_buscador_local.py` | busca local implementada; avaliação jurídica não substituída |
+| Sistema multiagentes | `src/multiagentes/`, `avaliacao/notebooks/04_multiagentes/` | implementação e testes recebidos da branch remota |
+| Buscador local | `src/multiagentes/buscador_local.py`, `worker/evidencia/scripts/consultar_buscador_local.py` | busca local implementada; avaliação jurídica não substituída |
 
 ## Resultados e decisões
 
@@ -574,7 +574,7 @@ Os itens abaixo não estão no GitHub e precisam ser recriados ou copiados.
   - recriar o banco com os notebooks de indexação (legislação e jurisprudência 06), ou exportar o volume do Docker;
   - criar as visões lexicais com `Recuperador.preparar_lexico()`;
   - legislação com a EC 141: rodar `avaliacao/scripts/atualizar_legislacao_ec141.py` e depois `avaliacao/scripts/atualizar_legislacao_notas_ec141.py`. Os dois são idempotentes e recriam as mesmas versões;
-  - base de precedentes: executar os notebooks 03, 04 e 05 de `notebooks/05_docs_precedentes/`. O 05 recria o schema `lex_precedentes` e o índice de palavras.
+  - base de precedentes: executar os notebooks 03, 04 e 05 de `avaliacao/notebooks/05_docs_precedentes/`. O 05 recria o schema `lex_precedentes` e o índice de palavras.
 - **PDFs dos precedentes** em `dados/raw/precedentes/`, fora do Git. São 10 arquivos, e o hash de cada um está no inventário da auditoria.
 - **Gerações v3 e v3.1:** pedidos e respostas em `dados/output/kaggle/geracao_v3/` e `dados/output/kaggle/geracao_v3_1/`, fora do Git. Datasets privados `lexia-geracao-v3-pedidos` e `lexia-geracao-v3-1-pedidos`; kernels `lexia-geracao-qwen3-v3` e `lexia-geracao-qwen3-v3-1`.
 - **Modelos do Hugging Face** em cache local: `BAAI/bge-m3` (revisão `5617a9f`) e `BAAI/bge-reranker-v2-m3`.

@@ -85,8 +85,8 @@ def save_notebook(path,generated,mode='generation',allow_new_cell_ids=(),integra
     else:result=merge_current(current,generated,mode,allow_new_cell_ids) if protected and current is not None else generated
     if current==result:return False  # Preservação byte a byte inclusive da formatação JSON.
     if protected and original is not None:
-        root=path.parent.parent.parent
-        backup=root/'dados/relatorios/jurisprudencia/versoes_avaliacao/notebooks/automaticas'/sha(original)
+        root=path.parents[3] if len(path.parents)>3 and path.parents[2].name=='avaliacao' else path.parent.parent.parent
+        backup=root/'dados/relatorios/jurisprudencia/versoes_notebooks/automaticas'/sha(original)
         backup.mkdir(parents=True,exist_ok=True)
         saved=backup/path.name
         if not saved.exists():saved.write_bytes(original)

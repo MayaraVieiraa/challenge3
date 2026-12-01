@@ -15,7 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'avaliacao/scripts'))
 
 from montar_revisao_juiz import ORDEM_TRIAGEM, carregar, montar, sortear_cego
 

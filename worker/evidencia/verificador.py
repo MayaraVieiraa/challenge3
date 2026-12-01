@@ -18,13 +18,15 @@ class Verificador(Protocol):
 
 
 class VerificadorNLI:
-    def __init__(self, modelo: str = MODELO_PADRAO, device: str | None = None, max_length: int = 512):
+    def __init__(self, modelo: str = MODELO_PADRAO, device: str | None = None, max_length: int = 512,
+                 revisao: str | None = None):
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-        self.modelo, self.max_length, self._torch = modelo, max_length, torch
-        self.tok = AutoTokenizer.from_pretrained(modelo)
-        self.net = AutoModelForSequenceClassification.from_pretrained(modelo).eval()
+        # revisão fixa = a versão em uso (worker/modelos/em_uso.yml); None = a mais recente do repositório
+        self.modelo, self.revisao, self.max_length, self._torch = modelo, revisao, max_length, torch
+        self.tok = AutoTokenizer.from_pretrained(modelo, revision=revisao)
+        self.net = AutoModelForSequenceClassification.from_pretrained(modelo, revision=revisao).eval()
         if device:
             self.net.to(device)
         self.device = device
@@ -42,3 +44,22 @@ class VerificadorNLI:
             p = self._torch.softmax(self.net(**x).logits[0], dim=-1).tolist()
         probs = {k: round(p[i], 4) for k, i in self.indice.items()}
         return max(probs, key=probs.get), probs
+
+    def verificar_lote(self, frase: str, trechos: list[str], lote: int = 16) -> list[tuple[Veredito, dict[str, float]]]:
+        """Mesma frase contra várias janelas do trecho, em lotes (uma passada na GPU por lote)."""
+        # ordena por tamanho para cada lote ter pouco padding; devolve na ordem original
+        ordem = sorted(range(len(trechos)), key=lambda i: len(trechos[i]))
+        out: list[tuple[Veredito, dict[str, float]]] = [None] * len(trechos)  # type: ignore[list-item]
+        for i in range(0, len(ordem), lote):
+            idx = ordem[i:i + lote]
+            parte = [trechos[j] for j in idx]
+            x = self.tok(parte, [frase] * len(parte), truncation="only_first", max_length=self.max_length,
+                         padding=True, return_tensors="pt")
+            if self.device:
+                x = {k: v.to(self.device) for k, v in x.items()}
+            with self._torch.no_grad():
+                ps = self._torch.softmax(self.net(**x).logits, dim=-1).tolist()
+            for j, p in zip(idx, ps, strict=True):
+                probs = {k: round(p[c], 4) for k, c in self.indice.items()}
+                out[j] = (max(probs, key=probs.get), probs)
+        return out

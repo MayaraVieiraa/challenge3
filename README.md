@@ -340,3 +340,10 @@ python -m unittest discover -s tests -p "test_multiagentes*.py" -v
 ```
 
 Os notebooks versionados não contêm respostas inventadas dos modelos. A primeira execução real Qwen/Gemma foi concluída no Kaggle, com feedback e revisão registrados. Veja [os resultados da demonstração](docs/resultados_multiagentes.md), incluindo limitações e correções posteriores ao piloto.
+
+## MLOps e deploy
+
+- **Pipeline de ML:** `make pipeline` (DVC: só refaz o que mudou), `make portao-regressao`, `make esquemas`; parâmetros em `params.yaml`; relatórios em `treino/relatorios/`; consolidado em `treino/relatorios/final.md`.
+- **Modelos em uso:** `worker/modelos/em_uso.yml` (ou o alias `em-uso` no MLflow); promoção e rollback com `treino/promover.py`; cards em `docs/model-cards/`.
+- **Relatório de MLOps:** [`docs/relatorio_mlops.md`](docs/relatorio_mlops.md) · ML Test Score: [`treino/ml_test_score.md`](treino/ml_test_score.md).
+- **Deploy:** [`docs/deploy.md`](docs/deploy.md) (`infra/docker-compose.prod.yml`, imagens no GHCR); hospedagem em aberto na [decisão 0012](docs/decisoes/0012-hospedagem.md).
