@@ -1,14 +1,16 @@
 # Estado da integração (03_integracao)
 
-Este é o documento de passagem para retomar o trabalho em outra sessão ou máquina. Atualizado em 2026-11-23.
+Este é o documento de passagem para retomar o trabalho em outra sessão ou máquina. Atualizado em 2026-11-30.
+
+**Versão congelada: v3.5 (2026-11-24).** Registro em `worker/evidencia/versao_congelada.json`; o teste `tests/test_integracao_versao_congelada.py` falha se um prompt, a busca, a legislação ou o validador mudar. Uma versão nova só se o juiz 27B ou o advogado revisor apontarem um erro concreto (decisão da usuária). Notebook 07, seções 13 e 14.
 
 **Próximos passos, em ordem:**
-1. **Base de precedentes como terceira fonte:** o código está integrado e registrado no notebook `03_integracao/07_integracao_precedentes.ipynb`. Faltam:
-   - **geração v3.2** (3 bases, regra 25 antiga, sem alerta de lei posterior): enviada ao Kaggle em 2026-11-23 (`lexia-geracao-qwen3-v3-2`). Baixar, passar o validador v3 e comparar com a v3.1;
-   - medir nela os alertas novos de precedentes e decidir se algum passa a bloquear;
-   - **geração v3.3**, depois da v3.2: regra 25 nova (ordem entre as fontes), alerta de lei posterior e nota do divisor 220 (ver a seção de 2026-11-23);
-   - **advogado revisor:** confirmar `dados/relatorios/precedentes/lei_posterior/lista_para_revisao_advogado.csv`;
-   - **a configuração padrão já usa as 3 bases** (2026-11-23, pedido da usuária); a v3.2 e o juiz confirmam se as respostas melhoram.
+1. **Avaliar a v3.5 congelada:**
+   - **juiz Gemma 3 27B** nas respostas da v3.5 (`dados/output/kaggle/geracao_v3_5_efetivos` e a segunda passada em `geracao_v3_5_efetivos_revisao`): feito pela usuária, à parte;
+   - **advogado revisor:** respostas da v3.5 e `dados/relatorios/precedentes/lei_posterior/lista_para_revisao_advogado.csv`;
+   - o que sobra no validador (7 de 111): dispositivo inconsistente (3, parte é falso positivo de número por extenso), norma fora das fontes (2) e respostas sem [Fonte N] (2);
+   - a Súmula 45 (`FAQ26`) não é escolhida;
+   - decidir, depois do juiz, se algum alerta de precedente passa a bloquear.
 2. **Feito pela usuária, à parte:** juiz Gemma 3 27B nas respostas v3 e v3.1. Não rodar.
 3. **Testes num conjunto maior de perguntas, decididos pela usuária para depois:**
    - EC 141/2026 e regra 24 (jornada, repouso e domésticos);
@@ -20,9 +22,59 @@ Este é o documento de passagem para retomar o trabalho em outra sessão ou máq
    - critérios novos do juiz, detectáveis por regra;
    - ação quando o validador bloqueia: fallback para o Llama ou nova geração com o motivo do bloqueio;
    - o alerta "lei sustentada só por decisão", que subiu na v3.
-5. **Pendências de fonte, que dependem da usuária:**
+5. **Para a v3.6 (só se ela for aberta):** fechar as lacunas da conferência de conteúdo de memória (seção de 2026-11-30 abaixo):
+   - bloquear quando a resposta cita norma e não tem nenhuma fonte (`alertas_v3` hoje retorna vazio sem fontes);
+   - alerta para percentual, prazo ou número de horas que não aparece nas fontes, aceitando número por extenso e números da própria pergunta;
+   - levar JUS-032 e FAQ26 ao advogado como exemplos.
+6. **Pendências de fonte, que dependem da usuária:**
    - livro oficial de súmulas e OJs do TST de 2026, ou a resolução dos cancelamentos, para confirmar os 22 enunciados em quarentena;
    - ~~divisor 220 da LC 150~~: decidido em 2026-11-23 (opção B, nota que só informa).
+
+## Atualização de 2026-11-30: o modelo responde de memória? (conferência da v3.5, para a v3.6)
+
+Nada mudou no código: a v3.5 continua congelada. Esta seção registra o que corrigir se a v3.6 for aberta.
+
+**Onde a regra está:**
+- `SYSTEM_PROMPT_LEGAL`: "Utilize exclusivamente as evidências fornecidas no contexto recuperado".
+- `REGRAS_V3`: a regra 17 diz "Não complete com normas de memória"; as regras 16 e 22 exigem `[Fonte N]` que contenha a informação.
+- `duas_etapas.py`: a regra 26 diz "as fontes consultadas não tratam deste ponto", sem completar de memória; a observação da etapa de escolha repete "sem responder de memória".
+
+**Como é conferida:** o validador v3 (`alertas_v3` em `worker/evidencia/guardas.py`) bloqueia norma citada pelo número que não está nas fontes entregues (`norma_fora_das_fontes`) e resposta jurídica sem `[Fonte N]`. A segunda passada busca a norma na base e o modelo reescreve. O validador confere contra as 2 fontes da redação (pedidos efetivos), não contra as 9 da busca.
+
+**Lacunas encontradas:**
+1. **Só normas citadas pelo número são conferidas.** Percentuais, prazos e horas de memória passam. Nas 111 respostas finais da v3.5 (com a segunda passada), números ausentes das 2 fontes apareceram em 5:
+   - `q09_p1_JUS-034`: "44 horas semanais" atribuídas ao art. 59, § 2º [Fonte 1], que não traz esse número. Pego por `dispositivo_inconsistente`; é uma das 7 bloqueadas.
+   - `q09_p1_JUS-032`: a Súmula 146 diz "pago em dobro" e a resposta diz "acréscimo de 100% sobre a hora normal". Interpretação fora da fonte, **aprovada**.
+   - `q09_p2_FAQ26`: "13º proporcional aos 12 meses", de memória. **Aprovada** (só o alerta informativo `afirmacao_sem_fonte`).
+   - `q_test_01` e `juris_005`: falsos positivos (número por extenso na fonte; número vindo da pergunta).
+2. **Resposta sem fontes não é conferida:** `alertas_v3` tem `if not fontes: return alertas`. Se a escolha vier vazia, uma resposta que cite a CLT de memória não é bloqueada. Na v3.5 não ocorreu (as 111 tiveram 2 fontes escolhidas), mas pode ocorrer com perguntas novas.
+3. **O juiz não enxerga conteúdo de memória** (notebook 04): fidelidade média 2,00 nas 11 respostas com esse problema. O advogado continua sendo a conferência disso.
+
+**Para a v3.6:** bloquear norma citada sem fontes; alerta (de início informativo, depois decidir se bloqueia) para número ou prazo fora das fontes, aceitando por extenso e números da pergunta; JUS-032 e FAQ26 como exemplos para o advogado.
+
+## Atualização de 2026-11-24 (noite): segunda passada da v3.5 e congelamento
+
+- **Segunda passada da v3.5** (`lexia-revisao-qwen3-v3-5-efetivos`): 15 pedidos, cada um com 2 fontes (em 7, a norma encontrada substituiu uma das escolhidas); 29,3 s cada. Liberou 8 de 15: a **v3.5 termina com 7 bloqueadas em 111**. Norma fora das fontes 10 → 2 (4 liberadas citam a fonte nova; as outras retiraram a norma); dispositivo inconsistente 3 → 3; sem [Fonte N] 2 → 2. Nenhuma resposta com mais de 2 fontes.
+- **Congelamento:** `avaliacao/scripts/registrar_versao_congelada.py` grava o hash de 17 peças (prompt v3, escolha v3.5, regra 26, módulos `duas_etapas.py` e `prompt_juridico.py`, configuração da busca, legislação, validador, catálogo de precedentes, alertas de lei posterior, modelo e opções) e dos pedidos e respostas da v3.5.
+- **Fluxo por pergunta na v3.5:** 2 chamadas ao modelo (escolha ~8 s e redação ~19 s) + 1 de revisão só quando o validador bloqueia (~14% das perguntas).
+
+## Atualização de 2026-11-24 (tarde): v3.4 medida e escolha v3.5
+
+- **v3.4** (`lexia-geracao-qwen3-v3-4`): 111 respostas válidas, 30,7 s cada (8,3 s na escolha). Escolheu 2 fontes em todas. Bloqueadas: 15 (v3.3: 16); norma fora das fontes 8, dispositivo inconsistente 5, sem marcação 2, fonte inexistente 0. **Nenhuma resposta cita mais de 2 fontes** (v3.3: 77); 23 dizem que as fontes não tratam de um ponto. Precedente do advogado: 5 de 7.
+- **Problema:** das 222 fontes escolhidas, 118 são de legislação, 86 decisões e só **18 precedentes**. Com isso, o aviso de lei posterior caiu de 6 para 3 (de 11); a Súmula 60 (`JUS-001`) e a Súmula 45 (`FAQ26`) não foram escolhidas. FAQ40: escolhe o art. 2º da LC 150 (com a nota) e o art. 58 da CLT, e responde 44 horas com redução progressiva a partir de 16/12/2026 pela EC 141, o que está certo para a data atual dos pedidos (2026-11-22).
+- **Escolha v3.5** (`worker/evidencia/duas_etapas.py`, `SISTEMA_ESCOLHA_V3_5` e `indice_fontes`): ordem de preferência (1. lei com a regra, e a que tem nota de vigência; 2. precedente do TST sobre o mesmo ponto, que vale mais que decisão de caso concreto; 3. decisão só na falta dos dois); com alerta de lei posterior, a lei posterior em primeiro e o precedente em segundo; tema sem tese não é fonte principal. Ao fim das fontes, um ÍNDICE com o tipo de cada fonte e as marcas (nota de vigência, alerta de lei posterior, tema sem tese ou com tese). `montar_escolha(..., versao='v3.4')` reproduz a v3.4 (111 de 111). A segunda passada da v3.4 não foi feita.
+- **v3.5 preparada:** 137 pedidos (111 com LLM); escolha com no máximo 12.600 tokens estimados, redação no pior caso 11.938 (limite 14.672).
+
+- **v3.5 medida** (`lexia-geracao-qwen3-v3-5`): 111 válidas, 26,8 s cada. Precedentes entre as fontes escolhidas: 58 de 222 (v3.4: 18); lei + precedente em 41 respostas (v3.4: 10); decisões 30 (v3.4: 86). Precedente do advogado: 6 de 7 (volta a Súmula 60; a Súmula 45 da `FAQ26` continua sem ser escolhida). Precedente com alerta de lei posterior escolhido em 7 de 11 (v3.4: 2); respostas que avisam a mudança: 5 (v3.4: 3; v3.3: 6). Bloqueadas: 15 (norma fora das fontes 10, dispositivo inconsistente 3, sem marcação 2). Nenhuma resposta com mais de 2 fontes. `lei_citada_com_decisao` 24 → 14. Segunda passada ainda não preparada.
+
+## Atualização de 2026-11-24: v3.3 medida, segunda passada e v3.4 preparada
+
+Registrado no notebook 07, seções 11 e 12.
+
+- **v3.3** (regra 25 nova, alerta de lei posterior, nota do divisor): 111 respostas válidas, 30,6 s cada. Bloqueadas pelo validador v3: 16 (v3.2: 19; v3.1: 13). Nas 11 perguntas com precedente anterior à lei, as que avisam a mudança foram de 2 para 6, e 4 tratam da data dos fatos (v3.2: 1). Precedente do advogado citado: 5 de 7. A FAQ40 continua com 44 horas.
+- **Segunda passada da v3.3** (`lexia-revisao-qwen3-v3-3` no Kaggle): 16 pedidos, 46,4 s cada. Liberou 10 de 16; a v3.3 fica com 6 bloqueadas em 111. Por motivo: norma fora das fontes 8 → 2 (só 2 citam a fonte nova; 4 retiraram a norma), dispositivo inconsistente 5 → 4, sem marcação 2 → 0, fonte inexistente 1 → 0. Resultado por pergunta: `dados/relatorios/integracao/precedentes/revisao_complementar_v3_3.csv`.
+- **Limite de 2 fontes:** 13 das 16 revisadas citam mais de 2 fontes, porque os pedidos da v3.3 entregam 9. `montar_revisao` (`worker/evidencia/complementar.py`) passou a aceitar `max_fontes`: nos pedidos em duas etapas (`modo='duas_etapas'`) vale 2, e a fonte encontrada **substitui** uma das escolhidas (fica a original citada na resposta, ou a primeira escolhida; o modelo é avisado da renumeração e da fonte que saiu). Sem limite, os pedidos da v3.3 são reproduzidos (16 de 16 hashes iguais). Teste novo em `tests/test_integracao_complementar.py`.
+- **v3.4 preparada:** 137 pedidos (111 com LLM), todos dentro da janela (escolha: máx. 12.129 tokens estimados; redação no pior caso: 11.938; limite 14.672). Não enviada.
 
 ## Atualização de 2026-11-23 (tarde): leis citadas fora da base — decisão de não acrescentar
 
@@ -66,8 +118,8 @@ Nas gerações v1, v3, v3.1 e v3.2, o modelo citou de memória 9 leis que não e
 - testes: 124 na integração.
 
 **5. Multiagentes com as 3 bases e o prompt v3** (pedido da usuária; versão dos prompts `multiagentes-v3`):
-- **busca** (`worker/evidencia/langgraph/ferramentas.py`, `BuscaReal`): as 3 bases, com as opções da configuração padrão, e as fontes **intercaladas** por base (`intercalar_por_fonte`: 1º artigo, 1ª decisão, 1º precedente…). O orquestrador guarda as fontes em ordem até `max_bytes_fontes` (5.000 bytes); na ordem antiga, os artigos (mediana 1,7 KB) ocupavam o orçamento e as decisões (2,4 KB) quase nunca entravam. No banco, cabem 1 artigo + 1 decisão + 1 precedente, ou 1 artigo + 1 precedente;
-- **analista** (`worker/evidencia/langgraph/analista.py`): prompt v3 (regras 16 a 25 e DATA ATUAL, data do dia ou `data_atual=`) no planejamento e na redação; o papel de busca cita as 3 bases;
+- **busca** (`src/multiagentes/ferramentas.py`, `BuscaReal`): as 3 bases, com as opções da configuração padrão, e as fontes **intercaladas** por base (`intercalar_por_fonte`: 1º artigo, 1ª decisão, 1º precedente…). O orquestrador guarda as fontes em ordem até `max_bytes_fontes` (5.000 bytes); na ordem antiga, os artigos (mediana 1,7 KB) ocupavam o orçamento e as decisões (2,4 KB) quase nunca entravam. No banco, cabem 1 artigo + 1 decisão + 1 precedente, ou 1 artigo + 1 precedente;
+- **analista** (`src/multiagentes/analista.py`): prompt v3 (regras 16 a 25 e DATA ATUAL, data do dia ou `data_atual=`) no planejamento e na redação; o papel de busca cita as 3 bases;
 - **orquestrador**: a conferência de contexto passou de bytes contados como tokens para a estimativa de tokens da geração (`validar_janela_contexto`). Com o prompt v3 (8,4 KB), o limite antigo barrava a revisão. Pior caso medido: 12,1 mil de 13,4 mil tokens;
 - **revisão automática**: validador v3 (`verificar_saida(..., versao='v3')`), com tipo, caminho, nome de citação, situação e alertas das fontes, como na geração;
 - **pacote do Kaggle** (`avaliacao/scripts/preparar_multiagentes_kaggle.py`): passou a levar `context_window.py`, `stracting.py` (já importados por `geracao.py` e ausentes do pacote) e `situacao_precedentes.json`; `requirements-multiagentes.txt` ganhou `tiktoken==0.14.0`;
@@ -128,7 +180,7 @@ Nas gerações v1, v3, v3.1 e v3.2, o modelo citou de memória 9 leis que não e
 
 ## Atualização de 2026-11-22 (noite): avaliação da base de precedentes (notebook 06) e quadros de dados
 
-**Notebook `06_avaliacao_recuperacao_precedentes`** (`avaliacao/scripts/criar_notebook_precedentes_06.py`, `worker/evidencia/precedentes/avaliacao.py`). Ele leva cerca de 80 minutos na CPU, sobretudo por causa do reranker.
+**Notebook `06_avaliacao_recuperacao_precedentes`** (`avaliacao/scripts/criar_notebook_precedentes_06.py`, `src/precedentes/avaliacao.py`). Ele leva cerca de 80 minutos na CPU, sobretudo por causa do reranker.
 
 **Gabarito A, especialista:** 7 perguntas reais em que o advogado apontou o precedente que faltou.
 - Com a busca híbrida + reranker, ficam em 1º as Súmulas 338, 276, 378 e 6 e o Tema 58. Na base de jurisprudência, eram da 8ª à 3.370ª posição.
@@ -157,13 +209,13 @@ Nas gerações v1, v3, v3.1 e v3.2, o modelo citou de memória 9 leis que não e
   - legislação: Parquet, CSV e JSON;
   - jurisprudência: Parquet canônico e exportação em JSONL.
 - **Como foram inseridos:** só como células novas, sem reexecutar.
-  - Na jurisprudência, pela API de preservação (`AGENTS.md`), com cópia em `dados/relatorios/jurisprudencia/versoes_avaliacao/notebooks/`.
+  - Na jurisprudência, pela API de preservação (`AGENTS.md`), com cópia em `dados/relatorios/jurisprudencia/versoes_notebooks/`.
   - O diff mostra 286 linhas acrescentadas e 0 removidas.
 - **Cuidado:** os geradores sobrescrevem o notebook executado. Depois de rodar um gerador, é preciso reexecutar o notebook.
 
 ## Atualização de 2026-11-22 (noite): base de precedentes do TST, notebooks 00 a 05
 
-Pasta `avaliacao/notebooks/05_docs_precedentes/`, com os notebooks 00 a 05 executados e o `README.md`. **Os notebooks da pasta ainda não foram commitados, a pedido da usuária.** O código, os scripts geradores e os relatórios estão no Git (commits `57d1fe9` e `a0f314a`).
+Pasta `notebooks/05_docs_precedentes/`, com os notebooks 00 a 05 executados e o `README.md`. **Os notebooks da pasta ainda não foram commitados, a pedido da usuária.** O código, os scripts geradores e os relatórios estão no Git (commits `57d1fe9` e `a0f314a`).
 
 | Notebook | O que faz | Resultado |
 |---|---|---|
@@ -204,7 +256,7 @@ A notícia do cancelamento de 36 enunciados não é fonte oficial. Ela vira aler
 - **Caput antes dos itens:** passou a se repetir em cada trecho por item (OJ 225 da SBDI-1).
 - **Hashes:** o JSONL é gravado com LF, e o hash é calculado sobre os bytes.
 
-**Busca por palavras** (`worker/evidencia/precedentes/normalizacao.py`, versão `normalizacao-lexica-v1`):
+**Busca por palavras** (`src/precedentes/normalizacao.py`, versão `normalizacao-lexica-v1`):
 - **Onde vale:** só no índice e na pergunta. O texto guardado e entregue ao modelo continua o oficial.
 - **Normalizações:**
   - "§" vira "paragrafo" e "art." vira "artigo";
@@ -233,7 +285,7 @@ A medida que vale, com gabarito, fica no notebook 06.
 **Como reproduzir:**
 1. PDFs em `dados/raw/precedentes/`, fora do Git. O hash de cada um está em `dados/relatorios/precedentes/auditoria/inventario_documentos.csv`.
 2. `python avaliacao/scripts/criar_notebook_precedentes_00.py`, `avaliacao/scripts/criar_notebooks_precedentes_01_03.py` e `avaliacao/scripts/criar_notebooks_precedentes_04_05.py`.
-3. Executar na ordem, de 00 a 05, com `python avaliacao/scripts/executar_notebook_integracao.py avaliacao/notebooks/05_docs_precedentes/<notebook>.ipynb`. O 05 precisa do Postgres no Docker. Os vetores levam cerca de 9 minutos na CPU e depois ficam em cache, em `dados/processed/precedentes/vetores_bge_m3.npy`.
+3. Executar na ordem, de 00 a 05, com `python avaliacao/scripts/executar_notebook_integracao.py notebooks/05_docs_precedentes/<notebook>.ipynb`. O 05 precisa do Postgres no Docker. Os vetores levam cerca de 9 minutos na CPU e depois ficam em cache, em `dados/processed/precedentes/vetores_bge_m3.npy`.
 4. A cadeia confere os hashes: o 04 confere o JSONL do 03, e o 05 confere os trechos do 04. Se o texto mudar, nasce uma nova versão de `lex_precedentes`, e a anterior passa a `substituido`.
 
 ## Atualização de 2026-11-22: geração v3 medida (notebook 06, seção 6)
@@ -289,7 +341,7 @@ A Emenda Constitucional nº 141, de 16/10/2026, mudou o art. 7º da CF. A base d
 
 **Onde está registrado:**
 - Script: `avaliacao/scripts/atualizar_legislacao_ec141.py`. Ele é idempotente; `--verificar` confere os hashes.
-- Transcrição: `dados/atualizacoes_legislacao/ec_141_2026/ec_141_2026.md`. O PDF do Planalto é só imagem, por isso a transcrição foi manual.
+- Transcrição: `data/atualizacoes_legislacao/ec_141_2026/ec_141_2026.md`. O PDF do Planalto é só imagem, por isso a transcrição foi manual.
 - Relatório: `dados/relatorios/legislacao/atualizacoes/ec_141_2026.json`.
 
 **Atenção:**
@@ -336,7 +388,7 @@ Um advogado revisor avaliou às cegas 25 das 111 respostas do Qwen (sorteadas co
 - **Base de precedentes:** súmulas, OJs e temas de recursos repetitivos do TST vão para uma **terceira base**, `lex_precedentes`, e não para a de jurisprudência.
   - **Teste de ranking com BGE-M3:** misturada aos 303 mil chunks de acórdãos, a súmula certa ficou além da 100ª posição em 4 de 5 perguntas. Os textos das súmulas foram digitados de memória, só para o teste.
   - **Por que separar:** anexar também exigiria validar de novo o dataset congelado e quebraria a reprodutibilidade dos notebooks 01, 04 e 05.
-  - **Pasta:** `avaliacao/notebooks/05_docs_precedentes/`, com 00 introdução, 01 auditoria, 02 EDA, 03 limpeza e estruturação, 04 chunking, 05 embeddings e indexação, 06 avaliação da recuperação. Não renumerar as pastas 03 e 04.
+  - **Pasta:** `notebooks/05_docs_precedentes/`, com 00 introdução, 01 auditoria, 02 EDA, 03 limpeza e estruturação, 04 chunking, 05 embeddings e indexação, 06 avaliação da recuperação. Não renumerar as pastas 03 e 04.
   - **Documentos:** recebidos, em `dados/raw/precedentes/`. Os notebooks 00 a 05 estão prontos (ver a seção da noite de 2026-11-22).
 
 **Como reproduzir:**
@@ -389,11 +441,11 @@ As três configurações RAG + LLM usam o mesmo modelo, as mesmas opções e o m
 
 ## Extensão multiagentes
 
-A primeira implementação com LangGraph está em `worker/evidencia/langgraph/`: Analista Qwen3 8B, Validador Gemma 3 12B, ferramenta de busca e uma revisão máxima com feedback. Há CLI, contratos, registros locais e testes de controle. A primeira execução completa dos modelos ocorreu no Kaggle; os artefatos foram conferidos na retomada de 19/11/2026.
+A primeira implementação com LangGraph está em `src/multiagentes/`: Analista Qwen3 8B, Validador Gemma 3 12B, ferramenta de busca e uma revisão máxima com feedback. Há CLI, contratos, registros locais e testes de controle. A primeira execução completa dos modelos ocorreu no Kaggle; os artefatos foram conferidos na retomada de 19/11/2026.
 
 A demonstração usa o Kaggle com corpus portátil de legislação e busca lexical, sem o banco local. O adaptador da busca híbrida no pgvector continua disponível como outro modo. Consulte [Sistema multiagentes](sistema_multiagentes.md), [Execução no Kaggle](execucao_multiagentes_kaggle.md) e [Resultados observados](resultados_multiagentes.md). A integração descrita nas seções seguintes permanece como registro do fluxo anterior.
 
-Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON original, embeddings BGE-M3 com revisão fixa, cache SQLite em `dados/output/buscador_local/`, CLI de consulta independente e integração ao grafo por `--modo local`. A base local de 5.284 artigos foi validada estruturalmente. Os testes usam encoders fake para verificar recuperação, persistência, invalidação e integração; essa verificação não representa uma nova avaliação jurídica. A configuração de um remoto DVC e o recorte de jurisprudência da issue da equipe permanecem pendentes neste checkout.
+Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON original, embeddings BGE-M3 com revisão fixa, cache SQLite em `dados/dados/output/buscador_local/`, CLI de consulta independente e integração ao grafo por `--modo local`. A base local de 5.284 artigos foi validada estruturalmente. Os testes usam encoders fake para verificar recuperação, persistência, invalidação e integração; essa verificação não representa uma nova avaliação jurídica. A configuração de um remoto DVC e o recorte de jurisprudência da issue da equipe permanecem pendentes neste checkout.
 
 ## Atualização de 2026-11-18 (Windows)
 
@@ -421,7 +473,7 @@ Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON o
 - **Guardrail corrigido:** `sem_fontes` reprovava as respostas fixas de recusa; agora vale só para ações com busca. A concordância com a revisora continua 9 de 9.
 - **Fallback (LLM B = Llama 3.1 8B):** `geracao.gerar_com_fallback` (tempo real) e `escolher_resposta` (lote). Gatilhos: falha técnica ou guardrail bloqueante; se a B falhar, resposta segura. Não foi acionado nesta rodada. O Llama gerou as mesmas 111 respostas para comparação: todas válidas, 22,8 s em média, mas cita menos as fontes (2,3 × 3,6 citações por resposta).
 - **Juiz:** o Gemma 3 12B foi descartado (aprovou as 3 respostas que a revisora reprovou). O **Gemma 3 27B** (2 GPUs T4) com a regra fixa `juiz.veredito_regra` acertou 8 de 9 e detectou as 3 reprovadas, mas parte das notas contradiz a justificativa. Adotado com cautela; falta validar com 20–30 respostas novas rotuladas por pessoa.
-- **Sem a pasta `avaliacao_09`** nesta máquina: as referências da curadoria vêm de `dados/evaluation/legislacao/perguntas_consolidadas_pre09.csv` (cópia de um backup antigo, fora do Git; só as FAQ têm resposta).
+- **Sem a pasta `avaliacao_09`** nesta máquina: as referências da curadoria vêm de `avaliacao/dados/legislacao/perguntas_consolidadas_pre09.csv` (cópia de um backup antigo, fora do Git; só as FAQ têm resposta).
 - **Mac:** `.venv` com Python 3.14, token do Kaggle em `~/.kaggle/access_token`. O executor de notebooks agora aceita o estado gravado com caminhos do Windows.
 
 ## O que está pronto
@@ -431,15 +483,15 @@ Também foi implementado o [BuscadorLocal](buscador_local.md): leitura do JSON o
 | Recuperação conjunta | `avaliacao/notebooks/03_integracao/01_recuperacao_conjunta.ipynb`, `worker/evidencia/recuperador.py` | concluída |
 | Guardrails de entrada e saída | `avaliacao/notebooks/03_integracao/02_guardrails.ipynb`, `worker/evidencia/guardas.py` | concluída |
 | Geração estruturada (Qwen3 8B) | `worker/evidencia/explicador.py`, `avaliacao/scripts/*geracao*`, `avaliacao/notebooks/03_integracao/03_geracao.ipynb` | integração v2 em validação; saídas em `geracao_v2` |
-| Juiz (Gemma 3 27B) | `avaliacao/juiz.py`, `avaliacao/scripts/*juiz*`, `dados/relatorios/integracao/juiz/*_27b*.csv` | validado com advogado revisor (25 respostas): concorda em 10 de 25, brando diante do especialista; faltam critérios novos detectáveis por regra |
+| Juiz (Gemma 3 27B) | `worker/evidencia/juiz.py`, `avaliacao/scripts/*juiz*`, `dados/relatorios/integracao/juiz/*_27b*.csv` | validado com advogado revisor (25 respostas): concorda em 10 de 25, brando diante do especialista; faltam critérios novos detectáveis por regra |
 | Avaliação e diagnóstico (notebook 04) | `avaliacao/notebooks/03_integracao/04_avaliacao.ipynb`, `avaliacao/scripts/criar_notebook_integracao_04.py`, `avaliacao/scripts/importar_revisao_juiz.py` | concluída com juiz 27B, validação com especialista e prioridades de correção |
 | Correções (notebook 06) | `avaliacao/notebooks/03_integracao/06_correcoes.ipynb`, `worker/evidencia/prompt_juridico.py` (v3, regras 16 a 24), `worker/evidencia/guardas.py` (validador v3) | concluída a medição de v3 e v3.1 no validador. Faltam o juiz 27B (feito pela usuária) e os critérios novos do juiz |
 | Precedentes como terceira fonte (notebook 07) | `avaliacao/notebooks/03_integracao/07_integracao_precedentes.ipynb`, `worker/evidencia/recuperador.py`, `worker/evidencia/sinonimos.py`, `worker/evidencia/prompt_juridico.py` (regra 25), `worker/evidencia/guardas.py` | código integrado; busca entrega 7 de 7 precedentes do gabarito. Falta a geração v3.2 para medir as respostas |
 | Legislação versionada (EC 141/2026) | `VERSOES_LEGISLACAO` em `worker/evidencia/recuperador.py`, `avaliacao/scripts/atualizar_legislacao_*.py` | concluída: versão `ec141_2026_notas` é o padrão da busca, e a `original` está preservada |
-| Base de precedentes do TST | `avaliacao/notebooks/05_docs_precedentes/`, `worker/evidencia/precedentes/`, schema `lex_precedentes` | notebooks 00 a 06 prontos; versão `bdf048e6…` validada e avaliada (gabarito A: 5 de 7 em 1º; gabarito B: Hit@3 0,53). Falta a integração como terceira fonte. Os notebooks não estão commitados |
+| Base de precedentes do TST | `notebooks/05_docs_precedentes/`, `src/precedentes/`, schema `lex_precedentes` | notebooks 00 a 06 prontos; versão `bdf048e6…` validada e avaliada (gabarito A: 5 de 7 em 1º; gabarito B: Hit@3 0,53). Falta a integração como terceira fonte. Os notebooks não estão commitados |
 | Comparação RAG × LLM (notebook 05) | `avaliacao/notebooks/03_integracao/05_comparacao_rag_llm.ipynb`, `avaliacao/scripts/comparacao_rag_basico.py`, `dados/relatorios/integracao/comparacao/` | concluída com 5 configurações; falta repetir básico + decisões × híbrido em mais perguntas |
-| Sistema multiagentes | `worker/evidencia/langgraph/`, `avaliacao/notebooks/04_multiagentes/` | implementação e testes recebidos da branch remota |
-| Buscador local | `worker/evidencia/langgraph/buscador_local.py`, `avaliacao/scripts/consultar_buscador_local.py` | busca local implementada; avaliação jurídica não substituída |
+| Sistema multiagentes | `src/multiagentes/`, `notebooks/04_multiagentes/` | implementação e testes recebidos da branch remota |
+| Buscador local | `src/multiagentes/buscador_local.py`, `avaliacao/scripts/consultar_buscador_local.py` | busca local implementada; avaliação jurídica não substituída |
 
 ## Resultados e decisões
 
@@ -522,7 +574,7 @@ Os itens abaixo não estão no GitHub e precisam ser recriados ou copiados.
   - recriar o banco com os notebooks de indexação (legislação e jurisprudência 06), ou exportar o volume do Docker;
   - criar as visões lexicais com `Recuperador.preparar_lexico()`;
   - legislação com a EC 141: rodar `avaliacao/scripts/atualizar_legislacao_ec141.py` e depois `avaliacao/scripts/atualizar_legislacao_notas_ec141.py`. Os dois são idempotentes e recriam as mesmas versões;
-  - base de precedentes: executar os notebooks 03, 04 e 05 de `avaliacao/notebooks/05_docs_precedentes/`. O 05 recria o schema `lex_precedentes` e o índice de palavras.
+  - base de precedentes: executar os notebooks 03, 04 e 05 de `notebooks/05_docs_precedentes/`. O 05 recria o schema `lex_precedentes` e o índice de palavras.
 - **PDFs dos precedentes** em `dados/raw/precedentes/`, fora do Git. São 10 arquivos, e o hash de cada um está no inventário da auditoria.
 - **Gerações v3 e v3.1:** pedidos e respostas em `dados/output/kaggle/geracao_v3/` e `dados/output/kaggle/geracao_v3_1/`, fora do Git. Datasets privados `lexia-geracao-v3-pedidos` e `lexia-geracao-v3-1-pedidos`; kernels `lexia-geracao-qwen3-v3` e `lexia-geracao-qwen3-v3-1`.
 - **Modelos do Hugging Face** em cache local: `BAAI/bge-m3` (revisão `5617a9f`) e `BAAI/bge-reranker-v2-m3`.

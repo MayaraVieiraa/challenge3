@@ -2,6 +2,9 @@
 .venv/
 venv/
 env/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/*.tsbuildinfo
 
 # Cache e arquivos compilados do Python
 __pycache__/
@@ -20,12 +23,13 @@ __pycache__/
 !.env.pgvector.example
 
 # Cópia local do repositório de legislação
+/data/raw/legislacao/
 /dados/raw/legislacao/
 
 # Dados intermediários e gerados
-/dados/interim/
-/dados/processed/
-/dados/chunks/
+/data/interim/
+/data/processed/
+/data/chunks/
 
 # Índices e modelos gerados ou baixados
 /indexes/
@@ -52,86 +56,99 @@ Desktop.ini
 /tmp/jurisprudencia_estrutura/
 
 # Cópias de recuperação de jurisprudência; manter apenas manifestos no Git
-/dados/raw/jurisprudencia/recuperacao/
+/data/raw/jurisprudencia/recuperacao/
 
 # Base reduzida de jurisprudência (opção D) e mapa de IDs; contêm dados de origem
-/dados/raw/jurisprudencia/base_reduzida/
-/dados/relatorios/jurisprudencia/base_reduzida/mapa_registro_id.parquet
+/data/raw/jurisprudencia/base_reduzida/
+/reports/jurisprudencia/base_reduzida/mapa_registro_id.parquet
 
 # Cópia integral dos artefatos da base completa, preservada na migração para a base reduzida
-/dados/arquivo_base_completa/
+/data/arquivo_base_completa/
 
 # Notebooks arquivados antes da integração (saídas da base completa); mantidos apenas localmente
-/avaliacao/notebooks/02_jurisprudencia/historico/
+/notebooks/02_jurisprudencia/historico/
 
 # Pacotes de chunks e resultados de embeddings do Kaggle; contêm texto não anonimizado
-/dados/output/kaggle/pacotes/
-/dados/output/kaggle/pacotes_base_169k/
-/dados/output/kaggle/resultados/
-/dados/output/kaggle/kernel_sessao*/
+/output/kaggle/pacotes/
+/output/kaggle/pacotes_base_169k/
+/output/kaggle/resultados/
+/output/kaggle/kernel_sessao*/
 # Pedidos e respostas da geração no Kaggle; contêm trechos de decisões e perguntas protegidas
-/dados/output/kaggle/geracao/
-/dados/output/kaggle/juiz/
-/dados/output/kaggle/fallback/
-/dados/output/kaggle/juiz_llama/
+/output/kaggle/geracao/
+/output/kaggle/juiz/
+/output/kaggle/fallback/
+/output/kaggle/juiz_llama/
 
 # Evidências e mensagens das execuções multiagentes; podem conter dados privados.
-/dados/output/multiagentes/
-/dados/output/kaggle/multiagentes/
+/output/multiagentes/
+/output/kaggle/multiagentes/
 
 # Corpus obtido por DVC na estrutura da equipe e cache semântico local.
 /dados/processed/
 /dados/output/
 
 # Perguntas e evidências locais de jurisprudência; publicar apenas esquema/documentação.
-/avaliacao/dados/jurisprudencia/perguntas_suporte.jsonl
-/avaliacao/dados/jurisprudencia/candidatas_legislacao/
-/avaliacao/dados/jurisprudencia/conjuntos/
-/avaliacao/dados/jurisprudencia/perguntas_ativas.json
-/avaliacao/dados/jurisprudencia/protocolo_congelado.json
-/avaliacao/dados/jurisprudencia/teste_final_iniciado.json
-/avaliacao/dados/jurisprudencia/curadoria_ajuste/
-/avaliacao/dados/jurisprudencia/perguntas_suporte_teste_final.jsonl
-/avaliacao/dados/jurisprudencia/referencias_teste_final.parquet
-/avaliacao/dados/jurisprudencia/curadoria_teste_final_iniciada.json
-/avaliacao/dados/jurisprudencia/curadoria_teste_final/
+/data/evaluation/jurisprudencia/perguntas_suporte.jsonl
+/data/evaluation/jurisprudencia/candidatas_legislacao/
+/data/evaluation/jurisprudencia/conjuntos/
+/data/evaluation/jurisprudencia/perguntas_ativas.json
+/data/evaluation/jurisprudencia/protocolo_congelado.json
+/data/evaluation/jurisprudencia/teste_final_iniciado.json
+/data/evaluation/jurisprudencia/curadoria_ajuste/
+/data/evaluation/jurisprudencia/perguntas_suporte_teste_final.jsonl
+/data/evaluation/jurisprudencia/referencias_teste_final.parquet
+/data/evaluation/jurisprudencia/curadoria_teste_final_iniciada.json
+/data/evaluation/jurisprudencia/curadoria_teste_final/
 
 # Cópia local da jurisprudência
-/dados/raw/jurisprudencia/
+/data/raw/jurisprudencia/
 
 # Curadoria da avaliação 09 e cópia anterior (perguntas e respostas-ouro não publicadas)
-/avaliacao/dados/legislacao/avaliacao_09/
-/avaliacao/dados/legislacao/perguntas_consolidadas_pre09.csv
-/dados/output/kaggle/juiz_27b/
-/dados/output/kaggle/juiz_27b_llama/
-/dados/output/integracao/revisao_juiz/
+/data/evaluation/legislacao/avaliacao_09/
+/data/evaluation/legislacao/perguntas_consolidadas_pre09.csv
+/output/kaggle/juiz_27b/
+/output/kaggle/juiz_27b_llama/
+/output/integracao/revisao_juiz/
+# Revisão humana (perguntas protegidas e trechos de decisões)
+/output/revisao_humana/
+# Comparação do notebook 05 (perguntas protegidas e trechos de decisões)
+/output/kaggle/comparacao/
 
 # Execuções estruturadas v2 do fluxo de geração e avaliação
-/dados/output/kaggle/geracao_v2/
-/dados/output/kaggle/fallback_v2/
-/dados/output/kaggle/juiz_v2*/
-
-# Estrutura Lexai integrada
-/frontend/node_modules/
-/frontend/dist/
-/frontend/*.tsbuildinfo
-/dados/raw/
-/dados/interim/
-/dados/processed/
-/dados/output/
-/dados/relatorios/legislacao/
-
-# Respostas reais de avaliação permanecem apenas locais
-/avaliacao/dados/legislacao/feedback_pos_teste/**/respostas_reais_e_feedback.jsonl
-# Revisão humana (perguntas protegidas e trechos de decisões)
-/dados/output/revisao_humana/
-# Comparação do notebook 05 (perguntas protegidas e trechos de decisões)
-/dados/output/kaggle/comparacao/
-
+/output/kaggle/geracao_v2/
+/output/kaggle/fallback_v2/
+/output/kaggle/juiz_v2*/
 # Base de precedentes: PDFs originais do TST/STF/Senado (grandes; a auditoria registra hash e origem)
-/dados/raw/precedentes/*.pdf
+/data/raw/precedentes/*.pdf
 # Correções (notebook 06): geração e julgamento com o prompt v3
-/dados/output/kaggle/geracao_v3/
-/dados/output/kaggle/juiz_v3*/
+/output/kaggle/geracao_v3/
+/output/kaggle/juiz_v3*/
 # Geração v3.1: prompt v3 com regra 24 e legislação atualizada (EC 141/2026)
-/dados/output/kaggle/geracao_v3_1/
+/output/kaggle/geracao_v3_1/
+
+# Configurações do editor e anotações pessoais
+/.vscode/
+/.obsidian/
+# Rascunhos e logs locais
+/tmp/
+/chunking.err
+/log_chunking.txt
+# Saídas geradas: podem conter perguntas protegidas e trechos de decisões (os arquivos já versionados continuam)
+/output/*
+# Relatórios da jurisprudência: gerados pelo pipeline e não versionados (README); os já versionados continuam
+/reports/jurisprudencia/
+# Curadoria e históricos da legislação (perguntas e respostas-ouro não publicadas, cópias de notebooks)
+/reports/legislacao/avaliacao_09/
+/reports/legislacao/**/historico/
+/reports/legislacao/avaliacao_final/*/revisoes_historico/
+/reports/legislacao/integracao_rag/consulta_livre/
+/reports/legislacao/integracao_rag/integracao_versoes/
+/reports/legislacao/integracao_rag/recuperacao_markdown/
+/reports/legislacao/integracao_rag/revisoes/novas/notebooks/
+/data/evaluation/legislacao/historico_anotacoes/
+# Texto das perguntas da curadoria (o notebook 02 de integração grava; os demais CSVs levam só o query_id)
+/reports/integracao/guardrails/entrada_perguntas_curadoria.csv
+# Saída do notebook 01 gravada fora do lugar (o certo é data/processed/, também ignorado)
+/notebooks/01_legislacao/data/
+# Respostas reais e feedback jurídico permanecem locais.
+/avaliacao/dados/legislacao/feedback_pos_teste/**/respostas_reais_e_feedback.jsonl
