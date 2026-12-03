@@ -6,6 +6,7 @@ a função única de acesso a `trechos_usuario` (exige `conta_id`) e "apagar meu
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -45,7 +46,18 @@ def criar_sessao(conn: Any, conta_id: str, minutos: int = 60) -> tuple[str, date
     return str(row[0]), expira
 
 
+def _token_valido(token_sessao: str) -> bool:
+    """O token é o id (uuid) da sessão; qualquer outra coisa é sessão inválida (401), não erro do banco (500)."""
+    try:
+        uuid.UUID(str(token_sessao))
+        return True
+    except ValueError:
+        return False
+
+
 def validar_sessao(conn: Any, token_sessao: str) -> str | None:
+    if not _token_valido(token_sessao):
+        return None
     row = conn.execute(
         "SELECT conta_id::text FROM sessoes WHERE id = %s::uuid AND expira_em > now()",
         (token_sessao,),
@@ -54,6 +66,8 @@ def validar_sessao(conn: Any, token_sessao: str) -> str | None:
 
 
 def revogar_sessao(conn: Any, token_sessao: str) -> None:
+    if not _token_valido(token_sessao):
+        return
     conn.execute("DELETE FROM sessoes WHERE id = %s::uuid", (token_sessao,))
 
 
