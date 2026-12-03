@@ -1,5 +1,5 @@
 """Healthcheck do contêiner do worker: `python -m worker.saude` sai 0 se o Redis responde e o batimento deste worker
-(gravado por worker.main a cada 30 s) tem menos de 90 s."""
+(gravado por worker.main a cada 30 s; o valor é o pico de memória em MB, lido pelo worker.painel) tem menos de 90 s."""
 from __future__ import annotations
 
 import os

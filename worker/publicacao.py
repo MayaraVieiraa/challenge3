@@ -22,6 +22,7 @@ from comum.log import registrador
 from contratos.eventos import EVENTO, Evento
 
 from .filas import DOCUMENTOS, canal_tarefa
+from .metricas import registrar_evento
 
 log = registrador("worker.publicacao")
 
@@ -105,6 +106,7 @@ def publicar(redis: Redis, tarefa_id: str, evento: Evento, gravar: Gravador | No
     seq = proximo_seq(redis, tarefa_id)
     (gravar or gravador_padrao())(tarefa_id, seq, evento, fila)
     redis.publish(canal_tarefa(tarefa_id), mensagem(seq, evento))
+    registrar_evento(redis, tarefa_id, seq, evento.tipo, fila)  # painel (#40); nunca levanta
     return seq
 
 

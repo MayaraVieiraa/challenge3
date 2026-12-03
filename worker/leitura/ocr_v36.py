@@ -100,7 +100,7 @@ def _executar_ocr_macos_vision(caminho: str) -> list[Any] | None:
             [str(binario), caminho],
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=180,  # a primeira leitura depois de o Mac ficar parado carrega os modelos da Vision (~75 s)
             check=False,
         )
     except Exception:
