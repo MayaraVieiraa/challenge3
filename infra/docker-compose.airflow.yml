@@ -20,6 +20,10 @@ services:
       MINIO_BUCKET_ENTRADA: ${MINIO_BUCKET_ENTRADA:-entrada}
       PRAZO_GUARDA_DIAS: ${PRAZO_GUARDA_DIAS:-30}
       LEXAI_PREVISOES_DIR: /opt/lexai/app/dados/output/previsoes
+      # No ambiente do contêiner (não só no processo do standalone): `docker compose exec airflow airflow dags test …`
+      # e os outros comandos da CLI precisam achar o mesmo banco; senão caem num SQLite vazio.
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-lexai}:${POSTGRES_PASSWORD:?}@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
       AIRFLOW__API__PORT: 8080
       MLFLOW_DISABLE_AGENT_HINT: "1"
