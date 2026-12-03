@@ -21,4 +21,4 @@ if __name__ == '__main__':
     shutil.copyfile(ROOT / 'src/jurisprudencia/automatic_review.py', folder / 'codigo_automatico_executado.py')
     print('Partições:', verify_partitions(ROOT), flush=True)
     print('JSON serializado:', len(serialized_json(ROOT)), 'linhas', flush=True)
-    runpy.run_path(str(ROOT / 'scripts/verificar_fontes_oficiais_jurisprudencia.py'), run_name='__main__')
+    runpy.run_path(str(ROOT / 'worker/ingestao/scripts/verificar_fontes_oficiais_jurisprudencia.py'), run_name='__main__')

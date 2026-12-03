@@ -1,0 +1,37 @@
+<View>
+  <Header value="Anotação de Documento Trabalhista (Lexai)"/>
+  <Text name="texto" value="$texto"/>
+  <Header value="Tipo de documento e fase"/>
+  <Choices name="tipo_documento" toName="texto" choice="single" required="true">
+    <Choice value="sentenca"/>
+    <Choice value="acordao"/>
+    <Choice value="despacho"/>
+    <Choice value="ata_audiencia"/>
+    <Choice value="peticao_inicial"/>
+    <Choice value="contestacao"/>
+    <Choice value="calculo"/>
+    <Choice value="outro"/>
+  </Choices>
+  <Choices name="fase" toName="texto" choice="single" required="true">
+    <Choice value="antes_do_processo"/>
+    <Choice value="peticao_inicial"/>
+    <Choice value="audiencia"/>
+    <Choice value="instrucao"/>
+    <Choice value="sentenca"/>
+    <Choice value="recurso"/>
+    <Choice value="execucao"/>
+  </Choices>
+  <Choices name="resultado_principal" toName="texto" choice="single">
+    <Choice value="procedente"/>
+    <Choice value="improcedente"/>
+    <Choice value="parcialmente_procedente"/>
+    <Choice value="nao_identificado"/>
+  </Choices>
+  <Labels name="entidades" toName="texto">
+    <Label value="PEDIDO" background="#1f77b4"/>
+    <Label value="VALOR_CAUSA" background="#2ca02c"/>
+    <Label value="DATA_AUDIENCIA" background="#ff7f0e"/>
+    <Label value="DATA_SENTENCA" background="#9467bd"/>
+    <Label value="PRAZO" background="#d62728"/>
+  </Labels>
+</View>

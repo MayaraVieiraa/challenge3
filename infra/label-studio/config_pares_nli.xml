@@ -1,0 +1,17 @@
+<View>
+  <Header value="Pares-Ouro NLI e Relevância (Lexai)"/>
+  <Header value="Frase / Pergunta"/>
+  <Text name="frase" value="$frase"/>
+  <Header value="Trecho citado"/>
+  <Text name="trecho" value="$trecho"/>
+  <Choices name="veredito_nli" toName="trecho" choice="single" required="true">
+    <Choice value="sustenta"/>
+    <Choice value="contradiz"/>
+    <Choice value="nao_trata"/>
+  </Choices>
+  <Choices name="relevancia_reranker" toName="trecho" choice="single">
+    <Choice value="0"/>
+    <Choice value="1"/>
+    <Choice value="2"/>
+  </Choices>
+</View>

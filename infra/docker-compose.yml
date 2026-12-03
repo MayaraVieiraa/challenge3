@@ -64,7 +64,19 @@ services:
     volumes: [minio_data:/data]
     healthcheck: { test: ["CMD", "nc", "-z", "127.0.0.1", "9000"], interval: 5s, retries: 30 }
 
+  label-studio:
+    image: heartexlabs/label-studio:latest
+    profiles: ["anotacao"]
+    restart: unless-stopped
+    environment:
+      LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK: "false"
+      POSTGRE_HOST: ""
+      LABEL_STUDIO_DISABLE_TELEMETRY: "true"
+    ports: ["127.0.0.1:18081:8080"]  # 18080 é do Airflow
+    volumes: [label_studio_data:/label-studio/data]
+
 volumes:
   postgres_data:
   mlflow_data:
   minio_data:
+  label_studio_data:

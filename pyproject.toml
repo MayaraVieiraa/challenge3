@@ -22,6 +22,7 @@ backend = [
     "argon2-cffi>=23.1",
     "minio>=7.2",
     "pydantic-settings>=2.4",
+    "cryptography>=42",  # Fernet na guarda do original com opt-in (backend/armazenamento.py)
 ]
 # Worker: único processo que carrega modelos (roda nativo no macOS, fora do Docker, para usar a GPU do M4).
 worker = [
@@ -42,11 +43,18 @@ worker = [
     "PyYAML>=6.0",
     "pillow>=10.0",
     "minio>=7.2",
+    "tiktoken>=0.7",  # motor v3.6 (contagem de tokens da janela de contexto)
 ]
 # OCR (semana 5): só no worker que lê fotos. `uv sync --group worker --group ocr`.
 ocr = [
     "paddleocr>=2.8",
     "paddlepaddle>=2.6",
+]
+# Multiagentes com LangGraph e buscador local (migrado do lex_clt.ai).
+multiagentes = [
+    "langgraph>=1.0",
+    "tiktoken>=0.7",
+    "sentence-transformers>=3.0",
 ]
 # Treino e MLOps (Eng. de ML) e dados (Eng. de dados).
 treino = [
@@ -71,6 +79,10 @@ legado = [
     "pypdf>=4.0",
     "PyYAML>=6.0",
     "tiktoken>=0.7",
+    "openpyxl>=3.1",
+    "ijson>=3.3",  # auditoria da jurisprudência lê JSON grande em streaming (worker/ingestao/jurisprudencia/audit.py)
+    "langgraph>=1.0",
+    "sentence-transformers>=3.0",
     "jupyterlab>=4.2",
     "ipykernel>=6.29",
     "psycopg[binary]>=3.2",
@@ -124,16 +136,33 @@ target-version = "py312"
 # Código migrado do lex_clt.ai fica fora do lint até ser revisado por cada dono.
 extend-exclude = [
     "worker/ingestao/jurisprudencia",
+    "worker/ingestao/precedentes",
     "worker/ingestao/scripts",
     "worker/evidencia/indices",
-    "worker/evidencia/recuperador.py",
-    "worker/evidencia/guardas.py",
+    "worker/evidencia/multiagentes",
+    "worker/evidencia/api.py",
+    "worker/evidencia/busca_ferramenta.py",
+    "worker/evidencia/clientes_llm.py",
+    "worker/evidencia/complementar.py",
+    "worker/evidencia/context_window.py",
+    "worker/evidencia/duas_etapas.py",
     "worker/evidencia/explicador.py",
+    "worker/evidencia/ferramentas.py",
+    "worker/evidencia/guardas.py",
+    "worker/evidencia/observabilidade.py",
+    "worker/evidencia/prompt_cache.py",
     "worker/evidencia/prompts.py",
+    "worker/evidencia/recuperador.py",
+    "worker/evidencia/revisao.py",
+    "worker/evidencia/servico.py",
+    "worker/evidencia/sinonimos.py",
+    "worker/evidencia/stracting.py",
     "avaliacao/scripts",
     "avaliacao/notebooks",
+    "avaliacao/comparacao.py",
     "avaliacao/juiz.py",
     "avaliacao/recuperacao.py",
+    "scripts/servir_lexia.py",
     "tests/legado",
 ]
 

@@ -89,7 +89,7 @@ Depois: ler o [guia de anotação](avaliacao/README.md) e anotar dez documentos;
 
 ## Origem
 
-Este repositório reorganiza, no layout do manual, o trabalho das semanas 1–3 feito em [`paiva-l/lex_clt.ai`](https://github.com/paiva-l/lex_clt.ai) (commit `9c3f43f`): RAG de legislação (25 normas, 5.284 artigos, BGE-M3 + léxico + RRF + bge-reranker-v2-m3, Recall@3 = 1,00 no dev), pipeline de jurisprudência, guardrails, geração com Qwen3 8B e juiz. Os documentos originais estão em [`docs/legado/`](docs/legado/); o mapa de migração está em [`docs/legado/MIGRACAO.md`](docs/legado/MIGRACAO.md).
+Este repositório reorganiza, no layout do manual, todo o trabalho desenvolvido em [`paiva-l/lex_clt.ai`](https://github.com/paiva-l/lex_clt.ai) até a tag `v3.6` (commit `ca77933`, 2026-12-03): RAG de legislação (26 normas com EC 141/2026 e nota do divisor LC 150, `ec141_2026_notas_divisor`, Recall@3 = 1,00 no dev), base reduzida e indexada de jurisprudência (20.000 docs / 303.257 chunks), base de precedentes do TST (`lex_precedentes`: 1.493 registros / 1.268 chunks), geração em duas etapas com tool calling (`v3.6`), guardas v3, juiz Gemma 3 27B/12B, serviço streaming standalone (`scripts/servir_lexia.py`) e protótipo multiagentes LangGraph (`worker/evidencia/multiagentes/`). Os documentos originais estão em [`docs/legado/`](docs/legado/); o mapa de migração está em [`docs/legado/MIGRACAO.md`](docs/legado/MIGRACAO.md).
 
 > O app explica o que o documento diz; não substitui advogado, Defensoria Pública ou o setor de atermação.
 
