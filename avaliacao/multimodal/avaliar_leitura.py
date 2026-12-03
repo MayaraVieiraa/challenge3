@@ -23,7 +23,7 @@ from pathlib import Path
 from rapidfuzz.distance import Levenshtein
 
 from worker.leitura.extracao import artigos_citados, classificar, trechos_para_evidencia
-from worker.leitura.leitor import ler, ler_imagens
+from worker.leitura.leitor_multimodal import ler, ler_imagens
 from worker.leitura.segmentador import segmentar
 
 AQUI = Path(__file__).resolve().parent
@@ -128,7 +128,7 @@ def resumir(linhas: list[dict]) -> dict:
     tabela = {}
     for mod, ls in por_mod.items():
         aceitas = [li for li in ls if li["decisao"] == "aceitar"]
-        soma = lambda k: sum(li.get(k, 0) for li in aceitas)  # noqa: E731
+        soma = lambda k, aceitas=aceitas: sum(li.get(k, 0) for li in aceitas)  # noqa: E731
         tabela[mod] = dict(
             esperado=ls[0]["esperado"], documentos=len(ls), aceitas=len(aceitas),
             cer=round(sum(li["cer"] for li in aceitas) / len(aceitas), 4) if aceitas else None,

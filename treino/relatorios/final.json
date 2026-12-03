@@ -1,0 +1,118 @@
+{
+  "commit": "e270f3a28384774294ddc35a51cd002061e95bdf-sujo",
+  "modelos": [
+    {
+      "modelo": "classificador_tipo_fase",
+      "em_uso": true,
+      "versao": "classificador_tipo_fase@regras_cabecalho@0004",
+      "referencia": "regras_cabecalho (em uso)",
+      "relatorio": "treino/relatorios/classificador_tipo_baseline.json",
+      "metricas": {
+        "f1_macro": 0.9422007432294424
+      },
+      "erros_graves": {
+        "fase_trocada": 10
+      }
+    },
+    {
+      "modelo": "classificador_tipo_fase.candidato_tfidf",
+      "em_uso": false,
+      "versao": "TF-IDF + LR v1 sem cabeçalho (candidato)",
+      "referencia": "TF-IDF + LR v1 sem cabeçalho (candidato)",
+      "relatorio": "treino/relatorios/classificador_tipo_baseline.json",
+      "metricas": {
+        "f1_macro": 0.9510754902069067,
+        "ece": 0.015436722766355016
+      },
+      "erros_graves": {
+        "fase_trocada": 14
+      }
+    },
+    {
+      "modelo": "segmentador.candidato_tfidf",
+      "em_uso": false,
+      "versao": "TF-IDF + LR com posição (candidato, 3.000 acórdãos)",
+      "referencia": "TF-IDF + LR com posição (candidato, 3.000 acórdãos)",
+      "relatorio": "treino/relatorios/segmentador.json",
+      "metricas": {
+        "f1_macro": 0.924288237627155
+      },
+      "erros_graves": {}
+    },
+    {
+      "modelo": "resultado_pedido",
+      "em_uso": true,
+      "versao": "resultado_pedido@formula-dispositivo@2026-11-27",
+      "referencia": "regras_conclusao (em uso)",
+      "relatorio": "treino/relatorios/resultado_pedido.json",
+      "metricas": {
+        "f1_macro": 0.9815213061218542
+      },
+      "erros_graves": {
+        "troca_grave": 1
+      }
+    },
+    {
+      "modelo": "reranker",
+      "em_uso": true,
+      "versao": "BAAI/bge-reranker-v2-m3@953dc6f6",
+      "referencia": "BAAI/bge-reranker-v2-m3 (em uso)",
+      "relatorio": "treino/relatorios/benchmark_rerankers.json",
+      "metricas": {
+        "ndcg@5": 0.9562037719453244
+      },
+      "erros_graves": {}
+    },
+    {
+      "modelo": "extrator_campos.numero_processo",
+      "em_uso": true,
+      "versao": "extrator_campos@regex-campos@2026-11-27",
+      "referencia": "regex-campos (em uso)",
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "metricas": {
+        "acerto": 0.9848744292237442,
+        "inventado": 0.007134703196347032
+      },
+      "erros_graves": {}
+    },
+    {
+      "modelo": "extrator_campos.relator",
+      "em_uso": true,
+      "versao": "extrator_campos@regex-campos@2026-11-27",
+      "referencia": "regex-campos (em uso)",
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "metricas": {
+        "acerto": 0.9657534246575342,
+        "inventado": 0.021118721461187213
+      },
+      "erros_graves": {}
+    },
+    {
+      "modelo": "extrator_campos.data_julgamento",
+      "em_uso": true,
+      "versao": "extrator_campos@regex-campos@2026-11-27",
+      "referencia": "regex-campos (em uso)",
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "metricas": {
+        "acerto": 0.8200134318334452,
+        "inventado": 0.03492276695768973
+      },
+      "erros_graves": {}
+    },
+    {
+      "modelo": "intencao_guarda",
+      "em_uso": true,
+      "versao": "intencao_guarda@guardas.verificar_entrada",
+      "referencia": "guardas.verificar_entrada (em uso)",
+      "relatorio": "treino/relatorios/intencao.json",
+      "metricas": {
+        "f1_macro": 1.0
+      },
+      "erros_graves": {
+        "erros_graves": 0
+      }
+    }
+  ],
+  "portao_regressao": "aprovado",
+  "teste_congelado": "inalterado"
+}
