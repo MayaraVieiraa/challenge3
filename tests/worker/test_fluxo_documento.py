@@ -1,14 +1,13 @@
 """Portão da semana 4 (#28): um PDF entra pela fila e o app recebe, frase a frase, uma explicação com fontes — no CI,
 com Redis falso e agentes simulados (sem modelos)."""
-import json
 
 import fakeredis
 import pytest
 
-from contratos.eventos import EVENTO
 from tests.agentes.fakes import sistema
 from worker.filas import canal_tarefa
 from worker.pipelines import processar_documento
+from worker.publicacao import ler_mensagem
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -54,7 +53,7 @@ def _eventos(redis, tarefa_id, rodar):
     saida = []
     while (m := ps.get_message(timeout=0.2)) is not None:
         if m["type"] == "message":
-            saida.append(EVENTO.validate_python(json.loads(m["data"])))
+            saida.append(ler_mensagem(m["data"])[1])
     return saida
 
 
@@ -86,3 +85,37 @@ def test_pdf_sem_texto_pede_nova_foto(tmp_path):
                                                            orquestrador=sistema([])[0]))
     assert any(e.tipo == "aviso" and e.categoria == "nova_foto" for e in eventos)
     assert eventos[-1].tipo == "concluido" and caminho.exists()
+
+
+def test_pergunta_sobre_o_documento_usa_os_trechos_dele(tmp_path):
+    """#89: o documento enviado vira trechos (mascarados) do usuário, e a pergunta sobre ele cita o próprio documento."""
+    from worker import trechos_usuario
+    from worker.pipelines import responder_pergunta
+
+    r = fakeredis.FakeRedis()
+    caminho = _pdf(tmp_path, ACORDAO)
+    processar_documento("t1", "u1", caminho, guardar=False, redis=r, orquestrador=sistema([BOA])[0])
+    doc = trechos_usuario.ler(r, "u1", "t1")
+    assert doc is not None and doc.trechos and doc.classificacao is not None
+    assert all("M. V. M." not in t.texto for t in doc.trechos)  # trechos guardados já mascarados
+
+    resposta = [dict(texto="O documento diz que o recurso do reclamante foi desprovido.", trecho="T1")]
+    orq, _, busca = sistema([resposta])
+    eventos = _eventos(r, "p1", lambda: responder_pergunta("p1", "u1", "O que aconteceu com o recurso do reclamante?",
+                                                          "t1", redis=r, orquestrador=orq))
+    frases = [e for e in eventos if e.tipo == "frase"]
+    assert frases and frases[0].fonte.startswith("Seu documento")  # o trecho do documento veio primeiro
+    assert "recurso" in frases[0].trecho_texto.lower()
+    assert eventos[-1].tipo == "concluido"
+
+
+def test_pergunta_sobre_documento_de_outra_pessoa_nao_ve_o_documento(tmp_path):
+    from worker.pipelines import responder_pergunta
+
+    r = fakeredis.FakeRedis()
+    processar_documento("t1", "u1", _pdf(tmp_path, ACORDAO), guardar=False, redis=r, orquestrador=sistema([BOA])[0])
+    orq, _, _ = sistema([BOA])
+    eventos = _eventos(r, "p2", lambda: responder_pergunta("p2", "u2", "O que aconteceu com o recurso?", "t1",
+                                                          redis=r, orquestrador=orq))
+    assert eventos[0].tipo == "aviso" and "Não encontrei mais o documento" in eventos[0].texto
+    assert all(not e.fonte.startswith("Seu documento") for e in eventos if e.tipo == "frase")

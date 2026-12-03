@@ -144,3 +144,19 @@ def test_sobreposicao_e_regra_lexical():
     assert motivo_por_regra("Horas extras nunca existem quando passar da jornada", trecho, 0.2)
     assert motivo_por_regra("As gorjetas compreendem a remuneração do empregado", trecho, 0.2) is None
     assert motivo_por_regra("Horas extras nunca existem", trecho, 0.0) is None  # limiar 0 desliga a regra
+
+
+def test_trechos_do_documento_por_sobreposicao_de_termos():
+    from contratos import TrechoEvidencia
+    from worker.evidencia.agentes.pesquisa import trechos_do_documento
+
+    def t(i, texto):
+        return TrechoEvidencia(id=f"doc:{i}", indice="trechos_usuario", tipo_fonte="documento_usuario", texto=texto,
+                               fonte="Seu documento", versao="documento", nota_reranker=0.0)
+
+    trechos = [t(1, "Relatório do processo."), t(2, "Julgo improcedente o pedido de horas extras."),
+               t(3, "Defiro as horas extras e o adicional noturno.")]
+    achados = trechos_do_documento("O que significa improcedente nas horas extras?", trechos)
+    assert [a.id for a in achados] == ["doc:2", "doc:3"]  # o que tem mais termos da pergunta vem primeiro
+    assert achados[0].nota_reranker > achados[1].nota_reranker > 0
+    assert trechos_do_documento("o que significa isso?", trechos) == []  # só palavras vazias: nada do documento

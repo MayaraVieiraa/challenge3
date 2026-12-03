@@ -17,6 +17,7 @@ def test_publicar_grava_antes_de_publicar():
     ps.subscribe(canal_tarefa("t1"))
     ps.get_message()
     gravados = []
-    publicar(r, "t1", Status(etapa="lendo"), gravar=lambda t, e: gravados.append((t, e)))
+    publicar(r, "t1", Status(etapa="lendo"), gravar=lambda t, seq, e, fila: gravados.append((t, seq, e, fila)))
     msg = ps.get_message(timeout=1)
-    assert gravados and b'"etapa":"lendo"' in msg["data"]
+    assert gravados == [("t1", 1, Status(etapa="lendo"), "documentos")]
+    assert b'"seq":1' in msg["data"] and b'"etapa":"lendo"' in msg["data"]
