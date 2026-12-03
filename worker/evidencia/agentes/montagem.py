@@ -35,7 +35,12 @@ def montar(buscador: str = "local", modelo: str | None = None, nli: bool = True,
     rr, nli_cfg = modelos["reranker"], modelos["verificador_nli"]
     device = device or os.getenv("DISPOSITIVO") or None
     llm = ClienteOllama(modelo)
-    if buscador == "pgvector":
+    buscador = os.getenv("LEXAI_BUSCADOR", buscador)
+    if buscador == "corpus":  # índice único corpus_juridico, versão em uso (decisão 0001)
+        from worker.ingestao.corpus_juridico import buscador_em_uso
+        busca = buscador_em_uso(usar_reranker=reranker, device=device, reranker_modelo=rr.repo,
+                                reranker_revisao=rr.revisao)
+    elif buscador == "pgvector":
         from .buscadores import BuscadorPgvector
         busca = BuscadorPgvector(os.environ["DATABASE_URL_LEGADO"], device=device or "cpu")
     else:
