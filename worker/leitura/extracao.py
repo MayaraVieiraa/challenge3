@@ -102,7 +102,8 @@ def resultados(segmentos: Segmentos) -> tuple[str | None, list[ResultadoPedido],
     """Resultado geral, resultado por pedido e campos (valor da condenação, resultado do recurso) do dispositivo."""
     dispositivo = [t for t in segmentos.trechos if t.parte == "dispositivo"] or segmentos.trechos[-3:]
     if dispositivo:  # o dispositivo continua na página seguinte em outro bloco: a lista de condenações não pode partir
-        dispositivo = [dispositivo[0].model_copy(update=dict(texto=" ".join(t.texto for t in dispositivo)))]
+        # e as quebras de linha do PDF viram espaço ("ao pagamento\nde: a) ...")
+        dispositivo = [dispositivo[0].model_copy(update=dict(texto=" ".join(" ".join(t.texto for t in dispositivo).split())))]
     geral, pedidos, campos = None, [], []
     for t in dispositivo:
         base = _sem_acento(t.texto).lower()
