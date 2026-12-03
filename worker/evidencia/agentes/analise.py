@@ -20,8 +20,8 @@ PROMPT = (Path(__file__).resolve().parents[3] / "prompts" / f"{PROMPT_ID}.md").r
 PROMPT_SHA256 = sha256(PROMPT.encode()).hexdigest()
 # Rótulos internos ("conforme T1", "[T2]") não podem vazar para o texto mostrado ao usuário.
 ROTULO = re.compile(
-    r"\s*,?\s*(?:\((?:conforme|segundo|cf\.?)?\s*\[?T\d+\]?\)"
-    r"|(?:conforme|segundo|de acordo com|cf\.?)\s+\[?T\d+\]?|\[T\d+\])",
+    r"\s*,?\s*(?:\((?:conforme|segundo|cf\.?)?\s*(?:o\s+)?(?:trecho\s+)?\[?T\d+\]?\)"
+    r"|(?:conforme|segundo|de acordo com|cf\.?)\s+(?:o\s+)?(?:trecho\s+)?\[?T\d+\]?|\[T\d+\])",
     re.IGNORECASE)
 
 

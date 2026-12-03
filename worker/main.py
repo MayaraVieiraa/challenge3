@@ -3,9 +3,10 @@
 Só o worker carrega modelos. Ao iniciar, carrega do MLflow as versões marcadas "em uso" (worker/modelos).
 """
 import os
+import sys
 
 from redis import Redis
-from rq import Queue, Worker
+from rq import Queue, SimpleWorker, Worker
 
 from comum.log import configurar, registrador
 
@@ -17,6 +18,12 @@ log = registrador("worker")
 
 def filas(redis: Redis) -> list[Queue]:
     return [Queue(nome, connection=redis) for nome in ORDEM_PRIORIDADE]
+
+
+def classe_worker(plataforma: str = sys.platform) -> type[Worker]:
+    """No macOS o `fork` por tarefa aborta o processo filho (SIGABRT) quando o PyTorch consulta a GPU (Metal): lá as
+    tarefas rodam no próprio processo, que também mantém os modelos carregados entre elas."""
+    return SimpleWorker if plataforma == "darwin" else Worker
 
 
 def bater(redis: Redis) -> None:
@@ -45,7 +52,7 @@ def main() -> None:
     for nome, m in em_uso().items():  # resolve uma vez; os pesos carregam na primeira tarefa
         log.info("modelo em uso", extra={"modelo": nome, "versao": m.rotulo, "origem_versao": m.origem})
     bater(redis)
-    Worker(filas(redis), connection=redis).work(with_scheduler=False)
+    classe_worker()(filas(redis), connection=redis).work(with_scheduler=False)
 
 
 if __name__ == "__main__":

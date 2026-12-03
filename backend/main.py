@@ -1,9 +1,10 @@
 """API do Lexai (FastAPI). Esqueleto da semana 1: saúde, envio, pergunta e streaming SSE.
 
 TODO (issues do Eng. de software): autenticação OAuth2 + Argon2, permissões por tarefa, registro de consentimento,
-reconexão do SSE a partir da última frase gravada no banco, "apagar meus dados".
+"apagar meus dados".
 """
 import asyncio
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,10 +15,12 @@ from pydantic import BaseModel
 from redis import Redis
 from redis.asyncio import Redis as AsyncRedis
 
+from comum.datajud import ConsultaRecusada, Processo
 from comum.log import configurar, registrador
-from worker.filas import canal_tarefa
+from contratos import Erro
+from worker.filas import canal_tarefa, historico_tarefa
 
-from . import filas
+from . import filas, processos
 from .armazenamento import ArquivoRecusado, guardar_entrada
 from .config import config
 
@@ -39,6 +42,8 @@ if config.cors_origens:
 AVISO_FIXO = (
     "O Lexai explica o que o documento diz; não substitui advogado, Defensoria Pública ou o setor de atermação."
 )
+FALHA_SEM_EVENTO = Erro(mensagem="Não consegui terminar a tarefa.",
+                        o_que_fazer="Tente de novo daqui a alguns minutos.")
 
 
 def get_redis() -> Redis:
@@ -53,6 +58,10 @@ def usuario_atual() -> str:
 class Pergunta(BaseModel):
     pergunta: str
     documento_id: str | None = None
+
+
+class ConsultaProcesso(BaseModel):
+    numero: str
 
 
 class TarefaCriada(BaseModel):
@@ -91,6 +100,15 @@ def ready(redis: Redis = Depends(get_redis)) -> JSONResponse:
     return JSONResponse({"status": "pronto" if pronto else "indisponivel", **checagens}, status_code=200 if pronto else 503)
 
 
+@app.post("/processos/consultar", response_model=Processo)
+def consultar_processo(corpo: ConsultaProcesso) -> Processo:
+    """Metadados no DataJud. POST para o número não aparecer no endereço nem nos logs de acesso. TODO: exigir login."""
+    try:
+        return processos.consultar(corpo.numero, config.datajud_api_key)
+    except ConsultaRecusada as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from e
+
+
 @app.post("/tarefas/documentos", response_model=TarefaCriada)
 async def enviar_documento(
     arquivo: UploadFile,
@@ -116,20 +134,44 @@ def enviar_pergunta(
 
 @app.get("/tarefas/{tarefa_id}/eventos")
 async def eventos(tarefa_id: str, request: Request) -> StreamingResponse:
-    """Repassa o pub/sub da tarefa como SSE. TODO: checar dono da tarefa e reenviar do banco o que faltou."""
+    """Envia por SSE o que já foi publicado e segue pelo pub/sub. Na reconexão, o navegador manda `Last-Event-ID` e
+    recebe só o que faltou. TODO: checar dono da tarefa."""
+    ultimo = request.headers.get("last-event-id", "")
+    visto = int(ultimo) if ultimo.isdecimal() else 0
 
     async def fluxo() -> AsyncIterator[str]:
+        nonlocal visto
         redis = AsyncRedis.from_url(config.redis_url)
         pubsub = redis.pubsub()
+        # Assina antes de ler o histórico: nada se perde no intervalo, e o `seq` descarta o que vier repetido.
         await pubsub.subscribe(canal_tarefa(tarefa_id))
         try:
+            pendentes = await redis.lrange(historico_tarefa(tarefa_id), 0, -1)
             while not await request.is_disconnected():
-                msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
-                if msg is None:
-                    await asyncio.sleep(0.05)
+                if pendentes:
+                    bruto = pendentes.pop(0)
+                else:
+                    msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+                    if msg is None:
+                        # Tarefa que morreu sem publicar o fim (processo abortado, tempo esgotado) não pode deixar a
+                        # tela esperando. Relê o histórico antes, para não atropelar um evento que acabou de sair.
+                        if await redis.hget(f"rq:job:{tarefa_id}", "status") == b"failed":
+                            pendentes = [m for m in await redis.lrange(historico_tarefa(tarefa_id), 0, -1)
+                                         if json.loads(m).get("seq", 0) > visto]
+                            if not pendentes:
+                                yield f"data: {FALHA_SEM_EVENTO.model_dump_json()}\n\n"
+                                break
+                        await asyncio.sleep(0.05)
+                        continue
+                    bruto = msg["data"]
+                dado = bruto.decode()
+                seq = json.loads(dado).get("seq", 0)
+                if seq and seq <= visto:
+                    if '"tipo":"concluido"' in dado or '"tipo":"erro"' in dado:
+                        break
                     continue
-                dado = msg["data"].decode()
-                yield f"data: {dado}\n\n"
+                visto = max(visto, seq)
+                yield (f"id: {seq}\n" if seq else "") + f"data: {dado}\n\n"
                 if '"tipo":"concluido"' in dado or '"tipo":"erro"' in dado:
                     break
         finally:

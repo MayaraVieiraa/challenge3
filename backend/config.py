@@ -26,6 +26,7 @@ class Config(BaseSettings):
     minio_seguro: bool = False
     minio_bucket_entrada: str = "entrada"
     upload_max_mb: int = 20
+    datajud_api_key: str = ""  # chave pública do DataJud; sem ela a consulta de processo responde 503
     cors_origens: str = ""  # vírgula; vazio = mesma origem (o Caddy serve app e API no mesmo domínio)
 
     @property

@@ -1,0 +1,112 @@
+"""Interpretação da API pública do DataJud (CNJ), usada pelo backend e pelo MCP. Sem rede: cada um tem o seu cliente.
+
+Consulta só por número, só Justiça do Trabalho e só devolve campos processuais: classe, órgão, assuntos, datas e
+movimentos. Processo marcado com sigilo não é devolvido. Os nomes dos campos da resposta ainda não foram conferidos
+contra a API real: campo ausente fica vazio.
+"""
+from __future__ import annotations
+
+import re
+
+from pydantic import BaseModel, Field
+
+URL = "https://api-publica.datajud.cnj.jus.br"
+# O termo de uso v1.1 fala em 120 requisições por minuto (a versão vigente não foi conferida).
+INTERVALO_S = 0.5
+AVISO = ("Dados da base pública do DataJud (CNJ), que pode estar atrasada ou incompleta e não traz o teor das "
+         "decisões. Não use para contar prazo: confirme no site do tribunal ou com um profissional.")
+SEM_CHAVE = ("Falta a variável DATAJUD_API_KEY com a chave pública do DataJud "
+             "(https://datajud-wiki.cnj.jus.br/api-publica/acesso).")
+
+
+class ConsultaRecusada(ValueError):
+    def __init__(self, mensagem: str, status: int = 422):
+        super().__init__(mensagem)
+        self.status = status
+
+
+class Movimento(BaseModel):
+    data: str | None = None
+    nome: str
+    complementos: list[str] = Field(default_factory=list)
+
+
+class Instancia(BaseModel):
+    grau: str | None = None
+    classe: str | None = None
+    orgao_julgador: str | None = None
+    assuntos: list[str] = Field(default_factory=list)
+    ajuizamento: str | None = None
+    atualizado_em: str | None = None
+    total_movimentos: int = 0
+    movimentos: list[Movimento] = Field(default_factory=list, description="do mais recente para o mais antigo")
+
+
+class Processo(BaseModel):
+    numero: str
+    tribunal: str
+    encontrado: bool
+    instancias: list[Instancia] = Field(default_factory=list)
+    avisos: list[str] = Field(default_factory=list)
+
+
+def interpretar_numero(numero: str) -> tuple[str, str]:
+    """(20 dígitos, apelido do tribunal). Confere o formato do CNJ (Resolução 65/2008) e o dígito verificador."""
+    if not re.fullmatch(r"[\d.\-\s]+", numero):
+        raise ConsultaRecusada("Informe só o número do processo, no formato 0000000-00.0000.5.00.0000.")
+    d = re.sub(r"\D", "", numero)
+    if len(d) != 20:
+        raise ConsultaRecusada("O número do processo tem 20 dígitos.")
+    sequencial, verificador, ano, justica, tribunal, origem = d[:7], d[7:9], d[9:13], d[13], d[14:16], d[16:]
+    if int(sequencial + ano + justica + tribunal + origem + verificador) % 97 != 1:
+        raise ConsultaRecusada("O dígito verificador não confere: revise o número.")
+    if justica != "5" or int(tribunal) > 24:
+        raise ConsultaRecusada("O Lexai só consulta processos da Justiça do Trabalho.")
+    return d, "tst" if tribunal == "00" else f"trt{int(tribunal)}"
+
+
+def _nome(valor) -> str | None:
+    return valor.get("nome") if isinstance(valor, dict) else None
+
+
+def _instancia(fonte: dict, maximo: int) -> Instancia:
+    movimentos = sorted((m for m in fonte.get("movimentos") or [] if m.get("nome")),
+                        key=lambda m: m.get("dataHora") or "", reverse=True)
+    assuntos = [a for item in fonte.get("assuntos") or [] for a in (item if isinstance(item, list) else [item])]
+    return Instancia(
+        grau=fonte.get("grau"), classe=_nome(fonte.get("classe")), orgao_julgador=_nome(fonte.get("orgaoJulgador")),
+        assuntos=[n for a in assuntos if (n := _nome(a))], ajuizamento=fonte.get("dataAjuizamento"),
+        atualizado_em=fonte.get("dataHoraUltimaAtualizacao"), total_movimentos=len(movimentos),
+        movimentos=[Movimento(data=m.get("dataHora"), nome=m["nome"],
+                              complementos=[n for c in m.get("complementosTabelados") or [] if (n := _nome(c))])
+                    for m in movimentos[:maximo]])
+
+
+def corpo_busca(digitos: str) -> dict:
+    return {"size": 10, "query": {"match": {"numeroProcesso": digitos}}}
+
+
+def conferir_status(status: int) -> None:
+    if status in (401, 403):
+        raise ConsultaRecusada("O DataJud recusou a chave. Confira a chave vigente na wiki do CNJ.", 502)
+    if status == 429:
+        raise ConsultaRecusada("O DataJud recusou por excesso de requisições (429). Espere alguns minutos.", 429)
+    if status >= 400:
+        raise ConsultaRecusada(f"O DataJud respondeu com erro ({status}). Tente de novo mais tarde.", 502)
+
+
+def montar(digitos: str, tribunal: str, resposta: dict, maximo_movimentos: int) -> Processo:
+    try:
+        achados = [h["_source"] for h in resposta["hits"]["hits"]]
+    except (KeyError, TypeError) as e:
+        raise ConsultaRecusada("O DataJud devolveu uma resposta em formato inesperado.", 502) from e
+    achados = [f for f in achados if f.get("numeroProcesso") == digitos]
+    publicos = [f for f in achados if not f.get("nivelSigilo")]
+    avisos = [AVISO]
+    if len(publicos) < len(achados):
+        avisos.append("Há registro com sigilo, que não é exibido.")
+    if not achados:
+        avisos.append("Nada encontrado. Isso não significa que o processo não exista.")
+    formatado = f"{digitos[:7]}-{digitos[7:9]}.{digitos[9:13]}.{digitos[13]}.{digitos[14:16]}.{digitos[16:]}"
+    return Processo(numero=formatado, tribunal=tribunal.upper(), encontrado=bool(publicos),
+                    instancias=[_instancia(f, max(1, min(maximo_movimentos, 100))) for f in publicos], avisos=avisos)

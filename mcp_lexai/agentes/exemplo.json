@@ -1,0 +1,23 @@
+{
+  "numero": "0000000-00.0000.5.10.0000",
+  "tribunal": "TRT10",
+  "encontrado": true,
+  "avisos": ["EXEMPLO INVENTADO: nenhum dado foi consultado no DataJud."],
+  "instancias": [
+    {
+      "grau": "G1",
+      "classe": "Ação Trabalhista - Rito Ordinário",
+      "orgao_julgador": "Vara do Trabalho Fictícia",
+      "assuntos": ["Horas Extras"],
+      "ajuizamento": "2026-02-12",
+      "total_movimentos": 5,
+      "movimentos": [
+        {"data": "2026-11-05", "nome": "Decurso de Prazo"},
+        {"data": "2026-10-21", "nome": "Procedência em Parte"},
+        {"data": "2026-09-30", "nome": "Conclusão", "complementos": ["para julgamento"]},
+        {"data": "2026-06-10", "nome": "Conversão do Julgamento em Diligência"},
+        {"data": "2026-02-12", "nome": "Distribuição", "complementos": ["sorteio"]}
+      ]
+    }
+  ]
+}

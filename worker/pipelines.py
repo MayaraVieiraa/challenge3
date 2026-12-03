@@ -9,6 +9,7 @@ from redis import Redis
 from comum.log import registrador
 from contratos import Aviso, Concluido, Erro, Status, Versoes
 
+from .filas import PERGUNTAS
 from .publicacao import publicar
 
 log = registrador("worker.pipelines")
@@ -33,11 +34,18 @@ def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: 
     def pub(evento):
         publicar(r, tarefa_id, evento)
 
+    def guardar_trechos(doc, analise):
+        """Guarda somente trechos mascarados, com expiração pela sessão."""
+        from . import trechos_usuario
+
+        documento = documento_analisado(doc, analise)
+        trechos_usuario.gravar(r, usuario_id, tarefa_id, documento)
+
     from .armazenamento import arquivo_local
 
     try:
         _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, ler_documento, analisar,
-                   pergunta_sobre_pedidos, em_uso, versoes)
+                   pergunta_sobre_pedidos, em_uso, versoes, guardar_trechos)
     except Exception:
         log.exception("falha no documento", extra={"tarefa": tarefa_id})
         pub(Erro(mensagem="Não consegui terminar a análise do documento.",
@@ -45,8 +53,21 @@ def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: 
         raise  # o RQ refaz uma vez (MAX_TENTATIVAS)
 
 
+def documento_analisado(doc, analise):
+    """DocumentoLido + Analise -> contrato seguro para os agentes, com trechos já mascarados."""
+    from contratos.agentes import DocumentoAnalisado
+
+    from .leitura.extracao import artigos_citados, trechos_para_evidencia
+
+    texto = "\n".join(t.texto for t in analise.segmentos.trechos)
+    return DocumentoAnalisado(
+        modalidade=getattr(doc, "modalidade", "pdf"), origem=doc.origem, paginas=len(doc.paginas),
+        qualidade_leitura=doc.qualidade_leitura, legivel=True, classificacao=analise.classificacao,
+        artigos_citados=artigos_citados(texto), trechos=trechos_para_evidencia(analise.segmentos, "documento"))
+
+
 def _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, ler_documento, analisar,
-               pergunta_sobre_pedidos, em_uso, versoes) -> None:
+               pergunta_sobre_pedidos, em_uso, versoes, guardar_trechos=None) -> None:
     with arquivo_local(caminho, guardar) as local:
         pub(Status(etapa="lendo"))
         doc = ler_documento(tarefa_id, local)
@@ -62,28 +83,44 @@ def _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, le
         from .modelos.monitoramento import registrar_analise
 
         registrar_analise(tarefa_id, doc, analise, modelos)
+        if guardar_trechos is not None:
+            try:
+                guardar_trechos(doc, analise)
+            except Exception:
+                # Sem os trechos, o resumo continua útil; a pergunta sobre o documento fica geral.
+                log.warning("trechos do documento não guardados", extra={"tarefa": tarefa_id})
         if analise.classificacao.abstencao:
             pub(Aviso(categoria="incerteza", texto="Não tenho certeza do tipo deste documento; confira no cabeçalho."))
         for frase in analise.frases:
             pub(frase)
+        from .evidencia import catalogo
+
+        do_catalogo = catalogo.frases(analise.classificacao, inicio=len(analise.frases))
+        for frase in do_catalogo:  # Próximos passos com o artigo literal ao lado.
+            pub(frase)
+        if do_catalogo:
+            pub(Aviso(categoria="encaminhamento",
+                      texto=catalogo.AVISO_APROVADO if catalogo.aprovado() else catalogo.AVISO_REVISAO))
+        indices = {"catalogo": catalogo.versao()} if do_catalogo else {}
         pergunta = pergunta_sobre_pedidos(analise)
         sem_llm = os.getenv("LEXAI_SEM_LLM") == "1"  # documento sem a explicação da LLM (teste de integração, LLM fora)
         orq = orquestrador if orquestrador is not None else (_orquestrador() if pergunta and not sem_llm else None)
         if pergunta and orq is not None:
-            base, dos_modelos = len(analise.frases), versoes(modelos)
+            base, dos_modelos = len(analise.frases) + len(do_catalogo), versoes(modelos)
 
             def repassar(e):
                 if e.tipo == "frase":  # a numeração continua depois das frases sobre o documento
                     e = e.model_copy(update={"ordem": e.ordem + base})
                 elif e.tipo == "concluido":
                     e = e.model_copy(update={"versoes": e.versoes.model_copy(
-                        update={"modelos": {**dos_modelos, **e.versoes.modelos}})})
+                        update={"modelos": {**dos_modelos, **e.versoes.modelos},
+                                "indices": {**indices, **e.versoes.indices}})})
                 pub(e)
 
             orq.publicar = repassar
             orq.responder(pergunta, tarefa_id=tarefa_id)  # publica as frases verificadas e o próprio Concluido
         else:
-            pub(Concluido(versoes=Versoes(modelos=versoes(modelos))))
+            pub(Concluido(versoes=Versoes(modelos=versoes(modelos), indices=indices)))
 
 
 _ORQUESTRADOR = None
@@ -99,18 +136,58 @@ def _orquestrador():
     return _ORQUESTRADOR
 
 
-def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento_id: str | None) -> None:
-    """Sistema multiagente: Triagem → Pesquisa → Análise → Comunicação → Validação (worker/evidencia/agentes)."""
-    r = _redis()
-    orq = _orquestrador()
-    orq.publicar = lambda evento: publicar(r, tarefa_id, evento)
-    estado = orq.responder(pergunta, tarefa_id=tarefa_id)
+def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento_id: str | None,
+                       redis: Redis | None = None, orquestrador=None) -> None:
+    """Sistema multiagente; se houver, a Pesquisa também consulta o documento deste usuário."""
+    from . import trechos_usuario
+
+    r = redis or _redis()
+
+    def pub(evento):
+        publicar(r, tarefa_id, evento, fila=PERGUNTAS)
+
+    try:
+        orq = orquestrador if orquestrador is not None else _orquestrador()
+        documento = trechos_usuario.ler(r, usuario_id, documento_id) if documento_id else None
+        if documento_id and documento is None:
+            pub(Aviso(categoria="incerteza", texto="Não encontrei mais o documento que você enviou (a sessão pode ter "
+                      "expirado). Respondo com a lei e a jurisprudência; envie o documento de novo para perguntar sobre "
+                      "ele."))
+        orq.publicar = pub
+        estado = orq.responder(pergunta, tarefa_id=tarefa_id, documento=documento)
+    except Exception:
+        log.exception("falha na pergunta", extra={"tarefa": tarefa_id})
+        pub(Erro(mensagem="Não consegui responder à pergunta.", o_que_fazer="Tente de novo daqui a alguns minutos."))
+        raise
     from .modelos.monitoramento import registrar_validacao
     from .modelos.registro import em_uso
 
     registrar_validacao(tarefa_id, estado, em_uso()["verificador_nli"].rotulo)
 
 
-def ingerir_lote(tarefa_id: str, lote: str) -> None:
-    """Divisão estrutural -> embeddings -> versão candidata -> regressão -> (Curadoria aprova) publicação."""
-    raise NotImplementedError("ver issue de ingestão jurídica (Eng. de dados + Eng. de IA)")
+def ingerir_lote(tarefa_id: str, lote: str = "recorte-demo", redis: Redis | None = None, ingerir=None) -> None:
+    """Fila ingestao_juridica: lote → versão candidata em corpus_juridico → regressão. Para na candidata: a promoção
+    a em_uso é da Curadoria (`python -m worker.ingestao.corpus_juridico promover <versao> --aprovado-por ...`)."""
+    from .filas import INGESTAO_JURIDICA
+
+    r = redis or _redis()
+
+    def pub(evento):
+        publicar(r, tarefa_id, evento, fila=INGESTAO_JURIDICA)
+
+    if ingerir is None:
+        from .ingestao.corpus_juridico import ingerir
+    from .ingestao.corpus_juridico import resumo
+
+    try:
+        reg = ingerir(lote, device=os.getenv("DISPOSITIVO") or None, ao_avancar=lambda etapa: pub(Status(etapa=etapa)))
+    except Exception as e:
+        log.exception("ingestão jurídica falhou", extra={"tarefa": tarefa_id, "lote": lote})
+        pub(Erro(mensagem=f"A ingestão do lote {lote} falhou ({type(e).__name__}).",
+                 o_que_fazer="Veja o log do worker; a versão em uso não mudou."))
+        raise
+    log.info("ingestão jurídica", extra={"tarefa": tarefa_id, "resumo": resumo(reg)})
+    pub(Aviso(categoria="incerteza" if not reg.aprovada else "encaminhamento",
+              texto=f"{resumo(reg)}. A versão fica como candidata até a Curadoria aprovar."))
+    pub(Concluido(versoes=Versoes(indices={"corpus_juridico": f"{reg.versao};candidata;"
+                                                              f"regressao={'ok' if reg.aprovada else 'reprovada'}"})))

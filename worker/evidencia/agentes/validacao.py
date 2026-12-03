@@ -22,6 +22,9 @@ CAPUT_CONTEXTO = 300  # começo do caput levado para cada parágrafo/inciso, que
 LIMIAR_SUSTENTA = 0.55
 
 
+PREFIXO_EMENTA = "Em outro processo, julgado por um tribunal: "
+
+
 def _por_tamanho(texto: str) -> list[str]:
     if len(texto) <= JANELA:
         return [texto]
@@ -179,6 +182,8 @@ class AgenteValidacao(Agente):
             julgamento.append(dict(ordem=f.ordem, aprovada=ok, motivo=motivo, nli=probs, trecho=f.trecho_id))
             if ok:
                 texto, _ = guardas.mascarar(f.texto)
+                if trecho.tipo_fonte == "ementa":  # rótulo por regra: a LLM narra o caso alheio como se fosse a regra
+                    texto = PREFIXO_EMENTA + texto
                 aprovadas.append(FraseAprovada(ordem=f.ordem, texto=texto, trecho_id=trecho.id, fonte=trecho.fonte))
             else:
                 reprovadas[f.ordem] = motivo
