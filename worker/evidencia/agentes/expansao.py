@@ -36,6 +36,10 @@ REGRAS: list[tuple[str, str]] = [
     (r"\b13o?\b|\bdecimo terceiro\b", "gratificação de natal décimo terceiro salário"),
     (r"\bdesconto\w*\b", "descontos no salário"),
     (r"\bcarteira (de trabalho|assinada)\b", "Carteira de Trabalho e Previdência Social anotação"),
+    # "recorrer" sozinho casava o art. 542 (recurso contra ato de entidade sindical, "dentro de 30 dias"); contra
+    # sentença da Vara, a lei fala em recurso ordinário (art. 895, oito dias) e embargos de declaração (art. 897-A).
+    (r"\brecorr\w*|\brecurso\b",
+     "recurso ordinário decisões definitivas Varas instância superior prazo de 8 (oito) dias embargos de declaração"),
 ]
 _COMPILADAS = [(re.compile(p), termos) for p, termos in REGRAS]
 
