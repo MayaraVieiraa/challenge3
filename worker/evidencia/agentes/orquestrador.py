@@ -11,7 +11,7 @@ import uuid
 from collections.abc import Callable
 
 from contratos import Aviso, Concluido, Frase, RespostaVerificada, Status, Versoes
-from contratos.agentes import EstadoTarefa
+from contratos.agentes import DocumentoAnalisado, EstadoTarefa
 from contratos.eventos import Evento
 from worker.evidencia import guardas
 
@@ -56,8 +56,11 @@ class Orquestrador:
         self.ao_mensagem(m)
         return saida
 
-    def responder(self, pergunta: str, persona: str = "leigo", tarefa_id: str | None = None) -> EstadoTarefa:
-        estado = EstadoTarefa(tarefa_id=tarefa_id or uuid.uuid4().hex[:12], pergunta=pergunta, persona=persona)
+    def responder(self, pergunta: str, persona: str = "leigo", tarefa_id: str | None = None,
+                  documento: DocumentoAnalisado | None = None) -> EstadoTarefa:
+        """`documento`: o arquivo que a pessoa enviou, já lido e mascarado; a Pesquisa busca também nos trechos dele."""
+        estado = EstadoTarefa(tarefa_id=tarefa_id or uuid.uuid4().hex[:12], pergunta=pergunta, persona=persona,
+                              documento=documento)
         self._chamar(estado, "triagem", "classificar a intenção da pergunta")
         if not estado.triagem.segue_para_busca:
             estado.resposta = RespostaVerificada(tarefa_id=estado.tarefa_id, frases=[], versoes=Versoes(),

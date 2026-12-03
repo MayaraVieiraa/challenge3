@@ -1,6 +1,5 @@
 """Testes de integração com serviços reais (marcador `integracao`): rodam no workflow `integracao.yml` com Postgres
 (pgvector) e Redis como services, ou localmente depois de `make up`. Sem os serviços, são pulados."""
-import json
 import os
 import subprocess
 import sys
@@ -28,10 +27,10 @@ def test_documento_pela_fila_real_do_rq_ate_o_concluido(tmp_path):
     from rq import SimpleWorker
 
     from backend.filas import enfileirar_documento
-    from contratos.eventos import EVENTO
     from tests.worker.test_fluxo_documento import ACORDAO, _pdf
     from worker.filas import canal_tarefa
     from worker.main import filas
+    from worker.publicacao import ler_mensagem
 
     caminho = _pdf(tmp_path, ACORDAO)
     tarefa = enfileirar_documento(r, "u-integracao", caminho, guardar=False)
@@ -43,7 +42,7 @@ def test_documento_pela_fila_real_do_rq_ate_o_concluido(tmp_path):
     eventos = []
     while (m := ps.get_message(timeout=1)) is not None:
         if m["type"] == "message":
-            eventos.append(EVENTO.validate_python(json.loads(m["data"])))
+            eventos.append(ler_mensagem(m["data"])[1])
     assert eventos and eventos[-1].tipo == "concluido", [e.tipo for e in eventos]
     assert any(e.tipo == "frase" for e in eventos)
 

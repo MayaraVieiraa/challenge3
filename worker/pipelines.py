@@ -9,6 +9,7 @@ from redis import Redis
 from comum.log import registrador
 from contratos import Aviso, Concluido, Erro, Status, Versoes
 
+from .filas import PERGUNTAS
 from .publicacao import publicar
 
 log = registrador("worker.pipelines")
@@ -33,11 +34,17 @@ def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: 
     def pub(evento):
         publicar(r, tarefa_id, evento)
 
+    def guardar_trechos(doc, analise):
+        """Trechos mascarados do documento para as perguntas sobre ele (#89); somem com a sessão sem opt-in."""
+        from . import trechos_usuario
+        documento = documento_analisado(doc, analise)
+        trechos_usuario.gravar(r, usuario_id, tarefa_id, documento)
+
     from .armazenamento import arquivo_local
 
     try:
         _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, ler_documento, analisar,
-                   pergunta_sobre_pedidos, em_uso, versoes)
+                   pergunta_sobre_pedidos, em_uso, versoes, guardar_trechos)
     except Exception:
         log.exception("falha no documento", extra={"tarefa": tarefa_id})
         pub(Erro(mensagem="Não consegui terminar a análise do documento.",
@@ -45,8 +52,21 @@ def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: 
         raise  # o RQ refaz uma vez (MAX_TENTATIVAS)
 
 
+def documento_analisado(doc, analise):
+    """DocumentoLido + Analise -> o contrato que os agentes recebem sobre o arquivo (trechos já mascarados)."""
+    from contratos.agentes import DocumentoAnalisado
+
+    from .leitura.extracao import artigos_citados, trechos_para_evidencia
+
+    texto = "\n".join(t.texto for t in analise.segmentos.trechos)
+    return DocumentoAnalisado(
+        modalidade=getattr(doc, "modalidade", "pdf"), origem=doc.origem, paginas=len(doc.paginas),
+        qualidade_leitura=doc.qualidade_leitura, legivel=True, classificacao=analise.classificacao,
+        artigos_citados=artigos_citados(texto), trechos=trechos_para_evidencia(analise.segmentos, "documento"))
+
+
 def _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, ler_documento, analisar,
-               pergunta_sobre_pedidos, em_uso, versoes) -> None:
+               pergunta_sobre_pedidos, em_uso, versoes, guardar_trechos=None) -> None:
     with arquivo_local(caminho, guardar) as local:
         pub(Status(etapa="lendo"))
         doc = ler_documento(tarefa_id, local)
@@ -62,6 +82,11 @@ def _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, le
         from .modelos.monitoramento import registrar_analise
 
         registrar_analise(tarefa_id, doc, analise, modelos)
+        if guardar_trechos is not None:
+            try:
+                guardar_trechos(doc, analise)
+            except Exception:  # sem os trechos, o resumo sai igual; só a pergunta sobre o documento fica geral
+                log.warning("trechos do documento não guardados", extra={"tarefa": tarefa_id})
         if analise.classificacao.abstencao:
             pub(Aviso(categoria="incerteza", texto="Não tenho certeza do tipo deste documento; confira no cabeçalho."))
         for frase in analise.frases:
@@ -99,12 +124,25 @@ def _orquestrador():
     return _ORQUESTRADOR
 
 
-def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento_id: str | None) -> None:
-    """Sistema multiagente: Triagem → Pesquisa → Análise → Comunicação → Validação (worker/evidencia/agentes)."""
-    r = _redis()
-    orq = _orquestrador()
-    orq.publicar = lambda evento: publicar(r, tarefa_id, evento)
-    estado = orq.responder(pergunta, tarefa_id=tarefa_id)
+def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento_id: str | None,
+                       redis: Redis | None = None, orquestrador=None) -> None:
+    """Sistema multiagente: Triagem → Pesquisa → Análise → Comunicação → Validação (worker/evidencia/agentes).
+
+    Com `documento_id`, a Pesquisa busca também nos trechos do documento **deste** usuário (#89)."""
+    from . import trechos_usuario
+
+    r = redis or _redis()
+    orq = orquestrador if orquestrador is not None else _orquestrador()
+
+    def pub(evento):
+        publicar(r, tarefa_id, evento, fila=PERGUNTAS)
+
+    documento = trechos_usuario.ler(r, usuario_id, documento_id) if documento_id else None
+    if documento_id and documento is None:
+        pub(Aviso(categoria="incerteza", texto="Não encontrei mais o documento que você enviou (a sessão pode ter "
+                  "expirado). Respondo com a lei e a jurisprudência; envie o documento de novo para perguntar sobre ele."))
+    orq.publicar = pub
+    estado = orq.responder(pergunta, tarefa_id=tarefa_id, documento=documento)
     from .modelos.monitoramento import registrar_validacao
     from .modelos.registro import em_uso
 
