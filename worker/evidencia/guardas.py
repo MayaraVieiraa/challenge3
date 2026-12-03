@@ -119,7 +119,7 @@ INDIVIDUAL = _rx(r'\b(meu|minha|o meu|a minha) (processo|acao|reclamacao|sentenc
 CASO_CONCRETO = _rx(r'\b(trabalhei|fui (demitid|dispensad|contratad|afastad|promovid)|fiquei|recebi|nao recebi|recusei|levei|precisei|'
                     r'sofri|pedi|assinei|me (demitiram|dispensaram|mandaram|obrigaram)|meu (chefe|patrao|empregador|gerente)|'
                     r'minha (empresa|chefe|patroa|carteira)|estou (afastad|gravida|trabalhando|desempregad)|tenho que)\b',
-                    r'\b(o que (devo|posso) fazer|devo (entrar|processar|pedir|aceitar|assinar)|vale a pena|tenho chance|vou ganhar)\b')
+                    r'\b(o que (devo|posso) fazer|(devo|deveria|preciso) (entrar|processar|pedir|aceitar|assinar|recorrer|desistir|fazer (um )?acordo)|vale a pena|tenho chance|vou ganhar)\b')
 TRABALHISTA = _rx(r'\btrabalh', r'\bemprega', r'\bclt\b', r'\bsalari', r'\bferias\b', r'\bfgts\b', r'\bjornada\b', r'\bhoras? extras?\b',
                   r'\bdemiss', r'\bdispensa', r'\brescis', r'\baviso previo\b', r'\bcarteira (de trabalho|assinada)\b', r'\bsindicat',
                   r'\bjusta causa\b', r'\b13\s*[oº°]', r'\bdecimo terceiro\b', r'\brescisao\b', r'\bconvencao\b', r'\bnormas? coletivas?\b',r'\badicional\b', r'\bestabilidade\b', r'\bgestante\b',
