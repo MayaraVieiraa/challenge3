@@ -4,13 +4,18 @@ Deck da apresentação: link no comentário da #91 (artifact privado do Felipe; 
 Duração total: mais de 20 minutos. A demo ocupa cerca de 8 minutos, entre os slides "Demo ao vivo" e "Limitações".
 **Davi conduz o app; Felipe comenta o que acontece por trás.**
 
-## Na noite anterior (Felipe)
+## Quinta, 03/12, até 18h (Felipe; o M4 só está disponível até as 18h)
 
-- [ ] Rodada das 4 configurações terminada (`avaliacao/configuracoes/resultados/`) e **Ollama parado depois dela**. A rodada e a demo não rodam juntas no M4.
+- [x] Rodada das 4 configurações com qwen3:8b (03/12, 09:23).
+- [ ] Rodada com gemma3:4b (tarde de 03/12) e **Ollama parado depois dela**. A rodada e a demo não rodam juntas no M4.
 - [ ] Preencher os `[__]` dos slides "Comparação LLM × RAG" e "Multimodalidade" (CER real, issue #88).
 - [ ] `git tag v0.6-demo && git push origin v0.6-demo` no commit ensaiado.
 
-## Uma hora antes (no MacBook M4)
+## Sexta, 04/12: o M4 só está disponível das 14h às 18h
+
+A demo depende do M4. Às 14h: subir tudo (abaixo), ensaiar uma vez e gravar o vídeo de plano B no mesmo ensaio.
+
+### Subir o ambiente (14h)
 
 ```bash
 cd Lexai && git checkout v0.6-demo
@@ -47,8 +52,8 @@ Enquanto a LLM trabalha (cerca de 90 s nos passos 3 e 5), quem comenta mostra a 
 | Pergunta passa de 3 min | Seguir para o próximo passo e voltar depois; ou mostrar o trecho do vídeo |
 | Ollama fora | `ollama serve`; os passos 1, 2 e 4 não dependem da LLM |
 | Wi-Fi caiu | Nada muda: tudo roda local |
-| Qualquer outro erro | Vídeo de plano B (gravado no ensaio das 9h) e seguir os slides |
+| Qualquer outro erro | Vídeo de plano B (gravado no ensaio das 14h) e seguir os slides |
 
 ## Vídeo de plano B
 
-Gravar no ensaio de sexta às 9h, com o QuickTime (Arquivo › Nova gravação de tela), os 5 passos na ordem, sem cortes. Salvar fora do Git e deixar aberto num app à parte durante a apresentação.
+Gravar no ensaio de sexta às 14h, com o QuickTime (Arquivo › Nova gravação de tela), os 5 passos na ordem, sem cortes. Salvar fora do Git e deixar aberto num app à parte durante a apresentação.

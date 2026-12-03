@@ -74,7 +74,7 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 | `trechos_usuario` e pergunta sobre o documento | ❌ | → #89 (F2) |
 | Catálogo de fases (RF05) e checklists (RF08) | ❌ | → #90 (F3), com aprovação da Laysa na #27 |
 | Glossário | 🟡 | 17 termos fixos em `comunicacao.py`, sem revisão |
-| 4 configurações (LLM, +RAG, +reranker, +verificador) | 🟡 | só n=2 e 1 LLM. A rodada completa é esta noite (#17, #18) |
+| 4 configurações (LLM, +RAG, +reranker, +verificador) | 🟡 | qwen3:8b completo em 03/12 (15 perguntas); gemma3:4b roda na tarde de 03/12 (#17, #18) |
 | Ingestão jurídica pela fila | ❌ | `ingerir_lote` dá `NotImplementedError` (#12, #39); só se der tempo |
 
 ### 2.4 Software
@@ -115,7 +115,7 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 
 1. **O app é o caminho crítico de sexta:** D1, D2 e F2 precisam se encontrar hoje à noite. Mitigação: combinar o formato de `resultados` às 15h e fazer o primeiro teste ponta a ponta até as 20h.
 2. **A LLM leva de 80 a 100 s por pergunta no sistema completo.** Na demo, use pergunta curta, deixe o progresso visível e tenha o vídeo de plano B.
-3. **Memória do M4:** nunca rodar a rodada das 4 configurações durante a demo ou o ensaio. A rodada termina de madrugada.
+3. **Memória do M4:** nunca rodar a rodada das 4 configurações durante a demo ou o ensaio. O M4 só está disponível até as 18h de 03/12 e das 14h às 18h de 04/12: a rodada roda à tarde de 03/12, e o ensaio e a demo ficam na janela de sexta.
 4. **Rótulos prata e nenhuma aprovação jurídica ainda:** é a maior fraqueza científica. Declarar no relatório e priorizar as aprovações da L1.
 5. **Laysa com pouco tempo:** tudo chega a ela já pronto, em pedaços pequenos e com prazo.
 
@@ -123,26 +123,24 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 
 ## 3. Cronograma
 
-### Hoje, qui 03/12
+### Hoje, qui 03/12 (o M4 só está disponível até as 18h)
 
 | Hora | Felipe | Davi | Laysa |
 |---|---|---|---|
-| ✅ manhã | pilha mergeada (#67), multimodal (#85), issues redistribuídas | — | — |
-| 15h00 | **combinar com o Davi** o formato de `resultados` (`ordem`, `evento` jsonb) | idem | ler as seções 1 e 5 deste guia (10 min) |
-| 15h–19h | F2 (#89): gravador em `resultados`, `trechos_usuario`, pergunta com `documento_id` | D2 (#87): inserir em `tarefas` e SSE `?desde=N`; depois D1 (#86) | — |
-| 19h–20h | **primeiro teste ponta a ponta** juntos: PDF → resumo na tela | idem | — |
-| 20h–22h | F3 (#90): catálogo e checklists; manda para a Laysa | D1: chat, progresso, aviso fixo; D3 (#88): ~20 fotos | #6: linha entre informação e aconselhamento; #54: conferir as 15 perguntas |
-| 22h | F4 (#91): deck e roteiro | sobe o CER na #88 | — |
-| 23h→ | `caffeinate -i make configuracoes MODELOS="qwen3:8b gemma3:4b"` de madrugada | — | — |
+| ✅ manhã | pilha mergeada (#67), multimodal (#85), issues redistribuídas; F2 (#97), F3 (#98), deck e roteiro (#99) | — | — |
+| agora–~11h | `caffeinate -i make configuracoes MODELOS="gemma3:4b"` no M4 (o qwen3:8b já rodou) | D2 (#87): SSE `?desde=N` | ler as seções 1 e 5 deste guia (10 min) |
+| até 16h | preencher o deck; fechar #17 e #18 | D1 (#86): resumo com trecho, chat, progresso, aviso fixo | — |
+| **16h–18h** | **primeiro teste ponta a ponta no M4**, junto com o Davi: PDF e foto → resumo na tela → pergunta | idem | — |
+| depois das 18h | revisar o deck (sem o Mac) | D3 (#88): ~20 fotos e o CER na #88 | #27: catálogo; #6: informação × aconselhamento; #54: as 15 perguntas |
 
-### Sexta 04/12
+### Sexta 04/12 (o M4 só está disponível das 14h às 18h)
 
 | Hora | Quem | O quê |
 |---|---|---|
-| 7h30 | Felipe | conferir que a rodada terminou e fechar o Ollama extra; `make test` |
 | 8h00 | Laysa | aprovar catálogo e checklists (#27) |
-| 8h30 | Felipe e Davi | ajustes finais; tag `v0.6-demo`; gravar o vídeo de plano B |
-| 9h00 | os três | **ensaio completo** (demo + slides), cronometrado |
+| manhã | Felipe e Davi | ajustes finais fora do Mac (código e deck); tag `v0.6-demo` |
+| 14h00 | Felipe | subir o ambiente no M4 (`docs/roteiro-demo.md`); `make test` |
+| 14h30 | os três | **ensaio completo** (demo + slides), cronometrado, gravando o vídeo de plano B |
 | antes de apresentar | Felipe | checklist do Mac (seção 7) |
 
 ### De 05/12 a 11/12
@@ -165,7 +163,7 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 - **F2, gravar resultados:** em `worker/publicacao.py`, troque `_sem_banco` por um gravador com psycopg que faz `INSERT INTO resultados (tarefa_id, ordem, evento, versoes) VALUES (...) ON CONFLICT DO NOTHING`. A `ordem` é um contador por tarefa, mantido no Redis (`INCR`) ou em memória. Inclua a `ordem` no JSON publicado, para o backend deduplicar.
 - **F2, `trechos_usuario`:** grave os trechos produzidos por `worker/leitura/extracao.trechos_para_evidencia` com o `usuario_id` da tarefa. Em `responder_pergunta`, quando houver `documento_id`, a Pesquisa busca também nesses trechos, filtrados pelo usuário.
 - **F3:** `corpus/catalogo/fases.yml` e `checklists.yml`, cada item com fonte. O agente de Comunicação monta o "o que costuma vir depois" a partir da fase classificada. Nunca escreva "você deve".
-- **Rodada desta noite:** `uv run --group worker python -m avaliacao.configuracoes.rodar --modelos qwen3:8b --limite 2` (fumaça) e, depois, `caffeinate -i make configuracoes MODELOS="qwen3:8b gemma3:4b"`. Commite `avaliacao/configuracoes/resultados/`.
+- **Rodada no M4 (até 18h de 03/12):** o qwen3:8b já rodou; falta `caffeinate -i make configuracoes MODELOS="gemma3:4b"`. Commite `avaliacao/configuracoes/resultados/`.
 - **Portões:** registre cada decisão em `docs/decisoes/0009`–`0011` e feche as issues de portão aprovadas.
 - **Verificação antes de cada PR:** `make test && make portao-regressao && make esquemas`.
 
@@ -223,7 +221,7 @@ As demais issues suas (#2, #13, #16, #23, #30, #34, #44) têm um comentário diz
 
 ## 8. Todas as issues (03/12)
 
-**Fechadas hoje:** #22, #50, #51 e #53 (feitas, com evidência no comentário); #32 (cortada). Também #3, #7, #10, #14, #21, #24, #28, #31, #38, #45 e #52, que já estavam fechadas. **Fecham depois da rodada desta noite:** #17 e #18.
+**Fechadas hoje:** #22, #50, #51 e #53 (feitas, com evidência no comentário); #32 (cortada). Também #3, #7, #10, #14, #21, #24, #28, #31, #38, #45 e #52, que já estavam fechadas. **Fecham depois da rodada do gemma3:4b:** #17 e #18.
 
 | # | Título curto | Dono | Entrega | O que falta |
 |---|---|---|---|---|
