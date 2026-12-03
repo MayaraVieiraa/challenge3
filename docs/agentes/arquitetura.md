@@ -227,7 +227,7 @@ Medido em 24/11 com `python -m treino.medir_memoria_latencia`, com BGE-M3, reran
 | 1º token com contexto novo (~2,5 mil tokens) | 16–24 s (prefill ~105 tok/s) |
 | Geração | ~12 tok/s |
 
-Cabe, mas a folga é de 1,3 GB. Com `num_ctx=8192` a LLM ocupa 5,5 GB (medição de 19/11) e os prompts da bateria ficam em ~2,5 mil tokens: é a folga mais barata, se o grupo precisar. Com a `qwen3:8b-q8_0` do `.env.example` (~9 GB), não cabe. Para a demo, use `LLM_MODELO=qwen3:8b`.
+Cabe, mas a folga é de 1,3 GB. Com `num_ctx=8192` a LLM ocupa 5,5 GB (medição de 19/11) e os prompts da bateria ficam em ~2,5 mil tokens: é a folga mais barata, se o grupo precisar. A `qwen3:8b-q8_0` (~9 GB) não cabe; por isso o `.env.example` usa `qwen3:8b`.
 
 ## 7. Limitações e próximos passos
 
