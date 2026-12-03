@@ -9,11 +9,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidencias import Evidencias
+from .classificacao import Classificacao
+from .evidencias import Evidencias, TrechoEvidencia
 from .explicacao import Explicacao
 from .resposta import RespostaVerificada
 
-NomeAgente = Literal["orquestrador", "triagem", "pesquisa", "analise", "comunicacao", "validacao"]
+NomeAgente = Literal["orquestrador", "leitura", "triagem", "pesquisa", "analise", "comunicacao", "validacao"]
 Acao = Literal["responder", "orientar_sem_aconselhar", "fora_escopo", "consulta_individual", "institucional",
                "outra_jurisdicao"]
 Persona = Literal["leigo", "advogado"]
@@ -47,6 +48,27 @@ class DecisaoTriagem(BaseModel):
         return self.acao in ("responder", "orientar_sem_aconselhar")
 
 
+class DocumentoAnalisado(BaseModel):
+    """O que o Agente de Leitura entrega aos outros agentes sobre o arquivo enviado (PDF ou foto).
+
+    Os trechos já saem com dados pessoais mascarados e com a página de origem; o texto cru do arquivo não sai
+    do Agente de Leitura.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    modalidade: Literal["pdf", "imagem"]
+    origem: Literal["nativo", "ocr", "misto"]
+    paginas: int = Field(ge=0)
+    qualidade_leitura: float = Field(ge=0, le=1)
+    legivel: bool
+    motivos: list[str] = Field(default_factory=list, description="por que a leitura foi recusada ou ficou incerta")
+    classificacao: Classificacao | None = None
+    artigos_citados: list[str] = Field(default_factory=list, description='ex.: "art. 73 da CLT", "Súmula 437 do TST"')
+    trechos: list[TrechoEvidencia] = Field(default_factory=list, description="índice trechos_usuario")
+    sha256: str | None = Field(default=None, description="hash do arquivo: identifica a versão lida, sem o conteúdo")
+
+
 class Rastro(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -66,6 +88,9 @@ class EstadoTarefa(BaseModel):
     tarefa_id: str
     pergunta: str
     persona: Persona = "leigo"
+    arquivos: list[str] = Field(default_factory=list,
+                                description="PDF ou fotos (uma por página) enviados; os caminhos ficam fora do registro")
+    documento: DocumentoAnalisado | None = None
     consulta: str | None = Field(default=None, description="consulta atual do Agente de Pesquisa")
     triagem: DecisaoTriagem | None = None
     evidencias: Evidencias | None = None
@@ -80,6 +105,7 @@ class EstadoTarefa(BaseModel):
         """Estado pronto para gravar (arquivo de rastro, resultado da tarefa): sem a pergunta crua.
 
         A pergunta original pode ter CPF, nome ou número de processo; o que fica é `triagem.pergunta_sanitizada`,
-        já mascarada pela Triagem (RNF01: dado pessoal só fica com consentimento).
+        já mascarada pela Triagem (RNF01: dado pessoal só fica com consentimento). Os caminhos dos arquivos também saem:
+        o nome do arquivo costuma ter o nome da pessoa.
         """
-        return self.model_dump(mode="json", exclude={"pergunta"})
+        return self.model_dump(mode="json", exclude={"pergunta", "arquivos"})

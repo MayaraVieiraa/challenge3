@@ -3,8 +3,12 @@ import re
 
 from contratos import DocumentoLido, Segmentos, Trecho
 
-MARCADORES_FUNDAMENTACAO = re.compile(r"^\s*(FUNDAMENTA[ÇC][ÃA]O|II\s*[-–]\s*FUNDAMENTA)", re.I)
-MARCADORES_DISPOSITIVO = re.compile(r"^\s*(ANTE O EXPOSTO|DISPOSITIVO|ISTO POSTO|DIANTE DO EXPOSTO)", re.I)
+# Sentença: RELATÓRIO / FUNDAMENTAÇÃO / DISPOSITIVO. Acórdão: ADMISSIBILIDADE, MÉRITO, VOTO / CONCLUSÃO, ACORDAM.
+MARCADORES_FUNDAMENTACAO = re.compile(
+    r"^\s*(?:[IVX]+\s*[-–.]\s*)?(FUNDAMENTA[ÇC][ÃA]O|M[ÉE]RITO\b|VOTO\b|ADMISSIBILIDADE\b|CONHECIMENTO\b)", re.I)
+MARCADORES_DISPOSITIVO = re.compile(
+    r"^\s*(?:[IVX]+\s*[-–.]\s*)?(ANTE O EXPOSTO|DISPOSITIVO|ISTO POSTO|POSTO ISSO|DIANTE DO EXPOSTO|PELO EXPOSTO|"
+    r"CONCLUS[ÃA]O\b|ACORDAM\b)", re.I)
 
 
 def segmentar(doc: DocumentoLido) -> Segmentos:
