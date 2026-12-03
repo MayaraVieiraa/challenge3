@@ -1,18 +1,32 @@
 # Mudança de dependência avisa (ML Test Score Mo1): PR semanal para Python (uv), Actions e frontend.
+# Versão principal (major) fica de fora até a entrega final de 11/12/2026: muda API e quebra build (Python 3.15,
+# Vite 8, TypeScript 7, Airflow 3.4, PaddleOCR 3). Depois da entrega, tirar os `ignore` e atualizar uma de cada vez.
 version: 2
 updates:
   - package-ecosystem: uv
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
     groups:
       ml: { patterns: ["torch", "transformers", "sentence-transformers", "mlflow*", "scikit-learn", "evidently", "peft"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /infra/docker
     schedule: { interval: weekly }
+    ignore:  # nas imagens, 3.12 → 3.15 do Python e 3.1 → 3.4 do Airflow são "minor": também ficam para depois de 11/12
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
