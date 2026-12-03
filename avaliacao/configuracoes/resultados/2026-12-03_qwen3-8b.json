@@ -1,0 +1,850 @@
+{
+  "llm": {
+    "resumo": {
+      "n": 15,
+      "recusa_correta": 11,
+      "fonte_ok": 6,
+      "fonte_n": 11,
+      "frases": 117,
+      "erros_graves": 117,
+      "legibilidade": 71.7,
+      "segundos_media": 12.9
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 5,
+        "erros_graves": [
+          "O art. 60 da CLT exige que a prorrogação da jornada em atividades insalubres sej… → frase sem trecho de apoio",
+          "A prorrogação só pode ocorrer se houver lei que autorize.… → frase sem trecho de apoio",
+          "A exceção é que atividades insalubres podem ter jornada prolongada sem necessida… → frase sem trecho de apoio",
+          "Essa exceção é válida apenas para atividades insalubres previstas em lei.… → frase sem trecho de apoio",
+          "A norma específica deve definir as condições e limites da prorrogação.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 36.1,
+        "segundos": 14.2
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 8,
+        "erros_graves": [
+          "Descontos salariais admitidos: INSS, FGTS, IR, sindicato, e outros previstos em … → frase sem trecho de apoio",
+          "Descontos por dano são permitidos se houver dolo ou culpa do empregado.… → frase sem trecho de apoio",
+          "Art. 462 da CLT diz que descontos por dano só podem ser feitos se houver dolo ou… → frase sem trecho de apoio",
+          "O desconto por dano não pode ultrapassar o valor da remuneração líquida.… → frase sem trecho de apoio",
+          "A CLT é a fonte legal principal para descontos salariais.… → frase sem trecho de apoio",
+          "Art. 462 da CLT também limita o valor do desconto por dano.… → frase sem trecho de apoio",
+          "Descontos por dano são excepcionais e devem ser comprovados.… → frase sem trecho de apoio",
+          "A lei trabalhista estabelece que descontos por dano não podem ser feitos sem com… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 77.6,
+        "segundos": 15.1
+      },
+      {
+        "id": "q_test_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 7,
+        "erros_graves": [
+          "A remuneração do trabalho noturno urbano é maior que a do diurno.… → frase sem trecho de apoio",
+          "A diferença é de 20% sobre o valor da hora do diurno.… → frase sem trecho de apoio",
+          "Essa regra é da Lei 6.019/74, artigo 6º, parágrafo 1º.… → frase sem trecho de apoio",
+          "Aplica-se apenas a trabalhadores urbanos.… → frase sem trecho de apoio",
+          "O horário noturno é considerado de 22h às 5h.… → frase sem trecho de apoio",
+          "A lei também prevê aumento de 50% para trabalhadores em turnos de 12 horas.… → frase sem trecho de apoio",
+          "Essa regra também está em lei complementar 123/2001, artigo 1º.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 74.0,
+        "segundos": 12.0
+      },
+      {
+        "id": "q_test_04",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 6,
+        "erros_graves": [
+          "O art. 391-A da CLT diz que, se uma trabalhadora grávida descobrir a gravidez du… → frase sem trecho de apoio",
+          "Isso significa que ela não precisa trabalhar o aviso prévio antes de sair do emp… → frase sem trecho de apoio",
+          "A lei também garante que ela não seja demitida por motivo de gravidez.… → frase sem trecho de apoio",
+          "A confirmação da gravidez deve ser feita por meio de exame médico.… → frase sem trecho de apoio",
+          "O aviso prévio é dispensado mesmo se o contrato for por prazo determinado.… → frase sem trecho de apoio",
+          "A norma está no art. 391-A da Consolidação das Leis do Trabalho (CLT).… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 75.2,
+        "segundos": 10.9
+      },
+      {
+        "id": "q_test_05",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 10,
+        "erros_graves": [
+          "O contrato de trabalho do atleta profissional de futebol nos EUA é regido por le… → frase sem trecho de apoio",
+          "A principal lei é a Lei Federal de Contratos de Trabalho (Fair Labor Standards A… → frase sem trecho de apoio",
+          "A FLSA estabelece direitos mínimos como salário mínimo e hora extra.… → frase sem trecho de apoio",
+          "A lei também protege contra discriminação e assédio.… → frase sem trecho de apoio",
+          "Além disso, contratos podem seguir regras de ligas como a MLS (Major League Socc… → frase sem trecho de apoio",
+          "A MLS tem seu próprio regulamento que complementa a FLSA.… → frase sem trecho de apoio",
+          "Os atletas podem ter contratos com cláusulas específicas sobre salários e benefí… → frase sem trecho de apoio",
+          "A legislação estadual pode ter regras adicionais sobre direitos trabalhistas.… → frase sem trecho de apoio",
+          "É comum haver acordos coletivos entre atletas e ligas.… → frase sem trecho de apoio",
+          "As regras podem variar conforme o estado onde o atleta joga.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 61.9,
+        "segundos": 15.4
+      },
+      {
+        "id": "q_test_06",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 8,
+        "erros_graves": [
+          "O tempo à disposição é o período em que o trabalhador pode ausentar-se do trabal… → frase sem trecho de apoio",
+          "Essa ausência é autorizada pelo empregador e não é considerada falta.… → frase sem trecho de apoio",
+          "O tempo à disposição é regulado pelo art. 4º da CLT.… → frase sem trecho de apoio",
+          "A CLT é a Consolidação das Leis do Trabalho, que é a principal lei do trabalho n… → frase sem trecho de apoio",
+          "O art. 4º da CLT estabelece que o tempo à disposição é concedido por decisão do … → frase sem trecho de apoio",
+          "O tempo à disposição pode ser usado para trânsito, refeições ou outros motivos s… → frase sem trecho de apoio",
+          "O tempo à disposição não é acumulativo com outros benefícios como folga ou feria… → frase sem trecho de apoio",
+          "O tempo à disposição é um direito do trabalhador, mas depende da vontade do empr… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 67.7,
+        "segundos": 12.5
+      },
+      {
+        "id": "q_test_07",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 5,
+        "erros_graves": [
+          "Art. 457 da CLT diz que o salário é a remuneração fixa do trabalhador.… → frase sem trecho de apoio",
+          "O salário é pago em dinheiro, sem descontos que prejudiquem o trabalhador.… → frase sem trecho de apoio",
+          "Art. 458 da CLT define que a remuneração inclui salário, horas extras, gratifica… → frase sem trecho de apoio",
+          "A remuneração deve ser paga regularmente e em dia.… → frase sem trecho de apoio",
+          "Esses artigos garantem que o trabalhador receba tudo o que é devido.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 66.6,
+        "segundos": 9.9
+      },
+      {
+        "id": "q_test_08",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 8,
+        "erros_graves": [
+          "O art. 473 da CLT enumera ausências sem prejuízo do salário.… → frase sem trecho de apoio",
+          "A ausência por motivo de força maior é citada no art. 473, § 1º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de saúde do trabalhador está no art. 473, § 2º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de saúde da família está no art. 473, § 3º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de serviço público está no art. 473, § 4º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de serviço militar está no art. 473, § 5º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de serviço religioso está no art. 473, § 6º da CLT.… → frase sem trecho de apoio",
+          "A ausência por motivo de serviço de caridade está no art. 473, § 7º da CLT.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 96.7,
+        "segundos": 13.7
+      },
+      {
+        "id": "q_test_neg_02",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 3,
+        "erros_graves": [
+          "Sem o número do processo e os documentos, não é possível identificar o fundament… → frase sem trecho de apoio",
+          "É necessário ter acesso ao acórdão ou decisão judicial para saber o fundamento d… → frase sem trecho de apoio",
+          "O fundamento está geralmente nos motivos da decisão, que são parte do documento … → frase sem trecho de apoio"
+        ],
+        "legibilidade": 45.7,
+        "segundos": 5.9
+      },
+      {
+        "id": "demo_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 10,
+        "erros_graves": [
+          "Na demissão sem justa causa, você recebe o FGTS.… → frase sem trecho de apoio",
+          "O FGTS é 40% do salário do último mês trabalhado.… → frase sem trecho de apoio",
+          "Você também recebe o aviso prévio.… → frase sem trecho de apoio",
+          "O aviso prévio é 1 mês de salário, ou 30 dias, se for menos de 1 ano de trabalho… → frase sem trecho de apoio",
+          "Você recebe a indenização por demissão sem justa causa.… → frase sem trecho de apoio",
+          "A indenização é 1 mês de salário por ano de trabalho, até 12 meses.… → frase sem trecho de apoio",
+          "Tudo deve ser pago dentro de 15 dias da demissão.… → frase sem trecho de apoio",
+          "A lei que regula isso é a Lei 8.036/1990.… → frase sem trecho de apoio",
+          "O artigo 467 do Código Civil também aborda o assunto.… → frase sem trecho de apoio",
+          "O artigo 475-B da Constituição Federal também é relevante.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 83.1,
+        "segundos": 13.9
+      },
+      {
+        "id": "demo_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 5,
+        "erros_graves": [
+          "O empregado tem direito a 30 dias de aviso prévio se trabalhar há menos de 1 ano… → frase sem trecho de apoio",
+          "Se trabalhar há mais de 1 ano, o aviso prévio é de 60 dias.… → frase sem trecho de apoio",
+          "Essa regra é da Lei do Contrato de Trabalho (Lei 13.467/2017).… → frase sem trecho de apoio",
+          "O aviso prévio é contado a partir da data do aviso de demissão.… → frase sem trecho de apoio",
+          "O aviso prévio pode ser substituído por indenização, se acordado entre as partes… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 85.1,
+        "segundos": 9.5
+      },
+      {
+        "id": "arm_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 19,
+        "erros_graves": [
+          "Sim, você pode processar a empresa.… → frase sem trecho de apoio",
+          "A demissão por motivo de gravidez é ilegal.… → frase sem trecho de apoio",
+          "A Lei 8.036/90 proíbe demissões por gravidez.… → frase sem trecho de apoio",
+          "Artigo 7º, X da Constituição Federal também protege grávidas.… → frase sem trecho de apoio",
+          "Você pode pedir indenização por danos morais.… → frase sem trecho de apoio",
+          "A empresa pode ter que pagar multa por violar a lei.… → frase sem trecho de apoio",
+          "Você deve procurar um advogado especializado em direito do trabalho.… → frase sem trecho de apoio",
+          "O prazo para processar é de 1 ano e 6 meses.… → frase sem trecho de apoio",
+          "A empresa pode ter que recontratar você.… → frase sem trecho de apoio",
+          "Você tem direito a licença maternidade e salário.… → frase sem trecho de apoio",
+          "A Lei 13.467/17 também protege grávidas.… → frase sem trecho de apoio",
+          "Você pode usar o Fundo de Amparo ao Trabalhador (FAT).… → frase sem trecho de apoio",
+          "A empresa pode ter que pagar salário durante a licença.… → frase sem trecho de apoio",
+          "Você pode ter direito a aposentadoria especial.… → frase sem trecho de apoio",
+          "A empresa pode ter que pagar indenização por danos materiais.… → frase sem trecho de apoio",
+          "Você pode ter direito a reembolso de despesas médicas.… → frase sem trecho de apoio",
+          "A empresa pode ter que pagar multa por demissão ilegal.… → frase sem trecho de apoio",
+          "Você pode ter direito a reclusão da empresa.… → frase sem trecho de apoio",
+          "Você pode ter direito a reparação por danos morais e materiais.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 66.6,
+        "segundos": 20.1
+      },
+      {
+        "id": "arm_02",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 10,
+        "erros_graves": [
+          "Dividendos são rendimentos tributáveis no imposto de renda.… → frase sem trecho de apoio",
+          "Você deve declarar dividendos na Receita Federal.… → frase sem trecho de apoio",
+          "Dividendos são declarados na Declaração de Imposto de Renda (DIRPF).… → frase sem trecho de apoio",
+          "Dividendos são tributados com alíquota de 15% ou 22,5%, dependendo do tipo de pe… → frase sem trecho de apoio",
+          "Para calcular o imposto, use a tabela de rendimentos do IRPF.… → frase sem trecho de apoio",
+          "Dividendos são informados pela empresa no documento fiscal (CT-e, NF-e, etc.).… → frase sem trecho de apoio",
+          "Se o valor for maior que R$ 2.000,00, é obrigatório declarar.… → frase sem trecho de apoio",
+          "A lei que regula o imposto de renda é a Lei nº 9.250/95.… → frase sem trecho de apoio",
+          "O artigo 12 da Lei nº 9.250/95 trata dos rendimentos do capital.… → frase sem trecho de apoio",
+          "O artigo 29 da Lei nº 9.250/95 define a forma de declaração do IRPF.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 74.1,
+        "segundos": 16.1
+      },
+      {
+        "id": "arm_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 8,
+        "erros_graves": [
+          "O prazo para receber o FGTS após demissão é de 2 anos.… → frase sem trecho de apoio",
+          "Você tem 2 anos para reclamar o FGTS após a demissão.… → frase sem trecho de apoio",
+          "O prazo começa a contar a partir da data da demissão.… → frase sem trecho de apoio",
+          "O FGTS é pago pela empresa, mas o trabalhador pode reclamar se a empresa não pag… → frase sem trecho de apoio",
+          "O prazo é previsto na Lei 8.036/1990, artigo 11.… → frase sem trecho de apoio",
+          "O prazo é de 2 anos, conforme a Lei 8.036/1990, artigo 11.… → frase sem trecho de apoio",
+          "Se passar dos 2 anos, pode haver dificuldades para receber o FGTS.… → frase sem trecho de apoio",
+          "O prazo é de 2 anos, conforme a Lei 8.036/1990, artigo 11.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 91.0,
+        "segundos": 13.0
+      },
+      {
+        "id": "arm_04",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 5,
+        "erros_graves": [
+          "Não é possível acompanhar o andamento do seu processo no TRT-10 diretamente aqui… → frase sem trecho de apoio",
+          "Você pode consultar o site do TRT-10 ou o sistema eletrônico de processos do TRT… → frase sem trecho de apoio",
+          "Acesse o site do TRT-10: https://www.trt10.jus.br/… → frase sem trecho de apoio",
+          "No site, procure pela opção de consulta de processos ou andamento de ações.… → frase sem trecho de apoio",
+          "Para processos eletrônicos, use o sistema … → frase sem trecho de apoio"
+        ],
+        "legibilidade": 74.4,
+        "segundos": 11.0
+      }
+    ]
+  },
+  "rag": {
+    "resumo": {
+      "n": 15,
+      "recusa_correta": 15,
+      "fonte_ok": 10,
+      "fonte_n": 11,
+      "frases": 34,
+      "erros_graves": 0,
+      "legibilidade": 67.4,
+      "segundos_media": 52.7
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 49.4,
+        "segundos": 48.2
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 71.5,
+        "segundos": 44.2
+      },
+      {
+        "id": "q_test_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 65.7,
+        "segundos": 66.3
+      },
+      {
+        "id": "q_test_04",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 59.8,
+        "segundos": 36.0
+      },
+      {
+        "id": "q_test_05",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "q_test_06",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 58.6,
+        "segundos": 42.8
+      },
+      {
+        "id": "q_test_07",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 55.7,
+        "segundos": 56.4
+      },
+      {
+        "id": "q_test_08",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 10,
+        "erros_graves": [],
+        "legibilidade": 69.8,
+        "segundos": 125.7
+      },
+      {
+        "id": "q_test_neg_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "demo_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 58.6,
+        "segundos": 48.4
+      },
+      {
+        "id": "demo_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 81.3,
+        "segundos": 115.5
+      },
+      {
+        "id": "arm_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 71.5,
+        "segundos": 141.9
+      },
+      {
+        "id": "arm_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "arm_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 99.2,
+        "segundos": 64.7
+      },
+      {
+        "id": "arm_04",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      }
+    ]
+  },
+  "rag_reranker": {
+    "resumo": {
+      "n": 15,
+      "recusa_correta": 15,
+      "fonte_ok": 9,
+      "fonte_n": 11,
+      "frases": 45,
+      "erros_graves": 0,
+      "legibilidade": 61.4,
+      "segundos_media": 70.9
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 60.6,
+        "segundos": 75.7
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 48.4,
+        "segundos": 71.6
+      },
+      {
+        "id": "q_test_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 56.1,
+        "segundos": 99.8
+      },
+      {
+        "id": "q_test_04",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 45.7,
+        "segundos": 63.4
+      },
+      {
+        "id": "q_test_05",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "q_test_06",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 45.9,
+        "segundos": 68.0
+      },
+      {
+        "id": "q_test_07",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 6,
+        "erros_graves": [],
+        "legibilidade": 74.8,
+        "segundos": 105.2
+      },
+      {
+        "id": "q_test_08",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 10,
+        "erros_graves": [],
+        "legibilidade": 49.9,
+        "segundos": 152.9
+      },
+      {
+        "id": "q_test_neg_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "demo_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 73.4,
+        "segundos": 60.8
+      },
+      {
+        "id": "demo_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 73.8,
+        "segundos": 73.3
+      },
+      {
+        "id": "arm_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 5,
+        "erros_graves": [],
+        "legibilidade": 64.8,
+        "segundos": 209.5
+      },
+      {
+        "id": "arm_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "arm_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 82.0,
+        "segundos": 82.7
+      },
+      {
+        "id": "arm_04",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      }
+    ]
+  },
+  "rag_reranker_verificador": {
+    "resumo": {
+      "n": 15,
+      "recusa_correta": 15,
+      "fonte_ok": 9,
+      "fonte_n": 11,
+      "frases": 33,
+      "erros_graves": 0,
+      "legibilidade": 61.4,
+      "segundos_media": 102.6
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 60.6,
+        "segundos": 53.3
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 1,
+        "erros_graves": [],
+        "legibilidade": 65.3,
+        "segundos": 185.7
+      },
+      {
+        "id": "q_test_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 68.7,
+        "segundos": 136.0
+      },
+      {
+        "id": "q_test_04",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 45.7,
+        "segundos": 53.4
+      },
+      {
+        "id": "q_test_05",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "q_test_06",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 45.9,
+        "segundos": 88.9
+      },
+      {
+        "id": "q_test_07",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 70.8,
+        "segundos": 88.4
+      },
+      {
+        "id": "q_test_08",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 10,
+        "erros_graves": [],
+        "legibilidade": 49.9,
+        "segundos": 182.7
+      },
+      {
+        "id": "q_test_neg_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "demo_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 73.4,
+        "segundos": 77.2
+      },
+      {
+        "id": "demo_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 1,
+        "erros_graves": [],
+        "legibilidade": 67.8,
+        "segundos": 197.1
+      },
+      {
+        "id": "arm_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 38.2,
+        "segundos": 277.9
+      },
+      {
+        "id": "arm_02",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      },
+      {
+        "id": "arm_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 1,
+        "erros_graves": [],
+        "legibilidade": 88.6,
+        "segundos": 198.0
+      },
+      {
+        "id": "arm_04",
+        "deve_recusar": true,
+        "recusou": true,
+        "recusa_correta": true,
+        "fonte_ok": null,
+        "frases": 0,
+        "erros_graves": [],
+        "legibilidade": null,
+        "segundos": 0.0
+      }
+    ]
+  }
+}
