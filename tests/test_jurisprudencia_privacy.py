@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 import pyarrow as pa
 import pyarrow.csv as acsv
-from src.jurisprudencia import privacy
+from worker.ingestao.jurisprudencia import privacy
 
 
 class PrivacyTests(unittest.TestCase):

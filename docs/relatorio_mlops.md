@@ -45,6 +45,6 @@ Tabela consolidada em [`treino/relatorios/final.md`](../treino/relatorios/final.
 
 1. **Rótulos**: tudo é prata ou rascunho; nenhum modelo tem aprovação da Curadoria. É o principal bloqueio para qualquer `em-uso` treinado.
 2. **Foto**: as regras não aguentam ruído de OCR (portão da semana 5 proposto como reprovado). Falta o conjunto de fotos do grupo.
-3. **Rodadas no M4**: BERTimbau + LoRA, benchmark de NLI e as quatro configurações têm script e teste, mas não rodaram (esta máquina não tem GPU).
+3. **Rodadas no M4** (atualizado em 03/12): o benchmark de NLI e as quatro configurações rodaram (`treino/relatorios/benchmark_nli.md`, `avaliacao/configuracoes/relatorio_semana3.md`). O BERTimbau + LoRA só rodou a fumaça (F1 0,158) e foi cortado com desvio registrado (decisão 0015). Nesta máquina local sem GPU, essas rodadas não são reproduzíveis.
 4. **Reprodutibilidade**: a rodada com o ambiente travado corrigiu a contagem de "fase trocada" do classificador de tipo (23 → 14), que dependia da versão do pandas. Por isso o `uv.lock` e o `dvc.lock` precisam andar juntos com qualquer número citado.
 5. **ML Test Score**: 3,5 (semana 1: 0,5) — [detalhe](../treino/ml_test_score.md).

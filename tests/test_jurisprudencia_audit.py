@@ -5,7 +5,7 @@ import unittest
 import re
 import random
 from pathlib import Path
-from src.jurisprudencia import audit
+from worker.ingestao.jurisprudencia import audit
 
 
 class JurisprudenciaAuditTests(unittest.TestCase):

@@ -26,6 +26,9 @@ NOME_PARTE = {"outro": "cabeçalho e ementa", "relatorio": "relatório", "fundam
               "dispositivo": "dispositivo"}
 TEXTO_PEDIDO = {"procedente": "foi reconhecido", "improcedente": "não foi reconhecido",
                 "parcialmente_procedente": "foi reconhecido em parte"}
+TEXTO_GERAL = {"procedente": "julgados procedentes (o juiz reconheceu os pedidos)",
+               "improcedente": "julgados improcedentes (o juiz não reconheceu os pedidos)",
+               "parcialmente_procedente": "julgados parcialmente procedentes (o juiz reconheceu parte dos pedidos)"}
 
 
 @dataclass
@@ -71,6 +74,10 @@ def analisar(doc: DocumentoLido, modelos: dict[str, ModeloEmUso] | None = None) 
     cls = Classificacao(tarefa_id=doc.tarefa_id, tipo_documento=tipo["tipo"], confianca_tipo=tipo["confianca_tipo"],
                         fase=tipo["fase"], confianca_fase=tipo["confianca_fase"], campos=campos, pedidos=pedidos,
                         abstencao=tipo["abstencao"])
+    if cls.abstencao:
+        sentenca = _sentenca(doc, seg, campos)
+        if sentenca is not None:
+            return sentenca
 
     candidatas: list[tuple[str, object]] = []
     if cls.tipo_documento and (t := seg.trechos[0] if seg.trechos else None):
@@ -89,6 +96,44 @@ def analisar(doc: DocumentoLido, modelos: dict[str, ModeloEmUso] | None = None) 
             frases.append(Frase(ordem=len(frases), texto=texto_frase, trecho_id=t.id, trecho_texto=t.texto[:1500],
                                 fonte=f"seu documento — {NOME_PARTE[t.parte]}"))
     return Analise(segmentos=seg, classificacao=cls, resultado_recurso=recurso, frases=frases)
+
+
+def _minuscula(texto: str) -> str:
+    """Lowercase a sentence opening without changing acronyms or title case."""
+    return texto[:1].lower() + texto[1:] if texto[1:2].islower() else texto
+
+
+def _sentenca(doc: DocumentoLido, seg: Segmentos, campos) -> Analise | None:
+    """Recognize first-instance labor judgments only when the appellate classifier abstains."""
+    from .evidencia.agentes.validacao import motivo_por_regra
+    from .leitura import extracao
+
+    tipo, conf = extracao.tipo_documento(_texto(doc))
+    if tipo != "sentenca":
+        return None
+    geral, pedidos, extras = extracao.resultados(seg)
+    t_disp = _trecho(seg, "dispositivo")
+    if t_disp is not None:
+        inteiro = " ".join(t.texto for t in seg.trechos if t.parte == "dispositivo")
+        t_disp = t_disp.model_copy(update={"texto": inteiro})
+    cls = Classificacao(tarefa_id=doc.tarefa_id, tipo_documento="sentenca", confianca_tipo=conf, fase="conhecimento",
+                        confianca_fase=conf, campos=[*campos, *extras], pedidos=pedidos, abstencao=False)
+    candidatas: list[tuple[str, object]] = []
+    if seg.trechos:
+        candidatas.append(("Este documento é uma sentença de primeiro grau, da fase de conhecimento: a decisão do juiz "
+                           "da Vara do Trabalho sobre os pedidos.", seg.trechos[0]))
+    if geral in TEXTO_GERAL and t_disp:
+        candidatas.append((f"Segundo o dispositivo, os pedidos foram {TEXTO_GERAL[geral]}.", t_disp))
+    for p in pedidos:
+        if p.resultado in TEXTO_PEDIDO and t_disp:
+            candidatas.append((f"Sobre {_minuscula(p.pedido)}, o pedido {TEXTO_PEDIDO[p.resultado]} nesta sentença.",
+                               t_disp))
+    frases = []
+    for texto_frase, t in candidatas:
+        if motivo_por_regra(texto_frase, t.texto, limiar_lexical=0) is None:
+            frases.append(Frase(ordem=len(frases), texto=texto_frase, trecho_id=t.id, trecho_texto=t.texto[:1500],
+                                fonte=f"seu documento — {NOME_PARTE[t.parte]}"))
+    return Analise(segmentos=seg, classificacao=cls, resultado_recurso=None, frases=frases)
 
 
 def pergunta_sobre_pedidos(analise: Analise, maximo: int = 3) -> str | None:

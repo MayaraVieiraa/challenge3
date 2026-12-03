@@ -283,7 +283,7 @@ md('av_conclusao', '''
 md('av_graficos_texto', '''
 ## 6. Gráficos das comparações
 
-Os gráficos abaixo mostram as comparações das seções 2 e 3. Eles leem os resultados gravados na seção 5 (`reports/precedentes/avaliacao/*.csv`), sem refazer as buscas, e gravam as imagens na mesma pasta.
+Os gráficos abaixo mostram as comparações das seções 2 e 3. Eles leem os resultados gravados na seção 5 (`dados/relatorios/precedentes/avaliacao/*.csv`), sem refazer as buscas, e gravam as imagens na mesma pasta.
 
 1. **Gabarito A, pergunta a pergunta:** a posição do precedente que o advogado apontou, em cada uma das quatro buscas. Quanto mais escuro, mais perto do 1º lugar; cinza é fora dos 10 primeiros.
 2. **Mesma súmula, duas bases:** a posição da súmula entre as 20 mil decisões da base de jurisprudência (notebook 00) e na base `lex_precedentes`, com a busca híbrida + reranker.
@@ -298,12 +298,12 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from IPython.display import display
 
-ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'src/precedentes').exists())
-REL = ROOT / 'reports/precedentes/avaliacao'
+ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'worker/evidencia/precedentes').exists())
+REL = ROOT / 'dados/relatorios/precedentes/avaliacao'
 METODOS = ['semântica', 'por palavras', 'híbrida', 'híbrida + reranker']
 tab_a = pd.read_csv(REL / 'resultados_especialista.csv')
 tab_b = pd.read_csv(REL / 'resultados_prata.csv')
-rank00 = pd.read_csv(ROOT / 'reports/precedentes/teste_ranking_jurisprudencia.csv')
+rank00 = pd.read_csv(ROOT / 'dados/relatorios/precedentes/teste_ranking_jurisprudencia.csv')
 
 # Cores (paleta de referência validada): faixas de posição = rampa ordinal azul; "fora dos 10" = cinza neutro.
 TINTA, TINTA2, EIXO, GRADE, FUNDO = '#0b0b0b', '#52514e', '#c3c2b7', '#e1e0d9', '#fcfcfb'

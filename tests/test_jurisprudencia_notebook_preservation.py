@@ -1,6 +1,6 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from src.jurisprudencia.notebook_preservation import NAMES,merge_current,save_notebook,snapshot,sha
+from worker.ingestao.jurisprudencia.notebook_preservation import NAMES,merge_current,save_notebook,snapshot,sha
 
 
 def book(text='Texto corrigido pela usuária.\n'):
@@ -14,17 +14,17 @@ def book(text='Texto corrigido pela usuária.\n'):
 class NotebookPreservationTests(unittest.TestCase):
     def test_reformulacao_chunking_exige_hash_atual(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'notebooks/02_jurisprudencia/04_experimentos_chunking_jurisprudencia.ipynb'
+            path=Path(tmp)/'avaliacao/notebooks/02_jurisprudencia/04_experimentos_chunking_jurisprudencia.ipynb'
             path.parent.mkdir(parents=True);path.write_text(json.dumps(book()),encoding='utf-8')
             before=path.read_bytes();proposed=book('Protocolo novo explicitamente solicitado.')
             with self.assertRaises(ValueError):save_notebook(path,proposed,editorial_source_sha256='incorreto')
             self.assertEqual(path.read_bytes(),before)
             save_notebook(path,proposed,editorial_source_sha256=sha(before))
             self.assertEqual(json.loads(path.read_text(encoding='utf-8')),proposed)
-            self.assertTrue((Path(tmp)/'reports/jurisprudencia/versoes_notebooks/automaticas'/sha(before)/path.name).exists())
+            self.assertTrue((Path(tmp)/'dados/relatorios/jurisprudencia/versoes_notebooks/automaticas'/sha(before)/path.name).exists())
     def test_reformulacao_chunking_nao_autoriza_outro_notebook(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'notebooks/02_jurisprudencia/03_limpeza_estruturacao_jurisprudencia.ipynb'
+            path=Path(tmp)/'avaliacao/notebooks/02_jurisprudencia/03_limpeza_estruturacao_jurisprudencia.ipynb'
             path.parent.mkdir(parents=True);path.write_text(json.dumps(book()),encoding='utf-8')
             before=path.read_bytes()
             with self.assertRaises(ValueError):save_notebook(path,book('Outro'),editorial_source_sha256=sha(before))
@@ -65,7 +65,7 @@ class NotebookPreservationTests(unittest.TestCase):
 
     def test_sem_mudanca_nao_regrava_nem_reformata_json(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'notebooks/02_jurisprudencia'/NAMES[0];p.parent.mkdir(parents=True)
+            p=Path(d)/'avaliacao/notebooks/02_jurisprudencia'/NAMES[0];p.parent.mkdir(parents=True)
             original=json.dumps(book(),ensure_ascii=True,indent=4).encode()
             p.write_bytes(original);generated=book('Gerador desatualizado.')
             self.assertFalse(save_notebook(p,generated))
@@ -73,17 +73,17 @@ class NotebookPreservationTests(unittest.TestCase):
 
     def test_backup_integral_antes_de_atualizar_codigo(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'notebooks/02_jurisprudencia'/NAMES[0];p.parent.mkdir(parents=True)
+            p=Path(d)/'avaliacao/notebooks/02_jurisprudencia'/NAMES[0];p.parent.mkdir(parents=True)
             original=json.dumps(book(),ensure_ascii=False).encode();p.write_bytes(original)
             generated=book('Antigo');generated['cells'][1]['source']=['x=2\n']
             self.assertTrue(save_notebook(p,generated))
-            backup=Path(d)/'reports/jurisprudencia/versoes_notebooks/automaticas'/sha(original)/p.name
+            backup=Path(d)/'dados/relatorios/jurisprudencia/versoes_notebooks/automaticas'/sha(original)/p.name
             self.assertEqual(backup.read_bytes(),original)
             self.assertEqual(json.loads(p.read_text(encoding='utf-8'))['cells'][0],book()['cells'][0])
 
     def test_snapshot_nao_altera_os_cinco_arquivos(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);directory=root/'notebooks/02_jurisprudencia';directory.mkdir(parents=True)
+            root=Path(d);directory=root/'avaliacao/notebooks/02_jurisprudencia';directory.mkdir(parents=True)
             originals={name:json.dumps(book(name),indent=3).encode() for name in NAMES}
             for name,data in originals.items():(directory/name).write_bytes(data)
             folder,manifest=snapshot(root)

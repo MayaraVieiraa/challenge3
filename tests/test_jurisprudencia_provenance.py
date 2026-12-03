@@ -1,5 +1,5 @@
 import unittest
-from src.jurisprudencia.provenance import match_files,candidates
+from worker.ingestao.jurisprudencia.provenance import match_files,candidates
 
 
 class ProvenanceTests(unittest.TestCase):

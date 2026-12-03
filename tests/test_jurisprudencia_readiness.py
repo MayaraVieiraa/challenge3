@@ -1,7 +1,7 @@
 import tempfile
 from pathlib import Path
 import unittest
-from src.jurisprudencia.readiness import Components,theme,split_name,parquet_diagnostic
+from worker.ingestao.jurisprudencia.readiness import Components,theme,split_name,parquet_diagnostic
 
 
 class ReadinessTests(unittest.TestCase):

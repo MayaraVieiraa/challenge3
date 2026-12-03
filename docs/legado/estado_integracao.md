@@ -24,6 +24,7 @@ Este é o documento de passagem para retomar o trabalho em outra sessão ou máq
 - **Jurisprudência** (17 perguntas): Hit@10 = 0,29, MRR = 0,13.
   - O gabarito é estreito; falta julgar a pertinência das decisões, o que o juiz vai fazer.
   - Ponto a investigar: sem reranker, a jurisprudência teve MRR = 0,21.
+  - **Investigado em 03/12 (issue #11):** esses números são da base antiga (decisões do TRT sem súmulas, gabarito estreito, que não existe neste repositório). No índice atual, com as 349 súmulas do TST, a súmula esperada fica em MRR@10 = 0,85 sem reranker e 0,86 com ele, e chega ao usuário em 15 de 16 perguntas (`avaliacao/resultados/recuperacao_jurisprudencia.md`, gabarito em rascunho).
 - **Tempo:** 15 a 21 s por pergunta na CPU.
 
 ### Guardrails

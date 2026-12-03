@@ -1,6 +1,6 @@
 import unittest
 import unicodedata
-from src.jurisprudencia.light_nlp import clean_light,token_counts,separate_texts
+from worker.ingestao.jurisprudencia.light_nlp import clean_light,token_counts,separate_texts
 
 class LightNLPTests(unittest.TestCase):
     def test_entidades_sem_tags_e_nfc_preservam_direito(self):
@@ -43,14 +43,14 @@ class LightNLPTests(unittest.TestCase):
         self.assertIsNone(fields['inteiro_teor'])
 
     def test_identificador_extenso_nao_e_palavra_partida(self):
-        from src.jurisprudencia.light_nlp import BROKEN
+        from worker.ingestao.jurisprudencia.light_nlp import BROKEN
         text='a'*100000+'1\npré-\njudicial'
         m=BROKEN.search(text)
         self.assertEqual(m.groups(),('pré','judicial'))
 
     def test_entidade_nao_reexpoe_cpf_na_derivada_final(self):
         import pyarrow as pa
-        from src.jurisprudencia.privacy import mask_array
+        from worker.ingestao.jurisprudencia.privacy import mask_array
         text,_=clean_light('CPF &#49;23.456.789-00; não divulgar.')
         protected,count=mask_array(pa.array([text]))
         self.assertEqual(count,1)

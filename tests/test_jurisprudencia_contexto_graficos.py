@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from src.jurisprudencia.contexto_graficos import summarize
+from worker.ingestao.jurisprudencia.contexto_graficos import summarize
 
 
 def inputs(values):

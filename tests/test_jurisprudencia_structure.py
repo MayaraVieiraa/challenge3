@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.jurisprudencia import audit,structure
+from worker.ingestao.jurisprudencia import audit,structure
 
 
 class StructureTests(unittest.TestCase):
@@ -72,9 +72,9 @@ class StructureTests(unittest.TestCase):
             self.assertEqual(result['arquivos_em_quarentena'],1)
             self.assertTrue(result['reconciliacao_com_auditoria'])
             self.assertEqual(result['grupos_repeticao'][0]['ocorrencias_excedentes'],1)
-            from src.jurisprudencia.dataset import open_dataset
+            from worker.ingestao.jurisprudencia.dataset import open_dataset
             self.assertEqual(open_dataset(root).count_rows(),2)
-            from src.jurisprudencia.dataset import build_process_groups
+            from worker.ingestao.jurisprudencia.dataset import build_process_groups
             self.assertEqual(build_process_groups(root)['registros'],2)
             self.assertEqual(open_dataset(root).count_rows(),2)
             _,second=structure.run(root)
@@ -86,7 +86,7 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(set(row),set(structure.arrow_schema().names))
 
     def test_cnj_agrupa_processos_entre_tribunais_sem_mesclar_numeros_antigos(self):
-        from src.jurisprudencia.dataset import process_group_key
+        from worker.ingestao.jurisprudencia.dataset import process_group_key
         number='00000010020205130001'
         self.assertEqual(process_group_key('TST',number,'RR '+number)[0],process_group_key('TRT-13',number,number)[0])
         self.assertNotEqual(process_group_key('TST',None,'123')[0],process_group_key('STF',None,'123')[0])

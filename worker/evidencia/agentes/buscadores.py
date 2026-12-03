@@ -106,37 +106,54 @@ def rrf(rankings: list[list[str]], k: int = RRF_K) -> dict[str, float]:
     return esc
 
 
+def docs_locais(artigos: Path = ARTIGOS, jurisprudencia: Path | str | None = None,
+                normas: tuple[str, ...] | None = None, incluir_subsidiarias: bool = False) -> list[dict]:
+    """Trechos do recorte da demo: artigos em vigor (sem CC e CPC, salvo pedido) e a jurisprudência do JSONL."""
+    docs: list[dict] = []
+    todos = json.loads(Path(artigos).read_text(encoding="utf-8"))
+    inicio_adct = _inicio_adct(todos)
+    for a in todos:
+        fora_do_recorte = (normas and not any(n in a["caminho_relativo"] for n in normas)) or (
+            not incluir_subsidiarias and any(s in a["caminho_relativo"] for s in SUBSIDIARIAS))
+        if a.get("status_declarado") not in (None, "in_force") or fora_do_recorte:
+            continue
+        norma = _nome_norma(a["caminho_relativo"])
+        if inicio_adct is not None and "constituicao" in a["caminho_relativo"] and \
+                a.get("posicao_inicio", -1) >= inicio_adct:
+            norma = "ADCT"  # o LawCodex põe o ADCT no mesmo arquivo da Constituição, com numeração reiniciada
+        docs.append(dict(
+            id=f"lei:{a['artigo_id'][:16]}", tipo_fonte="lei", fonte=f"{norma}, {a['identificador_artigo']}",
+            texto=_limpar(a["texto_artigo_completo"]), versao=f"lawcodex:{a['sha256_fonte'][:12]}",
+            origem=a.get("source")))
+    if jurisprudencia and Path(jurisprudencia).exists():
+        for linha in Path(jurisprudencia).read_text(encoding="utf-8").splitlines():
+            if linha.strip():
+                j = json.loads(linha)
+                docs.append(dict(id=f"jur:{j['id']}", tipo_fonte=j.get("tipo_fonte", "ementa"),
+                                 fonte=j["fonte"], texto=j["texto"], versao=j.get("versao", "recorte-demo")))
+    return docs
+
+
+def versao_local(docs: list[dict]) -> str:
+    """Mesma chave do cache de embeddings em dados/output/cache_buscador_local/."""
+    return "local:" + hashlib.sha256("".join(d["id"] for d in docs).encode()).hexdigest()[:12]
+
+
 class BuscadorLocal:
+    """Busca híbrida em memória. `docs`, `vetores` e `versao` vêm prontos quando o índice é a tabela
+    `corpus_juridico` (`worker/ingestao/corpus_juridico.buscador_em_uso`); sem eles, lê o recorte local."""
+
     def __init__(self, artigos: Path = ARTIGOS, jurisprudencia: Path | None = None, normas: tuple[str, ...] | None = None,
                  usar_vetor: bool = True, usar_reranker: bool = True, device: str | None = None,
                  incluir_subsidiarias: bool = False, reranker_modelo: str = "BAAI/bge-reranker-v2-m3",
-                 reranker_revisao: str | None = None):
-        self.docs: list[dict] = []
-        todos = json.loads(Path(artigos).read_text(encoding="utf-8"))
-        inicio_adct = _inicio_adct(todos)
-        for a in todos:
-            fora_do_recorte = (normas and not any(n in a["caminho_relativo"] for n in normas)) or (
-                not incluir_subsidiarias and any(s in a["caminho_relativo"] for s in SUBSIDIARIAS))
-            if a.get("status_declarado") not in (None, "in_force") or fora_do_recorte:
-                continue
-            norma = _nome_norma(a["caminho_relativo"])
-            if inicio_adct is not None and "constituicao" in a["caminho_relativo"] and \
-                    a.get("posicao_inicio", -1) >= inicio_adct:
-                norma = "ADCT"  # o LawCodex põe o ADCT no mesmo arquivo da Constituição, com numeração reiniciada
-            self.docs.append(dict(
-                id=f"lei:{a['artigo_id'][:16]}", tipo_fonte="lei", fonte=f"{norma}, {a['identificador_artigo']}",
-                texto=_limpar(a["texto_artigo_completo"]), versao=f"lawcodex:{a['sha256_fonte'][:12]}",
-                origem=a.get("source")))
-        if jurisprudencia and Path(jurisprudencia).exists():
-            for linha in Path(jurisprudencia).read_text(encoding="utf-8").splitlines():
-                if linha.strip():
-                    j = json.loads(linha)
-                    self.docs.append(dict(id=f"jur:{j['id']}", tipo_fonte=j.get("tipo_fonte", "ementa"),
-                                          fonte=j["fonte"], texto=j["texto"], versao=j.get("versao", "recorte-demo")))
-        self.versao = "local:" + hashlib.sha256("".join(d["id"] for d in self.docs).encode()).hexdigest()[:12]
+                 reranker_revisao: str | None = None, docs: list[dict] | None = None, vetores=None,
+                 versao: str | None = None):
+        self.docs = docs if docs is not None else docs_locais(artigos, jurisprudencia, normas, incluir_subsidiarias)
+        self.versao = versao or versao_local(self.docs)
         self._indexar_bm25()
         self.device = device
-        self.encoder = self.reranker = self.vetores = None
+        self.encoder = self.reranker = None
+        self.vetores = vetores
         if usar_vetor:
             self._carregar_vetores()
         if usar_reranker:
@@ -180,6 +197,8 @@ class BuscadorLocal:
             return
         self.encoder = SentenceTransformer("BAAI/bge-m3", device=self.device)
         self.encoder.max_seq_length = 512
+        if self.vetores is not None:  # vieram da tabela corpus_juridico: o encoder só codifica as perguntas
+            return
         CACHE.mkdir(parents=True, exist_ok=True)
         arq = CACHE / f"{self.versao}.npy"
         if arq.exists():
@@ -199,18 +218,23 @@ class BuscadorLocal:
         return list(np.argsort(-(self.vetores @ q))[:k])
 
     # --- busca ------------------------------------------------------------------------------------------------
-    def buscar(self, consulta: str, por_fonte: int = 3, candidatos: int = 30) -> list[TrechoEvidencia]:
+    def ranking(self, consulta: str, candidatos: int = 30, reranker: bool = True) -> tuple[list[str], dict]:
+        """Candidatos (índices em self.docs, como texto) na ordem final e suas notas: RRF e, se houver, reranker."""
         fundidos = rrf([[str(i) for i in self._bm25(consulta, candidatos)],
                         [str(i) for i in self._vetor(consulta, candidatos)]])
         ordem = sorted(fundidos, key=lambda i: -fundidos[i])[:candidatos]
         notas = {i: fundidos[i] for i in ordem}
-        if self.reranker is not None and ordem:
+        if reranker and self.reranker is not None and ordem:
             # O reranker lê ~256 tokens: em artigo longo, julga a janela mais parecida com a consulta (ex.: a alínea
             # da gestante no fim do art. 10 do ADCT), não o começo do artigo.
             pares = [(consulta, self._janela_relevante(self.docs[int(i)], consulta)) for i in ordem]
             for i, s in zip(ordem, self.reranker.predict(pares, show_progress_bar=False), strict=True):
                 notas[i] = float(s)
             ordem.sort(key=lambda i: -notas[i])
+        return ordem, notas
+
+    def buscar(self, consulta: str, por_fonte: int = 3, candidatos: int = 30) -> list[TrechoEvidencia]:
+        ordem, notas = self.ranking(consulta, candidatos)
         # Garante os dois tipos de fonte no topo (manual): cota por tipo antes de entregar.
         escolhidos, por_tipo = [], Counter()
         for i in ordem:

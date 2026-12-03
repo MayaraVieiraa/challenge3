@@ -1,7 +1,19 @@
 import unittest
+import re
 import pandas as pd
-from src.jurisprudencia import cobertura_metricas as metrics,chunking_avancado as adv
-from test_jurisprudencia_chunking_avancado import Tokenizer,doc
+from worker.ingestao.jurisprudencia import cobertura_metricas as metrics,chunking_avancado as adv
+from worker.ingestao.jurisprudencia import chunking_suporte as support
+
+
+class Tokenizer:
+    def __call__(self,text,**kwargs):return {'offset_mapping':[(m.start(),m.end()) for m in re.finditer(r'\S+',text)]}
+    def encode(self,text,add_special_tokens=False,**kwargs):return list(range(len(text.split())+(2 if add_special_tokens else 0)))
+    def num_special_tokens_to_add(self,pair=False):return 2
+
+
+def doc(text):
+    return dict(registro_id='doc',texto=text,arquivo_id='fixture',tribunal='FICTICIO',split_proposto='controle',
+        grupo_avaliacao='doc',texto_principal_campo='inteiro_teor',parent_arquivo='fixture',parent_sha256=support.sha(text))
 
 
 def unit(a,b,ident='u'):

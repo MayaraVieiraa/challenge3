@@ -1,5 +1,5 @@
 import unittest
-from src.jurisprudencia.automatic_review import infer_content,official_host,policy
+from worker.ingestao.jurisprudencia.automatic_review import infer_content,official_host,policy
 
 class AutomaticReviewTests(unittest.TestCase):
     def test_rotulo_nao_comprova_inteiro_teor(self):

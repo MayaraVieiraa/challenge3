@@ -1,7 +1,7 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from src.jurisprudencia.notebook_preservation import NAMES,save_notebook,sha,snapshot
-from src.jurisprudencia.notebook_integration import compose,rewrite_references,redirect_generated
+from worker.ingestao.jurisprudencia.notebook_preservation import NAMES,save_notebook,sha,snapshot
+from worker.ingestao.jurisprudencia.notebook_integration import compose,rewrite_references,redirect_generated
 
 
 def md(ident,text):return dict(cell_type='markdown',id=ident,metadata={'tags':['edicao_usuario']},source=[text])
@@ -35,7 +35,7 @@ class NotebookIntegrationTests(unittest.TestCase):
 
     def test_substituicao_estrutural_exige_hash_da_versao_atual(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'notebooks/02_jurisprudencia'/NAMES[2];p.parent.mkdir(parents=True)
+            p=Path(d)/'avaliacao/notebooks/02_jurisprudencia'/NAMES[2];p.parent.mkdir(parents=True)
             raw=json.dumps(self.books()[NAMES[2]]).encode();p.write_bytes(raw)
             result,_=compose(self.books())
             with self.assertRaises(ValueError):save_notebook(p,result,integration_source_sha256='incorreto')
@@ -45,7 +45,7 @@ class NotebookIntegrationTests(unittest.TestCase):
 
     def test_snapshot_inclui_originais_no_historico(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);directory=root/'notebooks/02_jurisprudencia';archive=directory/'historico/teste';archive.mkdir(parents=True)
+            root=Path(d);directory=root/'avaliacao/notebooks/02_jurisprudencia';archive=directory/'historico/teste';archive.mkdir(parents=True)
             historical={}
             for name in NAMES:
                 p=(archive if name in NAMES[3:] else directory)/name
@@ -57,8 +57,8 @@ class NotebookIntegrationTests(unittest.TestCase):
 
     def test_gerador_legado_nao_recria_04_e_preserva_markdown_integrado(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);directory=root/'notebooks/02_jurisprudencia';directory.mkdir(parents=True)
-            (directory/'integracao.json').write_text(json.dumps(dict(estado='concluido',destino=NAMES[2],historico={name:str(Path('notebooks/02_jurisprudencia/historico/v1')/name) for name in NAMES[3:]})))
+            root=Path(d);directory=root/'avaliacao/notebooks/02_jurisprudencia';directory.mkdir(parents=True)
+            (directory/'integracao.json').write_text(json.dumps(dict(estado='concluido',destino=NAMES[2],historico={name:str(Path('avaliacao/notebooks/02_jurisprudencia/historico/v1')/name) for name in NAMES[3:]})))
             current=book([md('rev04_intro_revisao','Meu texto integrado.'),code('rev04_config_revisao','x=1')])
             (directory/NAMES[2]).write_text(json.dumps(current))
             generated=book([md('intro_revisao','Texto antigo'),code('config_revisao','x=2')])

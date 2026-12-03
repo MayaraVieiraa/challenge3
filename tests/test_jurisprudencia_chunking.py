@@ -5,7 +5,7 @@ import csv
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
-from src.jurisprudencia.chunking import (split_spans, validate_spans, chunk_document,
+from worker.ingestao.jurisprudencia.chunking import (split_spans, validate_spans, chunk_document,
                                          parent_span, semantic_boundaries, STRATEGIES)
 
 
@@ -64,7 +64,7 @@ class ChunkingTests(unittest.TestCase):
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
-        from src.jurisprudencia.chunking import finish
+        from worker.ingestao.jurisprudencia.chunking import finish
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); report=root/'reports';report.mkdir()
             results=[dict(estrategia=k,titulo=v['titulo'],chunks=2,repeticao_caracteres_pct=10,tokens_p95=128)

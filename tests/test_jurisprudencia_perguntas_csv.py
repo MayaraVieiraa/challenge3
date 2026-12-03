@@ -3,7 +3,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
-from src.jurisprudencia.perguntas_csv import REQUIRED,parse,ingest,load
+from worker.ingestao.jurisprudencia.perguntas_csv import REQUIRED,parse,ingest,load
 
 
 def content(rows=None):

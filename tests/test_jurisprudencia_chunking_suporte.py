@@ -1,6 +1,6 @@
 import re
 import unittest
-from src.jurisprudencia.chunking_suporte import (controlled_cases,make_chunks,question_score,
+from worker.ingestao.jurisprudencia.chunking_suporte import (controlled_cases,make_chunks,question_score,
     validate_questions,BM25,ref_covered,paragraph_spans,VERSOES,sha)
 
 

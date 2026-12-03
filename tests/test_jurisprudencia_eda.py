@@ -1,7 +1,7 @@
 import tempfile,json
 import unittest
 from pathlib import Path
-from src.jurisprudencia import audit,eda
+from worker.ingestao.jurisprudencia import audit,eda
 
 
 class EDATests(unittest.TestCase):

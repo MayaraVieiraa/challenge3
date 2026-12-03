@@ -6,7 +6,7 @@
 | `casos_armadilha/` | Resultado ambíguo, prazo, aconselhamento disfarçado, foto ruim (desde a semana 2) |
 | `pares_ouro/` | (pergunta, trecho, relevância 0–2) para o reranker; (frase, trecho, sustenta/contradiz/não trata) para o verificador |
 | `regressao_juridica/` | Suíte de perguntas que roda em cada versão candidata do índice |
-| `avaliacao/notebooks/` | Auditoria, EDA, chunking, recuperação e integração (herdados) |
+| `notebooks/` | Auditoria, EDA, chunking, recuperação e integração (herdados) |
 | `scripts/` | Geração e juiz (Kaggle/local) herdados |
 | `juiz.py` | LLM como juiz — só vale depois de validado contra a Curadoria |
 
