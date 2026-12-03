@@ -19,7 +19,7 @@ Subir tudo (abaixo), passar os 5 passos e gravar a primeira versão do vídeo de
 
 ## Dia da apresentação, 11/12
 
-O M4 só está disponível na terça 08/12 e na quinta 10/12 (8h às 18h). Na quinta: congelar (`v1.0`), ensaiar completo e **gravar o vídeo de plano B final**. Se o Mac não estiver disponível em 11/12, a demo é esse vídeo.
+O M4 só está disponível na terça 08/12 e na quinta 10/12 (8h às 18h). Na quinta: congelar (`v1.0`), ensaiar completo e **gravar o vídeo de plano B final**. Em 11/12 o M4 vai para a apresentação: subir o ambiente pelo menos uma hora antes.
 
 ### Subir o ambiente (14h)
 

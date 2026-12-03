@@ -156,7 +156,7 @@ O M4 só está disponível na **terça 08/12** e na **quinta 10/12**, das 8h às
 | **qui 10 (M4, 8h–18h)** | **congelar a demo** (tag `v1.0`); portões S6 e S7; **ensaio completo** e **vídeo de plano B final** | ensaio | #48: revisão jurídica do relatório e dos avisos; #41: aprovar a demo |
 | sex 11 | **entrega final e apresentação** | idem | idem |
 
-**Sem o M4 em 11/12**, a demo ao vivo só acontece se a apresentação for onde o Mac estiver. Caso contrário, a demo é o vídeo final gravado em 10/12, e as perguntas da banca são respondidas com ele e com os prints.
+**Em 11/12 o M4 vai para a apresentação**: a demo é ao vivo nele, e o vídeo final gravado em 10/12 é o plano B.
 
 ---
 
