@@ -146,14 +146,17 @@ A apresentação para a banca, com demo ao vivo, é em **11/12**. Nesta sexta en
 
 ### De 05/12 a 11/12
 
+O M4 só está disponível na **terça 08/12** e na **quinta 10/12**, das 8h às 18h. Tudo que roda modelo pesado (Ollama, rodadas de avaliação, ensaio da demo) fica nesses dois dias; o resto é feito fora do Mac.
+
 | Dia | Felipe | Davi | Laysa |
 |---|---|---|---|
-| sáb 05–dom 06 | resultados das 4 configurações → relatório da semana 3 (#18), fechar #17; portão S5 (#35) | D4 (#92): autenticação | — |
-| seg 07 | F2 restante (apagar trechos sem opt-in); #39 só se der tempo | D5 (#93): consentimento, apagar dados, isolamento | #20: amostra das 4 configurações; #9: 20 pares-ouro |
-| ter 08 | métricas finais de IA (#46); análise de erros | acessibilidade e correções (#40, #47) | glossário; #37: plano do teste com pessoas |
-| qua 09 | relatório final v1 (#94) com as seções de todos | datasheet (#36) e relatório de dados (#43) | model cards (só uso responsável) |
-| qui 10 | **congelar a demo**; deck final; portões S6 e S7 | ensaio | #48: revisão jurídica do relatório e dos avisos; #41: aprovar a demo |
-| sex 11 | **entrega final** | **entrega final** | **entrega final** |
+| sáb 05–seg 07 (sem M4) | relatório da semana 3 (#18) com as 4 configurações; portão S5 (#35) com as fotos; preparar as rodadas de terça | D4 (#92): autenticação; D5 (#93): consentimento, apagar dados, isolamento | #20: amostra das 4 configurações; #9: 20 pares-ouro |
+| **ter 08 (M4, 8h–18h)** | métricas finais de IA (#46) e análise de erros, rodadas no M4; integrar D4 e D5 e testar ponta a ponta | acessibilidade e correções (#40, #47), testando no M4 | glossário; #37: plano do teste com pessoas |
+| qua 09 (sem M4) | relatório final v1 (#94) com as seções de todos; deck com os números finais | datasheet (#36) e relatório de dados (#43) | model cards (só uso responsável) |
+| **qui 10 (M4, 8h–18h)** | **congelar a demo** (tag `v1.0`); portões S6 e S7; **ensaio completo** e **vídeo de plano B final** | ensaio | #48: revisão jurídica do relatório e dos avisos; #41: aprovar a demo |
+| sex 11 | **entrega final e apresentação** | idem | idem |
+
+**Sem o M4 em 11/12**, a demo ao vivo só acontece se a apresentação for onde o Mac estiver. Caso contrário, a demo é o vídeo final gravado em 10/12, e as perguntas da banca são respondidas com ele e com os prints.
 
 ---
 
