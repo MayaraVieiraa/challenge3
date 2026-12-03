@@ -44,7 +44,7 @@ class GravadorPostgres:
         # o SQLAlchemy do backend usa "postgresql+psycopg://"; o psycopg puro quer "postgresql://"
         self.url = database_url.replace("postgresql+psycopg://", "postgresql://")
         self._conexao: Any = None  # psycopg.Connection, importado só no worker
-        self._falhou_em = 0.0
+        self._falhou_em: float | None = None  # monotonic() da última falha; None = nunca falhou
 
     def _conectar(self):
         import psycopg
@@ -54,7 +54,7 @@ class GravadorPostgres:
         return self._conexao
 
     def __call__(self, tarefa_id: str, seq: int, evento: Evento, fila: str) -> None:
-        if time.monotonic() - self._falhou_em < self.ESPERA_APOS_FALHA_S:
+        if self._falhou_em is not None and time.monotonic() - self._falhou_em < self.ESPERA_APOS_FALHA_S:
             return
         corpo = EVENTO.dump_python(evento, mode="json")
         versoes = corpo.get("versoes") if corpo.get("tipo") == "concluido" else None

@@ -39,7 +39,7 @@ def test_banco_fora_nao_derruba_a_resposta():
     r = fakeredis.FakeRedis()
     gravador = GravadorPostgres("postgresql+psycopg://x:y@127.0.0.1:1/nada")
     assert publicar(r, "t1", Status(etapa="lendo"), gravar=gravador) == 1  # não levanta
-    assert gravador._falhou_em > 0
+    assert gravador._falhou_em is not None
     assert publicar(r, "t1", Status(etapa="buscando"), gravar=gravador) == 2  # e não tenta de novo a cada evento
 
 
@@ -53,3 +53,15 @@ def test_gravador_padrao_respeita_sem_banco(monkeypatch):
     monkeypatch.setattr(pub, "_PADRAO", None)
     monkeypatch.delenv("LEXAI_SEM_BANCO")
     assert isinstance(gravador_padrao(), GravadorPostgres)
+
+
+def test_gravador_novo_tenta_gravar_mesmo_logo_apos_o_boot(monkeypatch):
+    """Regressão: com `_falhou_em = 0`, uma máquina ligada há menos de 60 s (runner do CI) não gravava nada."""
+    import worker.publicacao as pub
+
+    monkeypatch.setattr(pub.time, "monotonic", lambda: 5.0)
+    gravador = GravadorPostgres("postgresql+psycopg://x:y@127.0.0.1:1/nada")
+    tentativas = []
+    monkeypatch.setattr(gravador, "_conectar", lambda: tentativas.append(1) or (_ for _ in ()).throw(OSError()))
+    gravador("t1", 1, Status(etapa="lendo"), "documentos")
+    assert tentativas == [1]
