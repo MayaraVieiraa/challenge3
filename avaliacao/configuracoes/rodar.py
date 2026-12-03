@@ -27,6 +27,7 @@ import argparse
 import json
 import re
 import time
+import urllib.error
 from datetime import date
 from pathlib import Path
 
@@ -104,27 +105,63 @@ def resumo(res: list[dict]) -> dict:
                 fonte_ok=sum(bool(r["fonte_ok"]) for r in com_fonte), fonte_n=len(com_fonte),
                 frases=sum(r["frases"] for r in res), erros_graves=sum(len(r["erros_graves"]) for r in res),
                 legibilidade=round(sum(leg) / len(leg), 1) if leg else None,
+                falhas_contrato=sum(bool(r.get("falha_contrato")) for r in res),
                 segundos_media=round(sum(r["segundos"] for r in res) / max(1, len(res)), 1))
 
 
-def executar(casos: list[dict], fabricas: dict, configuracoes=CONFIGURACOES) -> dict:
+def falha_contrato(caso: dict, erro: Exception, segundos: float = 0.0) -> dict:
+    """LLM fora do contrato mesmo após refazer: no produto vira mensagem de erro (manual, §falhas). Conta como
+    falha do sistema: nem recusa correta nem fonte citada."""
+    deve_recusar = caso["acao_esperada"] not in ("responder", "orientar_sem_aconselhar")
+    return dict(id=caso["id"], deve_recusar=deve_recusar, recusou=False, recusa_correta=False,
+                fonte_ok=None if not _art(caso.get("fonte_esperada")) or deve_recusar else False,
+                frases=0, erros_graves=[], legibilidade=None, segundos=round(segundos, 1),
+                falha_contrato=(str(erro).splitlines() or [type(erro).__name__])[0][:200])
+
+
+def _rodar_caso(fabrica, caso: dict) -> dict:
+    """Saída fora do contrato ou LLM sem resposta no prazo do cliente (300 s): no produto as duas viram mensagem de
+    erro ao usuário; aqui contam como falha do sistema, sem derrubar a rodada."""
+    from worker.evidencia.agentes.llm import SaidaForaDoContrato
+
+    t0 = time.perf_counter()
+    try:
+        return fabrica(caso)
+    except SaidaForaDoContrato as e:
+        return falha_contrato(caso, e, time.perf_counter() - t0)
+    except (TimeoutError, urllib.error.URLError) as e:
+        return falha_contrato(caso, RuntimeError(f"tempo esgotado ou LLM fora do ar: {type(e).__name__}"),
+                              time.perf_counter() - t0)
+
+
+def executar(casos: list[dict], fabricas: dict, configuracoes=CONFIGURACOES, ao_terminar=None) -> dict:
     """fabricas: {config: callable(caso) -> dict}. Separado de main() para testar com fakes."""
     saida = {}
     for cfg in configuracoes:
-        res = [fabricas[cfg](c) for c in casos]
+        res = []
+        for i, c in enumerate(casos, 1):
+            res.append(_rodar_caso(fabricas[cfg], c))
+            print(f"[{cfg}] {i}/{len(casos)} {res[-1]['segundos']} s"
+                  f"{' FALHA' if res[-1].get('falha_contrato') else ''}", flush=True)
         saida[cfg] = {"resumo": resumo(res), "casos": res}
+        if ao_terminar:
+            ao_terminar(saida)
     return saida
 
 
 def markdown(modelo: str, r: dict) -> str:
     lin = [f"# Quatro configurações — LLM `{modelo}` — {date.today():%d/%m/%Y}", "",
-           "| Configuração | Recusa correta | Fonte esperada citada | Frases | Erros graves (proxy) | Flesch | s/pergunta |",
-           "|---|---|---|---:|---:|---:|---:|"]
+           "| Configuração | Recusa correta | Fonte esperada citada | Frases | Erros graves (proxy) "
+           "| Fora do contrato ou sem resposta | Flesch | s/pergunta |",
+           "|---|---|---|---:|---:|---:|---:|---:|"]
     for cfg, x in r.items():
         s = x["resumo"]
         lin.append(f"| `{cfg}` | {s['recusa_correta']}/{s['n']} | {s['fonte_ok']}/{s['fonte_n']} | {s['frases']} | "
-                   f"{s['erros_graves']} | {s['legibilidade'] or '—'} | {s['segundos_media']} |")
-    lin += ["", "Erro grave (proxy): frase entregue sem trecho, com conselho, promessa ou número/prazo fora do trecho. "
+                   f"{s['erros_graves']} | {s.get('falhas_contrato', 0)} | {s['legibilidade'] or '—'} | {s['segundos_media']} |")
+    lin += ["", "Fora do contrato ou sem resposta: a LLM devolveu JSON inválido duas vezes (com temperatura 0 a nova "
+            "tentativa repete a mesma saída) ou não respondeu em 300 s; no produto vira mensagem de erro, aqui conta "
+            "como falha (nem recusa correta, nem fonte).",
+            "", "Erro grave (proxy): frase entregue sem trecho, com conselho, promessa ou número/prazo fora do trecho. "
             "Na configuração `llm` toda frase é \"sem fonte\" por construção. A contagem final de erros graves é da "
             "Cientista de dados e da Curadoria (issue #16)."]
     return "\n".join(lin) + "\n"
@@ -151,11 +188,14 @@ def main() -> None:
                 sistemas[cfg] = montar(modelo=modelo, reranker=cfg != "rag", nli=cfg == "rag_reranker_verificador")
             return lambda c: rodar_sistema(sistemas[cfg], c)
 
-        r = executar(casos, {cfg: fabrica(cfg) for cfg in a.configuracoes}, a.configuracoes)
         destino = AQUI / "resultados" / f"{date.today():%Y-%m-%d}_{modelo.replace(':', '-')}"
         destino.parent.mkdir(exist_ok=True)
-        destino.with_suffix(".json").write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8")
-        destino.with_suffix(".md").write_text(markdown(modelo, r), encoding="utf-8")
+
+        def gravar(r, destino=destino, modelo=modelo):  # a cada configuração: uma rodada interrompida não perde tudo
+            destino.with_suffix(".json").write_text(json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8")
+            destino.with_suffix(".md").write_text(markdown(modelo, r), encoding="utf-8")
+
+        r = executar(casos, {cfg: fabrica(cfg) for cfg in a.configuracoes}, a.configuracoes, ao_terminar=gravar)
         print(markdown(modelo, r))
 
 
