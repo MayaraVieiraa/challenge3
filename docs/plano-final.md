@@ -24,7 +24,7 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 
 | Quando | O que precisa estar pronto |
 |---|---|
-| **Sex 04/12** | app web funcionando de ponta a ponta, envio de foto com OCR, demo ao vivo no MacBook M4 e apresentação de mais de 20 min para a banca |
+| **Sex 04/12** | app web funcionando de ponta a ponta, envio de foto com OCR e relatório parcial; **sem apresentação** (ensaio técnico no M4, das 14h às 18h) |
 | **Sex 11/12** | relatório final, apresentação e demo ao vivo. O teste com pessoas entra só como plano descrito |
 
 ---
@@ -115,7 +115,7 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 
 1. **O app é o caminho crítico de sexta:** D1, D2 e F2 precisam se encontrar hoje à noite. Mitigação: combinar o formato de `resultados` às 15h e fazer o primeiro teste ponta a ponta até as 20h.
 2. **A LLM leva de 80 a 100 s por pergunta no sistema completo.** Na demo, use pergunta curta, deixe o progresso visível e tenha o vídeo de plano B.
-3. **Memória do M4:** nunca rodar a rodada das 4 configurações durante a demo ou o ensaio. O M4 só está disponível até as 18h de 03/12 e das 14h às 18h de 04/12: a rodada roda à tarde de 03/12, e o ensaio e a demo ficam na janela de sexta.
+3. **Memória do M4:** nunca rodar a rodada das 4 configurações durante a demo ou o ensaio. O M4 só está disponível até as 18h de 03/12 e das 14h às 18h de 04/12: a rodada roda à tarde de 03/12, o ensaio técnico fica na janela de sexta, e a demo ao vivo é em 11/12.
 4. **Rótulos prata e nenhuma aprovação jurídica ainda:** é a maior fraqueza científica. Declarar no relatório e priorizar as aprovações da L1.
 5. **Laysa com pouco tempo:** tudo chega a ela já pronto, em pedaços pequenos e com prazo.
 
@@ -133,15 +133,16 @@ Este é o guia da equipe até o fim do projeto. Ele diz em que pé está cada pa
 | **16h–18h** | **primeiro teste ponta a ponta no M4**, junto com o Davi: PDF e foto → resumo na tela → pergunta | idem | — |
 | depois das 18h | revisar o deck (sem o Mac) | D3 (#88): ~20 fotos e o CER na #88 | #27: catálogo; #6: informação × aconselhamento; #54: as 15 perguntas |
 
-### Sexta 04/12 (o M4 só está disponível das 14h às 18h)
+### Sexta 04/12: entrega sem apresentação (o M4 só está disponível das 14h às 18h)
+
+A apresentação para a banca, com demo ao vivo, é em **11/12**. Nesta sexta entregamos o app, a foto e o relatório parcial, e fazemos um ensaio técnico.
 
 | Hora | Quem | O quê |
 |---|---|---|
 | 8h00 | Laysa | aprovar catálogo e checklists (#27) |
-| manhã | Felipe e Davi | ajustes finais fora do Mac (código e deck); tag `v0.6-demo` |
+| manhã | Felipe e Davi | ajustes finais fora do Mac; tag `v0.6-demo` |
 | 14h00 | Felipe | subir o ambiente no M4 (`docs/roteiro-demo.md`); `make test` |
-| 14h30 | os três | **ensaio completo** (demo + slides), cronometrado, gravando o vídeo de plano B |
-| antes de apresentar | Felipe | checklist do Mac (seção 7) |
+| 14h30 | Felipe e Davi | **ensaio técnico** dos 5 passos e primeira versão do vídeo de plano B; anotar o que falhou |
 
 ### De 05/12 a 11/12
 
@@ -230,7 +231,7 @@ As demais issues suas (#2, #13, #16, #23, #30, #34, #44) têm um comentário diz
 | 88 | D3 Fotos reais e CER | Davi | 04/12 | ~20 fotos, CER dos dois leitores |
 | 89 | F2 Worker: resultados e trechos_usuario | Felipe | 04/12 | gravador, indexação, pergunta com documento |
 | 90 | F3 Catálogo e checklists | Felipe | 04/12 | YAMLs + Comunicação |
-| 91 | F4 Deck e roteiro | Felipe | 04/12 | deck, ensaio, vídeo de plano B |
+| 91 | F4 Deck e roteiro | Felipe | 11/12 | deck, ensaio técnico em 04/12, vídeo de plano B |
 | 5 | Ambiente (S1) | Davi | 04/12 | `package-lock.json` |
 | 6 | Curadoria S1 | Laysa | 04/12 | linha entre informação e aconselhamento |
 | 17 | ML S3 | Felipe | 04/12 | rodada das 4 configurações; LoRA cortado |

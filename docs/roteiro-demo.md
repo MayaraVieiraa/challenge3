@@ -1,4 +1,6 @@
-# Roteiro da demo ao vivo: 04/12 (issue #91)
+# Roteiro da demo ao vivo: apresentação de 11/12 (issue #91)
+
+A apresentação para a banca é na **sexta, 11/12**. A sexta 04/12 é uma entrega sem apresentação: usamos a janela do M4 (14h às 18h) para um ensaio técnico e para gravar a primeira versão do vídeo de plano B.
 
 Deck da apresentação: link no comentário da #91 (artifact privado do Felipe; exporta para PDF ou PPTX).
 Duração total: mais de 20 minutos. A demo ocupa cerca de 8 minutos, entre os slides "Demo ao vivo" e "Limitações".
@@ -11,9 +13,13 @@ Duração total: mais de 20 minutos. A demo ocupa cerca de 8 minutos, entre os s
 - [ ] Preencher os `[__]` dos slides "Comparação LLM × RAG" e "Multimodalidade" (CER real, issue #88).
 - [ ] `git tag v0.6-demo && git push origin v0.6-demo` no commit ensaiado.
 
-## Sexta, 04/12: o M4 só está disponível das 14h às 18h
+## Sexta, 04/12 (14h às 18h no M4): ensaio técnico
 
-A demo depende do M4. Às 14h: subir tudo (abaixo), ensaiar uma vez e gravar o vídeo de plano B no mesmo ensaio.
+Subir tudo (abaixo), passar os 5 passos e gravar a primeira versão do vídeo de plano B. Anotar o que falhou e o tempo de cada passo.
+
+## Dia da apresentação, 11/12
+
+A demo depende do M4: confirmar antes a janela de acesso ao Mac nesse dia. Subir o ambiente pelo menos uma hora antes.
 
 ### Subir o ambiente (14h)
 
@@ -52,8 +58,8 @@ Enquanto a LLM trabalha (cerca de 90 s nos passos 3 e 5), quem comenta mostra a 
 | Pergunta passa de 3 min | Seguir para o próximo passo e voltar depois; ou mostrar o trecho do vídeo |
 | Ollama fora | `ollama serve`; os passos 1, 2 e 4 não dependem da LLM |
 | Wi-Fi caiu | Nada muda: tudo roda local |
-| Qualquer outro erro | Vídeo de plano B (gravado no ensaio das 14h) e seguir os slides |
+| Qualquer outro erro | Vídeo de plano B (primeira versão gravada em 04/12; regravar no ensaio final) e seguir os slides |
 
 ## Vídeo de plano B
 
-Gravar no ensaio de sexta às 14h, com o QuickTime (Arquivo › Nova gravação de tela), os 5 passos na ordem, sem cortes. Salvar fora do Git e deixar aberto num app à parte durante a apresentação.
+Gravar no ensaio técnico de 04/12 e regravar no ensaio final antes de 11/12, com o QuickTime (Arquivo › Nova gravação de tela), os 5 passos na ordem, sem cortes. Salvar fora do Git e deixar aberto num app à parte durante a apresentação.
