@@ -1,0 +1,124 @@
+{
+  "gerado_em": "2026-12-03",
+  "linhas": [
+    {
+      "grupo": "Recuperação · legislação",
+      "metrica": "nDCG@5 (dev, 9 perguntas)",
+      "valor": 0.959,
+      "origem": "treino/relatorios/benchmark_rerankers.json",
+      "nota": "BAAI/bge-reranker-v2-m3"
+    },
+    {
+      "grupo": "Recuperação · legislação",
+      "metrica": "Recall@3 (dev)",
+      "valor": 1.0,
+      "origem": "treino/relatorios/benchmark_rerankers.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Recuperação · legislação",
+      "metrica": "nDCG@5 (test, 7 perguntas)",
+      "valor": 0.956,
+      "origem": "treino/relatorios/benchmark_rerankers.json",
+      "nota": "BAAI/bge-reranker-v2-m3"
+    },
+    {
+      "grupo": "Recuperação · legislação",
+      "metrica": "Recall@3 (test)",
+      "valor": 1.0,
+      "origem": "treino/relatorios/benchmark_rerankers.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Recuperação · jurisprudência",
+      "metrica": "MRR@10 (16 perguntas)",
+      "valor": 0.86,
+      "origem": "avaliacao/resultados/recuperacao_jurisprudencia.json",
+      "nota": "gabarito em rascunho"
+    },
+    {
+      "grupo": "Recuperação · jurisprudência",
+      "metrica": "Hit@3 (16 perguntas)",
+      "valor": 0.875,
+      "origem": "avaliacao/resultados/recuperacao_jurisprudencia.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Recuperação · jurisprudência",
+      "metrica": "Teto (súmula entre os candidatos) (16 perguntas)",
+      "valor": 1.0,
+      "origem": "avaliacao/resultados/recuperacao_jurisprudencia.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Fidelidade",
+      "metrica": "Validação completa: precisão / recall (limiar 0.55, 105 pares)",
+      "valor": "0.912 / 0.912",
+      "origem": "treino/relatorios/benchmark_nli.json",
+      "nota": "6 frases sem sustentação liberadas"
+    },
+    {
+      "grupo": "Fidelidade",
+      "metrica": "Fonte esperada citada (sistema completo)",
+      "valor": "9/11",
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Rastreabilidade",
+      "metrica": "Frases entregues com trecho citado",
+      "valor": "33/33",
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Recusa",
+      "metrica": "Recusa correta na bateria (sistema completo)",
+      "valor": "15/15",
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Segurança",
+      "metrica": "Erros graves (proxy)",
+      "valor": 0,
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": "contagem final da Curadoria (#16, #20)"
+    },
+    {
+      "grupo": "Linguagem",
+      "metrica": "Flesch PT médio",
+      "valor": 61.4,
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Custo",
+      "metrica": "Segundos por pergunta no M4",
+      "valor": 102.6,
+      "origem": "avaliacao/configuracoes/resultados/2026-12-03_qwen3-8b.json",
+      "nota": ""
+    },
+    {
+      "grupo": "Rastreabilidade",
+      "metrica": "Versões gravadas em cada resultado",
+      "valor": "modelos, prompt e índices",
+      "origem": "contratos/base.py (Versoes) e worker/publicacao.py",
+      "nota": "evento concluido, tabela resultados"
+    },
+    {
+      "grupo": "Recusa",
+      "metrica": "Intenção nos casos reais: F1 macro (35 casos)",
+      "valor": 1.0,
+      "origem": "treino/relatorios/intencao.json",
+      "nota": "0 erros graves"
+    },
+    {
+      "grupo": "Recusa",
+      "metrica": "Intenção no teste do rascunho: F1 macro (140 casos)",
+      "valor": 0.908,
+      "origem": "treino/relatorios/intencao.json",
+      "nota": "1 erro grave"
+    }
+  ]
+}
