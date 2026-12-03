@@ -159,6 +159,29 @@ def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento
     registrar_validacao(tarefa_id, estado, em_uso()["verificador_nli"].rotulo)
 
 
-def ingerir_lote(tarefa_id: str, lote: str) -> None:
-    """Divisão estrutural -> embeddings -> versão candidata -> regressão -> (Curadoria aprova) publicação."""
-    raise NotImplementedError("ver issue de ingestão jurídica (Eng. de dados + Eng. de IA)")
+def ingerir_lote(tarefa_id: str, lote: str = "recorte-demo", redis: Redis | None = None, ingerir=None) -> None:
+    """Fila ingestao_juridica: lote → versão candidata em corpus_juridico → regressão. Para na candidata: a promoção
+    a em_uso é da Curadoria (`python -m worker.ingestao.corpus_juridico promover <versao> --aprovado-por ...`)."""
+    from .filas import INGESTAO_JURIDICA
+
+    r = redis or _redis()
+
+    def pub(evento):
+        publicar(r, tarefa_id, evento, fila=INGESTAO_JURIDICA)
+
+    if ingerir is None:
+        from .ingestao.corpus_juridico import ingerir
+    from .ingestao.corpus_juridico import resumo
+
+    try:
+        reg = ingerir(lote, device=os.getenv("DISPOSITIVO") or None, ao_avancar=lambda etapa: pub(Status(etapa=etapa)))
+    except Exception as e:
+        log.exception("ingestão jurídica falhou", extra={"tarefa": tarefa_id, "lote": lote})
+        pub(Erro(mensagem=f"A ingestão do lote {lote} falhou ({type(e).__name__}).",
+                 o_que_fazer="Veja o log do worker; a versão em uso não mudou."))
+        raise
+    log.info("ingestão jurídica", extra={"tarefa": tarefa_id, "resumo": resumo(reg)})
+    pub(Aviso(categoria="incerteza" if not reg.aprovada else "encaminhamento",
+              texto=f"{resumo(reg)}. A versão fica como candidata até a Curadoria aprovar."))
+    pub(Concluido(versoes=Versoes(indices={"corpus_juridico": f"{reg.versao};candidata;"
+                                                              f"regressao={'ok' if reg.aprovada else 'reprovada'}"})))
