@@ -25,7 +25,9 @@ services:
       MLFLOW_DISABLE_AGENT_HINT: "1"
     ports: ["127.0.0.1:18080:8080"]
     volumes:
-      - previsoes:/opt/lexai/app/dados/output  # log de previsões do worker (prod) e saídas de monitoramento
+      # log de previsões do worker e saídas do monitoramento. Produção: volume compartilhado com o worker. Dev (make
+      # airflow): a pasta dados/output do Mac, onde o worker local grava (senão a DAG de deriva não vê nada)
+      - ${LEXAI_SAIDA_AIRFLOW:-previsoes}:/opt/lexai/app/dados/output
       - airflow_logs:/opt/airflow/logs
     depends_on: { postgres: { condition: service_healthy } }
     healthcheck:
