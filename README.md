@@ -26,16 +26,15 @@ uv run --group worker python -m worker.evidencia.agentes.demo "Quais verbas rece
 
 ## Cargos
 
-| Cargo | Titular | Par (revisa e cobre) | Issues |
-|---|---|---|---|
-| 1. Eng. de dados | Davi ([@Withy-S](https://github.com/Withy-S)) | Felipe (Eng. de ML e MLOps) | [`cargo:eng-dados`](../../issues?q=label%3Acargo%3Aeng-dados) |
-| 2. Cientista de dados | Laisa ([@paiva-l](https://github.com/paiva-l)) | Mayara (Eng. de IA) | [`cargo:cientista-dados`](../../issues?q=label%3Acargo%3Acientista-dados) |
-| 3. Eng. de ML e MLOps | Felipe ([@femathrl0](https://github.com/femathrl0)) | Laisa (Cientista de dados) | [`cargo:eng-ml`](../../issues?q=label%3Acargo%3Aeng-ml) |
-| 4. Eng. de IA (LLM e RAG) | Mayara ([@MayaraVieiraa](https://github.com/MayaraVieiraa)) | João (Eng. de software) | [`cargo:eng-ia`](../../issues?q=label%3Acargo%3Aeng-ia) |
-| 5. Eng. de software | João ([@joaomarcosmelo2023](https://github.com/joaomarcosmelo2023)) | Davi (Eng. de dados) | [`cargo:eng-software`](../../issues?q=label%3Acargo%3Aeng-software) |
-| Curadoria jurídica | Laisa ([@paiva-l](https://github.com/paiva-l)) | — | [`curadoria`](../../issues?q=label%3Acuradoria) |
+Desde 03/12, com a Mayara e o João ausentes, a equipe ativa tem três pessoas ([decisão 0015](docs/decisoes/0015-equipe-de-tres.md)). Guia da reta final: [`docs/plano-final.md`](docs/plano-final.md).
 
-> Os portões semanais ficam com o Felipe. Primeiro PR de cada pessoa: um ajuste pequeno no README, para testar o fluxo de revisão com o par.
+| Pessoa | Cargos | Revisa | Issues |
+|---|---|---|---|
+| Felipe ([@femathrl0](https://github.com/femathrl0)) | Eng. de ML e MLOps, Eng. de IA (LLM e RAG), portões | PRs do Davi | [atribuídas](../../issues?q=is%3Aopen+assignee%3Afemathrl0) |
+| Davi ([@Withy-S](https://github.com/Withy-S)) | Eng. de software, Eng. de dados | PRs do Felipe | [atribuídas](../../issues?q=is%3Aopen+assignee%3AWithy-S) |
+| Laisa ([@paiva-l](https://github.com/paiva-l)) | Cientista de dados, Curadoria jurídica | aprova o conteúdo jurídico | [atribuídas](../../issues?q=is%3Aopen+assignee%3Apaiva-l) |
+
+Ausentes: Mayara ([@MayaraVieiraa](https://github.com/MayaraVieiraa), Eng. de IA) e João ([@joaomarcosmelo2023](https://github.com/joaomarcosmelo2023), Eng. de software).
 
 ## Primeiro dia
 
@@ -99,4 +98,5 @@ Este repositório reorganiza, no layout do manual, o trabalho das semanas 1–3 
 - **Pipeline de ML:** `make pipeline` (DVC: só refaz o que mudou), `make portao-regressao`, `make esquemas`; parâmetros em `params.yaml`; relatórios em `treino/relatorios/`; consolidado em `treino/relatorios/final.md`.
 - **Modelos em uso:** `worker/modelos/em_uso.yml` (ou o alias `em-uso` no MLflow); promoção e rollback com `treino/promover.py`; cards em `docs/model-cards/`.
 - **Relatório de MLOps:** [`docs/relatorio_mlops.md`](docs/relatorio_mlops.md) · ML Test Score: [`treino/ml_test_score.md`](treino/ml_test_score.md).
+- **Reta final:** [`docs/plano-final.md`](docs/plano-final.md) (análise, divisão, cronograma e todas as issues).
 - **Deploy:** [`docs/deploy.md`](docs/deploy.md) (`infra/docker-compose.prod.yml`, imagens no GHCR); hospedagem em aberto na [decisão 0012](docs/decisoes/0012-hospedagem.md).
