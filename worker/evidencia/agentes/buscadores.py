@@ -218,18 +218,23 @@ class BuscadorLocal:
         return list(np.argsort(-(self.vetores @ q))[:k])
 
     # --- busca ------------------------------------------------------------------------------------------------
-    def buscar(self, consulta: str, por_fonte: int = 3, candidatos: int = 30) -> list[TrechoEvidencia]:
+    def ranking(self, consulta: str, candidatos: int = 30, reranker: bool = True) -> tuple[list[str], dict]:
+        """Candidatos (índices em self.docs, como texto) na ordem final e suas notas: RRF e, se houver, reranker."""
         fundidos = rrf([[str(i) for i in self._bm25(consulta, candidatos)],
                         [str(i) for i in self._vetor(consulta, candidatos)]])
         ordem = sorted(fundidos, key=lambda i: -fundidos[i])[:candidatos]
         notas = {i: fundidos[i] for i in ordem}
-        if self.reranker is not None and ordem:
+        if reranker and self.reranker is not None and ordem:
             # O reranker lê ~256 tokens: em artigo longo, julga a janela mais parecida com a consulta (ex.: a alínea
             # da gestante no fim do art. 10 do ADCT), não o começo do artigo.
             pares = [(consulta, self._janela_relevante(self.docs[int(i)], consulta)) for i in ordem]
             for i, s in zip(ordem, self.reranker.predict(pares, show_progress_bar=False), strict=True):
                 notas[i] = float(s)
             ordem.sort(key=lambda i: -notas[i])
+        return ordem, notas
+
+    def buscar(self, consulta: str, por_fonte: int = 3, candidatos: int = 30) -> list[TrechoEvidencia]:
+        ordem, notas = self.ranking(consulta, candidatos)
         # Garante os dois tipos de fonte no topo (manual): cota por tipo antes de entregar.
         escolhidos, por_tipo = [], Counter()
         for i in ordem:
