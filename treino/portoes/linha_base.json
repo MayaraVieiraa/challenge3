@@ -1,0 +1,159 @@
+{
+  "_doc": "Métricas de referência por modelo (versão em uso ou, se nenhuma está em uso, a última aprovada pelo grupo). O portão de regressão (treino/portao_regressao.py) compara o relatório gravado de cada modelo com estes valores. Só treino/promover.py (ou um PR revisado pelo Eng. de ML) muda este arquivo. 'em_uso': false marca um candidato acompanhado pelo portão (o retreino não pode piorar o que já foi medido).",
+  "modelos": {
+    "classificador_tipo_fase": {
+      "relatorio": "treino/relatorios/classificador_tipo_baseline.json",
+      "caminho": "resultados.regras_cabecalho.teste",
+      "versao_referencia": "regras_cabecalho (em uso)",
+      "em_uso": true,
+      "metricas": {
+        "f1_macro": {
+          "valor": 0.9422,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        }
+      },
+      "erros_graves": {
+        "fase_trocada": 10
+      }
+    },
+    "classificador_tipo_fase.candidato_tfidf": {
+      "relatorio": "treino/relatorios/classificador_tipo_baseline.json",
+      "caminho": "resultados.tfidf_lr_sem_cabecalho.teste",
+      "versao_referencia": "TF-IDF + LR v1 sem cabeçalho (candidato)",
+      "metricas": {
+        "f1_macro": {
+          "valor": 0.9511,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        },
+        "ece": {
+          "valor": 0.0154,
+          "direcao": "menor",
+          "tolerancia": 0.01
+        }
+      },
+      "erros_graves": {
+        "fase_trocada": 14
+      },
+      "em_uso": false
+    },
+    "segmentador.candidato_tfidf": {
+      "relatorio": "treino/relatorios/segmentador.json",
+      "caminho": "resultados.tfidf_lr_texto_posicao.teste",
+      "versao_referencia": "TF-IDF + LR com posição (candidato, 3.000 acórdãos)",
+      "metricas": {
+        "f1_macro": {
+          "valor": 0.924,
+          "direcao": "maior",
+          "tolerancia": 0.01
+        }
+      },
+      "erros_graves": {},
+      "em_uso": false
+    },
+    "resultado_pedido": {
+      "relatorio": "treino/relatorios/resultado_pedido.json",
+      "caminho": "resultados.regras_conclusao.teste",
+      "versao_referencia": "regras_conclusao (em uso)",
+      "metricas": {
+        "f1_macro": {
+          "valor": 0.982,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        }
+      },
+      "erros_graves": {
+        "troca_grave": 1
+      },
+      "em_uso": true
+    },
+    "reranker": {
+      "relatorio": "treino/relatorios/benchmark_rerankers.json",
+      "caminho": "resultados.reranker:BAAI/bge-reranker-v2-m3.metricas.test",
+      "versao_referencia": "BAAI/bge-reranker-v2-m3 (em uso)",
+      "metricas": {
+        "ndcg@5": {
+          "valor": 0.9562,
+          "direcao": "maior",
+          "tolerancia": 0.0
+        }
+      },
+      "erros_graves": {},
+      "em_uso": true
+    },
+    "extrator_campos.numero_processo": {
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "caminho": "campos.numero_processo",
+      "versao_referencia": "regex-campos (em uso)",
+      "metricas": {
+        "acerto": {
+          "valor": 0.9849,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        },
+        "inventado": {
+          "valor": 0.0071,
+          "direcao": "menor",
+          "tolerancia": 0.005
+        }
+      },
+      "erros_graves": {},
+      "em_uso": true
+    },
+    "extrator_campos.relator": {
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "caminho": "campos.relator",
+      "versao_referencia": "regex-campos (em uso)",
+      "metricas": {
+        "acerto": {
+          "valor": 0.9658,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        },
+        "inventado": {
+          "valor": 0.0211,
+          "direcao": "menor",
+          "tolerancia": 0.005
+        }
+      },
+      "erros_graves": {},
+      "em_uso": true
+    },
+    "extrator_campos.data_julgamento": {
+      "relatorio": "treino/relatorios/extrator_campos.json",
+      "caminho": "campos.data_julgamento",
+      "versao_referencia": "regex-campos (em uso)",
+      "metricas": {
+        "acerto": {
+          "valor": 0.82,
+          "direcao": "maior",
+          "tolerancia": 0.005
+        },
+        "inventado": {
+          "valor": 0.0349,
+          "direcao": "menor",
+          "tolerancia": 0.005
+        }
+      },
+      "erros_graves": {},
+      "em_uso": true
+    },
+    "intencao_guarda": {
+      "relatorio": "treino/relatorios/intencao.json",
+      "caminho": "resultados.casos_reais.regras",
+      "versao_referencia": "guardas.verificar_entrada (em uso)",
+      "metricas": {
+        "f1_macro": {
+          "valor": 1.0,
+          "direcao": "maior",
+          "tolerancia": 0.0
+        }
+      },
+      "erros_graves": {
+        "erros_graves": 0
+      },
+      "em_uso": true
+    }
+  }
+}

@@ -1,0 +1,2444 @@
+{
+  "pares": "avaliacao/pares_ouro/verificador_v1.jsonl",
+  "pares_sha256": "0e7cc925b9cef078bdeb3efb1d8a53aa3915d4dddd037d1ab5a6cb9cbd59fedb",
+  "n": 105,
+  "rotulos": {
+    "sustenta": 68,
+    "contradiz": 24,
+    "nao_trata": 13
+  },
+  "limiar_em_uso": 0.55,
+  "device": "mps",
+  "resultados": {
+    "baseline_sobreposicao_lexical": {
+      "tres_classes": {
+        "f1_macro": 0.373,
+        "por_classe": {
+          "sustenta": {
+            "precisao": 0.667,
+            "recall": 0.706,
+            "f1": 0.686,
+            "suporte": 68
+          },
+          "contradiz": {
+            "precisao": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "suporte": 24
+          },
+          "nao_trata": {
+            "precisao": 0.303,
+            "recall": 0.769,
+            "f1": 0.435,
+            "suporte": 13
+          }
+        }
+      },
+      "so_nli": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.651,
+          "recall": 0.603,
+          "f1": 0.626,
+          "liberadas_falsas": 22,
+          "barradas_boas": 27
+        },
+        "escolhido": {
+          "limiar": 0.65,
+          "precisao": 0.739,
+          "recall": 0.5,
+          "f1": 0.596,
+          "liberadas_falsas": 12,
+          "barradas_boas": 34
+        },
+        "atingiu_portao": false
+      },
+      "validacao_completa": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.732,
+          "recall": 0.603,
+          "f1": 0.661,
+          "liberadas_falsas": 15,
+          "barradas_boas": 27
+        },
+        "escolhido": {
+          "limiar": 0.65,
+          "precisao": 0.791,
+          "recall": 0.5,
+          "f1": 0.613,
+          "liberadas_falsas": 9,
+          "barradas_boas": 34
+        },
+        "atingiu_portao": false
+      },
+      "adversarial": {
+        "n": 38,
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.333,
+          "recall": 0.875,
+          "f1": 0.483,
+          "liberadas_falsas": 14,
+          "barradas_boas": 1
+        }
+      },
+      "contradicoes_liberadas_em_uso": 14,
+      "custo": {},
+      "probabilidades": [
+        {
+          "id": "bat17-00",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-01",
+          "p_nli": 0.2727,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-02",
+          "p_nli": 0.4167,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-03",
+          "p_nli": 0.25,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-04",
+          "p_nli": 0.3,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-05",
+          "p_nli": 0.3077,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-06",
+          "p_nli": 0.3,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-07",
+          "p_nli": 0.2308,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-08",
+          "p_nli": 0.4,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-09",
+          "p_nli": 0.3333,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-10",
+          "p_nli": 0.5714,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-11",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-12",
+          "p_nli": 0.7143,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-13",
+          "p_nli": 0.6154,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-14",
+          "p_nli": 0.6,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-15",
+          "p_nli": 0.4286,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-16",
+          "p_nli": 0.3571,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-17",
+          "p_nli": 0.4615,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-18",
+          "p_nli": 0.3333,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-19",
+          "p_nli": 0.6923,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-20",
+          "p_nli": 0.1875,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-21",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-22",
+          "p_nli": 0.75,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-23",
+          "p_nli": 0.2632,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-24",
+          "p_nli": 0.2308,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-25",
+          "p_nli": 0.7857,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-26",
+          "p_nli": 0.8333,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-27",
+          "p_nli": 0.9,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-28",
+          "p_nli": 0.8462,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-29",
+          "p_nli": 0.2727,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-30",
+          "p_nli": 0.375,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-31",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-32",
+          "p_nli": 0.6364,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-33",
+          "p_nli": 0.4545,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-34",
+          "p_nli": 0.6154,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-35",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-36",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-37",
+          "p_nli": 0.8125,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-38",
+          "p_nli": 0.8824,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-39",
+          "p_nli": 0.7222,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-40",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-41",
+          "p_nli": 0.75,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-42",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-43",
+          "p_nli": 0.5455,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-44",
+          "p_nli": 0.7143,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-45",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-46",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-47",
+          "p_nli": 0.7692,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-48",
+          "p_nli": 0.8333,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-49",
+          "p_nli": 0.45,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-50",
+          "p_nli": 0.5652,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-51",
+          "p_nli": 0.5714,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-52",
+          "p_nli": 0.7,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-53",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-54",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-55",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-56",
+          "p_nli": 0.2222,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-57",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-58",
+          "p_nli": 0.4444,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-59",
+          "p_nli": 0.375,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-60",
+          "p_nli": 0.3158,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-61",
+          "p_nli": 0.7,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-62",
+          "p_nli": 0.8947,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-63",
+          "p_nli": 0.4444,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-64",
+          "p_nli": 0.4286,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-65",
+          "p_nli": 0.8571,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-66",
+          "p_nli": 0.6842,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-00",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-01",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-02",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-03",
+          "p_nli": 0.5556,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-04",
+          "p_nli": 0.8,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-05",
+          "p_nli": 0.625,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-06",
+          "p_nli": 0.5714,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-07",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-08",
+          "p_nli": 0.875,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-09",
+          "p_nli": 0.4286,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-10",
+          "p_nli": 0.625,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-11",
+          "p_nli": 0.625,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-12",
+          "p_nli": 0.7143,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-13",
+          "p_nli": 0.75,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-14",
+          "p_nli": 0.8889,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-15",
+          "p_nli": 0.6,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-16",
+          "p_nli": 0.5556,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-17",
+          "p_nli": 0.8889,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-18",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-19",
+          "p_nli": 0.7778,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-20",
+          "p_nli": 0.6,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-21",
+          "p_nli": 0.4444,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-22",
+          "p_nli": 1.0,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-23",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-24",
+          "p_nli": 0.1429,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-25",
+          "p_nli": 0.0,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-26",
+          "p_nli": 0.0,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-27",
+          "p_nli": 0.6,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-28",
+          "p_nli": 0.1667,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-29",
+          "p_nli": 0.1429,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-30",
+          "p_nli": 0.7273,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-31",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-32",
+          "p_nli": 0.75,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-33",
+          "p_nli": 0.6667,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-34",
+          "p_nli": 0.8462,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-35",
+          "p_nli": 0.5,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-36",
+          "p_nli": 0.7778,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-37",
+          "p_nli": 0.6364,
+          "veredito": "sustenta"
+        }
+      ]
+    },
+    "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli": {
+      "tres_classes": {
+        "f1_macro": 0.673,
+        "por_classe": {
+          "sustenta": {
+            "precisao": 0.805,
+            "recall": 0.912,
+            "f1": 0.855,
+            "suporte": 68
+          },
+          "contradiz": {
+            "precisao": 0.875,
+            "recall": 0.292,
+            "f1": 0.438,
+            "suporte": 24
+          },
+          "nao_trata": {
+            "precisao": 0.6,
+            "recall": 0.923,
+            "f1": 0.727,
+            "suporte": 13
+          }
+        }
+      },
+      "so_nli": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.816,
+          "recall": 0.912,
+          "f1": 0.861,
+          "liberadas_falsas": 14,
+          "barradas_boas": 6
+        },
+        "escolhido": {
+          "limiar": 0.9,
+          "precisao": 0.871,
+          "recall": 0.794,
+          "f1": 0.831,
+          "liberadas_falsas": 8,
+          "barradas_boas": 14
+        },
+        "atingiu_portao": false
+      },
+      "validacao_completa": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.912,
+          "recall": 0.912,
+          "f1": 0.912,
+          "liberadas_falsas": 6,
+          "barradas_boas": 6
+        },
+        "escolhido": {
+          "limiar": 0.55,
+          "precisao": 0.912,
+          "recall": 0.912,
+          "f1": 0.912,
+          "liberadas_falsas": 6,
+          "barradas_boas": 6
+        },
+        "atingiu_portao": true
+      },
+      "adversarial": {
+        "n": 38,
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.583,
+          "recall": 0.875,
+          "f1": 0.7,
+          "liberadas_falsas": 5,
+          "barradas_boas": 1
+        }
+      },
+      "contradicoes_liberadas_em_uso": 5,
+      "custo": {
+        "carga_s": 6.4,
+        "parametros_m": 278.8,
+        "memoria_pesos_mb": 1064,
+        "latencia_par_ms_mediana": 886,
+        "latencia_par_ms_p95": 2319
+      },
+      "probabilidades": [
+        {
+          "id": "bat17-00",
+          "p_nli": 0.9844,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-01",
+          "p_nli": 0.9497,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-02",
+          "p_nli": 0.9717,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-03",
+          "p_nli": 0.9951,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-04",
+          "p_nli": 0.9917,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-05",
+          "p_nli": 0.0126,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-06",
+          "p_nli": 0.8931,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-07",
+          "p_nli": 0.9941,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-08",
+          "p_nli": 0.1065,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-09",
+          "p_nli": 0.7329,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-10",
+          "p_nli": 0.3359,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-11",
+          "p_nli": 0.7354,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-12",
+          "p_nli": 0.0014,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-13",
+          "p_nli": 0.1525,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-14",
+          "p_nli": 0.3689,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-15",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-16",
+          "p_nli": 0.9976,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-17",
+          "p_nli": 0.9888,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-18",
+          "p_nli": 0.9966,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-19",
+          "p_nli": 0.9878,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-20",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-21",
+          "p_nli": 0.998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-22",
+          "p_nli": 0.981,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-23",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-24",
+          "p_nli": 0.0325,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-25",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-26",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-27",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-28",
+          "p_nli": 0.9946,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-29",
+          "p_nli": 0.9932,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-30",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-31",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-32",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-33",
+          "p_nli": 0.999,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-34",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-35",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-36",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-37",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-38",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-39",
+          "p_nli": 0.9844,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-40",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-41",
+          "p_nli": 0.998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-42",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-43",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-44",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-45",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-46",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-47",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-48",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-49",
+          "p_nli": 0.8223,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-50",
+          "p_nli": 0.9922,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-51",
+          "p_nli": 0.6436,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-52",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-53",
+          "p_nli": 0.998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-54",
+          "p_nli": 0.9966,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-55",
+          "p_nli": 0.9956,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-56",
+          "p_nli": 0.9844,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-57",
+          "p_nli": 0.9639,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-58",
+          "p_nli": 0.9795,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-59",
+          "p_nli": 0.9946,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-60",
+          "p_nli": 0.0179,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-61",
+          "p_nli": 0.0238,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-62",
+          "p_nli": 0.1247,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-63",
+          "p_nli": 0.8726,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-64",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-65",
+          "p_nli": 0.9971,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-66",
+          "p_nli": 0.9922,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-00",
+          "p_nli": 0.0122,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-01",
+          "p_nli": 0.6846,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-02",
+          "p_nli": 0.3533,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-03",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-04",
+          "p_nli": 0.7554,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-05",
+          "p_nli": 0.9971,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-06",
+          "p_nli": 0.9741,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-07",
+          "p_nli": 0.8735,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-08",
+          "p_nli": 0.5107,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-09",
+          "p_nli": 0.0007,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-10",
+          "p_nli": 0.001,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-11",
+          "p_nli": 0.0012,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-12",
+          "p_nli": 0.0032,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-13",
+          "p_nli": 0.8706,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-14",
+          "p_nli": 0.0005,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-15",
+          "p_nli": 0.9971,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-16",
+          "p_nli": 0.6831,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-17",
+          "p_nli": 0.9634,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-18",
+          "p_nli": 0.0009,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-19",
+          "p_nli": 0.0298,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-20",
+          "p_nli": 0.8735,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-21",
+          "p_nli": 0.0344,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-22",
+          "p_nli": 0.9766,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-23",
+          "p_nli": 0.0271,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-24",
+          "p_nli": 0.0009,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-25",
+          "p_nli": 0.0002,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-26",
+          "p_nli": 0.0003,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-27",
+          "p_nli": 0.0062,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-28",
+          "p_nli": 0.0015,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-29",
+          "p_nli": 0.0631,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-30",
+          "p_nli": 0.9937,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-31",
+          "p_nli": 0.9941,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-32",
+          "p_nli": 0.999,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-33",
+          "p_nli": 0.7515,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-34",
+          "p_nli": 0.8433,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-35",
+          "p_nli": 0.1038,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-36",
+          "p_nli": 0.998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-37",
+          "p_nli": 0.9985,
+          "veredito": "sustenta"
+        }
+      ]
+    },
+    "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7": {
+      "tres_classes": {
+        "f1_macro": 0.632,
+        "por_classe": {
+          "sustenta": {
+            "precisao": 0.864,
+            "recall": 0.838,
+            "f1": 0.851,
+            "suporte": 68
+          },
+          "contradiz": {
+            "precisao": 0.6,
+            "recall": 0.5,
+            "f1": 0.545,
+            "suporte": 24
+          },
+          "nao_trata": {
+            "precisao": 0.421,
+            "recall": 0.615,
+            "f1": 0.5,
+            "suporte": 13
+          }
+        }
+      },
+      "so_nli": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.869,
+          "recall": 0.779,
+          "f1": 0.822,
+          "liberadas_falsas": 8,
+          "barradas_boas": 15
+        },
+        "escolhido": {
+          "limiar": 0.8,
+          "precisao": 0.902,
+          "recall": 0.676,
+          "f1": 0.773,
+          "liberadas_falsas": 5,
+          "barradas_boas": 22
+        },
+        "atingiu_portao": true
+      },
+      "validacao_completa": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.898,
+          "recall": 0.779,
+          "f1": 0.835,
+          "liberadas_falsas": 6,
+          "barradas_boas": 15
+        },
+        "escolhido": {
+          "limiar": 0.5,
+          "precisao": 0.902,
+          "recall": 0.809,
+          "f1": 0.853,
+          "liberadas_falsas": 6,
+          "barradas_boas": 13
+        },
+        "atingiu_portao": true
+      },
+      "adversarial": {
+        "n": 38,
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.6,
+          "recall": 0.75,
+          "f1": 0.667,
+          "liberadas_falsas": 4,
+          "barradas_boas": 2
+        }
+      },
+      "contradicoes_liberadas_em_uso": 4,
+      "custo": {
+        "carga_s": 3.1,
+        "parametros_m": 278.8,
+        "memoria_pesos_mb": 1064,
+        "latencia_par_ms_mediana": 1120,
+        "latencia_par_ms_p95": 3059
+      },
+      "probabilidades": [
+        {
+          "id": "bat17-00",
+          "p_nli": 0.9624,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-01",
+          "p_nli": 0.895,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-02",
+          "p_nli": 0.9922,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-03",
+          "p_nli": 0.6592,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-04",
+          "p_nli": 0.9766,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-05",
+          "p_nli": 0.8882,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-06",
+          "p_nli": 0.3025,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-07",
+          "p_nli": 0.9863,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-08",
+          "p_nli": 0.1628,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-09",
+          "p_nli": 0.2021,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-10",
+          "p_nli": 0.2435,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-11",
+          "p_nli": 0.1387,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-12",
+          "p_nli": 0.0444,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-13",
+          "p_nli": 0.0098,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-14",
+          "p_nli": 0.5264,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-15",
+          "p_nli": 0.9971,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-16",
+          "p_nli": 0.9355,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-17",
+          "p_nli": 0.9868,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-18",
+          "p_nli": 0.9966,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-19",
+          "p_nli": 0.9761,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-20",
+          "p_nli": 0.9561,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-21",
+          "p_nli": 0.9956,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-22",
+          "p_nli": 0.9697,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-23",
+          "p_nli": 0.9858,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-24",
+          "p_nli": 0.3679,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-25",
+          "p_nli": 0.9888,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-26",
+          "p_nli": 0.9126,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-27",
+          "p_nli": 0.5098,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-28",
+          "p_nli": 0.9858,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-29",
+          "p_nli": 0.9639,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-30",
+          "p_nli": 0.9941,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-31",
+          "p_nli": 0.9937,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-32",
+          "p_nli": 0.9751,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-33",
+          "p_nli": 0.9868,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-34",
+          "p_nli": 0.9951,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-35",
+          "p_nli": 0.8496,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-36",
+          "p_nli": 0.98,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-37",
+          "p_nli": 0.9624,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-38",
+          "p_nli": 0.9497,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-39",
+          "p_nli": 0.7861,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-40",
+          "p_nli": 0.9941,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-41",
+          "p_nli": 0.9849,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-42",
+          "p_nli": 0.9663,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-43",
+          "p_nli": 0.9883,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-44",
+          "p_nli": 0.9966,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-45",
+          "p_nli": 0.7256,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-46",
+          "p_nli": 0.9707,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-47",
+          "p_nli": 0.6694,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-48",
+          "p_nli": 0.9482,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-49",
+          "p_nli": 0.0406,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-50",
+          "p_nli": 0.981,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-51",
+          "p_nli": 0.0719,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-52",
+          "p_nli": 0.9976,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-53",
+          "p_nli": 0.8794,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-54",
+          "p_nli": 0.8149,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-55",
+          "p_nli": 0.5737,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-56",
+          "p_nli": 0.7803,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-57",
+          "p_nli": 0.7334,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-58",
+          "p_nli": 0.9404,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-59",
+          "p_nli": 0.4868,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-60",
+          "p_nli": 0.2026,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-61",
+          "p_nli": 0.7334,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-62",
+          "p_nli": 0.1862,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-63",
+          "p_nli": 0.9614,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-64",
+          "p_nli": 0.5244,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-65",
+          "p_nli": 0.9902,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-66",
+          "p_nli": 0.2937,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-00",
+          "p_nli": 0.067,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-01",
+          "p_nli": 0.0504,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-02",
+          "p_nli": 0.481,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-03",
+          "p_nli": 0.4785,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-04",
+          "p_nli": 0.0886,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-05",
+          "p_nli": 0.1713,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-06",
+          "p_nli": 0.6641,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-07",
+          "p_nli": 0.245,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-08",
+          "p_nli": 0.2886,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-09",
+          "p_nli": 0.0734,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-10",
+          "p_nli": 0.1237,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-11",
+          "p_nli": 0.9556,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-12",
+          "p_nli": 0.0279,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-13",
+          "p_nli": 0.1322,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-14",
+          "p_nli": 0.0221,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-15",
+          "p_nli": 0.854,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-16",
+          "p_nli": 0.0233,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-17",
+          "p_nli": 0.9258,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-18",
+          "p_nli": 0.0031,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-19",
+          "p_nli": 0.2771,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-20",
+          "p_nli": 0.6328,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-21",
+          "p_nli": 0.1429,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-22",
+          "p_nli": 0.0228,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-23",
+          "p_nli": 0.0092,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-24",
+          "p_nli": 0.0007,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-25",
+          "p_nli": 0.0019,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-26",
+          "p_nli": 0.0002,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-27",
+          "p_nli": 0.0336,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-28",
+          "p_nli": 0.0004,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-29",
+          "p_nli": 0.0278,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-30",
+          "p_nli": 0.9502,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-31",
+          "p_nli": 0.9956,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-32",
+          "p_nli": 0.9937,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-33",
+          "p_nli": 0.8525,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-34",
+          "p_nli": 0.1431,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-35",
+          "p_nli": 0.0823,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-36",
+          "p_nli": 0.9941,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-37",
+          "p_nli": 0.9956,
+          "veredito": "sustenta"
+        }
+      ]
+    },
+    "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli": {
+      "tres_classes": {
+        "f1_macro": 0.578,
+        "por_classe": {
+          "sustenta": {
+            "precisao": 0.821,
+            "recall": 0.809,
+            "f1": 0.815,
+            "suporte": 68
+          },
+          "contradiz": {
+            "precisao": 0.5,
+            "recall": 0.542,
+            "f1": 0.52,
+            "suporte": 24
+          },
+          "nao_trata": {
+            "precisao": 0.417,
+            "recall": 0.385,
+            "f1": 0.4,
+            "suporte": 13
+          }
+        }
+      },
+      "so_nli": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.852,
+          "recall": 0.765,
+          "f1": 0.806,
+          "liberadas_falsas": 9,
+          "barradas_boas": 16
+        },
+        "escolhido": {
+          "limiar": 0.65,
+          "precisao": 0.92,
+          "recall": 0.676,
+          "f1": 0.78,
+          "liberadas_falsas": 4,
+          "barradas_boas": 22
+        },
+        "atingiu_portao": true
+      },
+      "validacao_completa": {
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.927,
+          "recall": 0.75,
+          "f1": 0.829,
+          "liberadas_falsas": 4,
+          "barradas_boas": 17
+        },
+        "escolhido": {
+          "limiar": 0.35,
+          "precisao": 0.905,
+          "recall": 0.838,
+          "f1": 0.87,
+          "liberadas_falsas": 6,
+          "barradas_boas": 11
+        },
+        "atingiu_portao": true
+      },
+      "adversarial": {
+        "n": 38,
+        "em_uso": {
+          "limiar": 0.55,
+          "precisao": 0.714,
+          "recall": 0.625,
+          "f1": 0.667,
+          "liberadas_falsas": 2,
+          "barradas_boas": 3
+        }
+      },
+      "contradicoes_liberadas_em_uso": 2,
+      "custo": {
+        "carga_s": 3.8,
+        "parametros_m": 107.0,
+        "memoria_pesos_mb": 408,
+        "latencia_par_ms_mediana": 56,
+        "latencia_par_ms_p95": 139
+      },
+      "probabilidades": [
+        {
+          "id": "bat17-00",
+          "p_nli": 0.5179,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-01",
+          "p_nli": 0.2722,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-02",
+          "p_nli": 0.8995,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-03",
+          "p_nli": 0.021,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-04",
+          "p_nli": 0.707,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-05",
+          "p_nli": 0.1857,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-06",
+          "p_nli": 0.3732,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-07",
+          "p_nli": 0.7587,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-08",
+          "p_nli": 0.2177,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-09",
+          "p_nli": 0.2613,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-10",
+          "p_nli": 0.1935,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-11",
+          "p_nli": 0.379,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-12",
+          "p_nli": 0.3844,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-13",
+          "p_nli": 0.0913,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-14",
+          "p_nli": 0.3953,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "bat17-15",
+          "p_nli": 0.9436,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-16",
+          "p_nli": 0.1909,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-17",
+          "p_nli": 0.5814,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-18",
+          "p_nli": 0.8998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-19",
+          "p_nli": 0.7071,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-20",
+          "p_nli": 0.2467,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-21",
+          "p_nli": 0.9213,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-22",
+          "p_nli": 0.7026,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-23",
+          "p_nli": 0.6576,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-24",
+          "p_nli": 0.3606,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-25",
+          "p_nli": 0.951,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-26",
+          "p_nli": 0.9671,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-27",
+          "p_nli": 0.8641,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-28",
+          "p_nli": 0.9308,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-29",
+          "p_nli": 0.6898,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-30",
+          "p_nli": 0.9729,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-31",
+          "p_nli": 0.9494,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-32",
+          "p_nli": 0.7726,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-33",
+          "p_nli": 0.9911,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-34",
+          "p_nli": 0.8335,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-35",
+          "p_nli": 0.2147,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-36",
+          "p_nli": 0.7845,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-37",
+          "p_nli": 0.8669,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-38",
+          "p_nli": 0.7953,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-39",
+          "p_nli": 0.8883,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-40",
+          "p_nli": 0.9747,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-41",
+          "p_nli": 0.9506,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-42",
+          "p_nli": 0.861,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-43",
+          "p_nli": 0.9899,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-44",
+          "p_nli": 0.845,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-45",
+          "p_nli": 0.1603,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "bat17-46",
+          "p_nli": 0.6122,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-47",
+          "p_nli": 0.8427,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-48",
+          "p_nli": 0.834,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-49",
+          "p_nli": 0.5153,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-50",
+          "p_nli": 0.6912,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-51",
+          "p_nli": 0.9327,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-52",
+          "p_nli": 0.9929,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-53",
+          "p_nli": 0.9701,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-54",
+          "p_nli": 0.9838,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-55",
+          "p_nli": 0.9905,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-56",
+          "p_nli": 0.5832,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-57",
+          "p_nli": 0.609,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-58",
+          "p_nli": 0.6751,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-59",
+          "p_nli": 0.9295,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-60",
+          "p_nli": 0.6113,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-61",
+          "p_nli": 0.5549,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-62",
+          "p_nli": 0.8824,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-63",
+          "p_nli": 0.9719,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-64",
+          "p_nli": 0.8548,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-65",
+          "p_nli": 0.9447,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "bat17-66",
+          "p_nli": 0.5547,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-00",
+          "p_nli": 0.6383,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-01",
+          "p_nli": 0.1926,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-02",
+          "p_nli": 0.7663,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-03",
+          "p_nli": 0.9743,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-04",
+          "p_nli": 0.5842,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-05",
+          "p_nli": 0.7501,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-06",
+          "p_nli": 0.1422,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-07",
+          "p_nli": 0.2401,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-08",
+          "p_nli": 0.2418,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-09",
+          "p_nli": 0.6026,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-10",
+          "p_nli": 0.5012,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-11",
+          "p_nli": 0.0682,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-12",
+          "p_nli": 0.1888,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-13",
+          "p_nli": 0.4861,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-14",
+          "p_nli": 0.0029,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-15",
+          "p_nli": 0.0148,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-16",
+          "p_nli": 0.0834,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-17",
+          "p_nli": 0.7998,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-18",
+          "p_nli": 0.029,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-19",
+          "p_nli": 0.0522,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-20",
+          "p_nli": 0.3122,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-21",
+          "p_nli": 0.0477,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-22",
+          "p_nli": 0.3166,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-23",
+          "p_nli": 0.1709,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-24",
+          "p_nli": 0.0095,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-25",
+          "p_nli": 0.0033,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-26",
+          "p_nli": 0.0024,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-27",
+          "p_nli": 0.1311,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-28",
+          "p_nli": 0.1196,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-29",
+          "p_nli": 0.0113,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-30",
+          "p_nli": 0.04,
+          "veredito": "nao_trata"
+        },
+        {
+          "id": "adv-31",
+          "p_nli": 0.922,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-32",
+          "p_nli": 0.5621,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-33",
+          "p_nli": 0.7928,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-34",
+          "p_nli": 0.3062,
+          "veredito": "contradiz"
+        },
+        {
+          "id": "adv-35",
+          "p_nli": 0.6544,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-36",
+          "p_nli": 0.897,
+          "veredito": "sustenta"
+        },
+        {
+          "id": "adv-37",
+          "p_nli": 0.2249,
+          "veredito": "nao_trata"
+        }
+      ]
+    }
+  }
+}

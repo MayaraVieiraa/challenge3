@@ -1,0 +1,170 @@
+{
+  "params": {
+    "modelo_base": "neuralmind/bert-base-portuguese-cased",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "alvo": "query,value",
+    "lr": 0.0003,
+    "epocas": 1,
+    "lote": 16,
+    "max_tokens": 256,
+    "semente": 42,
+    "amostra": 200,
+    "device": "mps",
+    "parametros_treinaveis": 298757,
+    "preprocessamento": "tfidf_lr_sem_cabecalho (sem_cabecalho)",
+    "limiar_abstencao": 0.27435964345932007
+  },
+  "historico": [
+    {
+      "epoca": 1,
+      "perda_treino": 1.637713569861192,
+      "f1_macro_validacao": 0.1438742970696714
+    }
+  ],
+  "metricas": {
+    "validacao": {
+      "acuracia": 0.24,
+      "f1_macro": 0.1438742970696714,
+      "por_classe": {
+        "recurso_ordinario": {
+          "precisao": 0.8333333333333334,
+          "recall": 0.04504504504504504,
+          "f1": 0.08547008547008547,
+          "suporte": 111
+        },
+        "agravo_peticao": {
+          "precisao": 0.18435754189944134,
+          "recall": 1.0,
+          "f1": 0.3113207547169811,
+          "suporte": 33
+        },
+        "embargos_declaracao": {
+          "precisao": 0.6666666666666666,
+          "recall": 0.2127659574468085,
+          "f1": 0.3225806451612903,
+          "suporte": 47
+        },
+        "agravo_instrumento": {
+          "precisao": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "suporte": 5
+        },
+        "acao_originaria": {
+          "precisao": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "suporte": 4
+        }
+      },
+      "abstencoes": 0,
+      "matriz_confusao": {
+        "recurso_ordinario": {
+          "agravo_peticao": 103,
+          "recurso_ordinario": 5,
+          "embargos_declaracao": 3
+        },
+        "agravo_peticao": {
+          "agravo_peticao": 33
+        },
+        "embargos_declaracao": {
+          "agravo_peticao": 36,
+          "embargos_declaracao": 10,
+          "recurso_ordinario": 1
+        },
+        "agravo_instrumento": {
+          "agravo_peticao": 4,
+          "embargos_declaracao": 1
+        },
+        "acao_originaria": {
+          "agravo_peticao": 3,
+          "embargos_declaracao": 1
+        }
+      },
+      "fase_acuracia": 0.2670807453416149,
+      "fase_trocada": 111,
+      "fase_abstencao": 7,
+      "ece": "0.009580791",
+      "com_abstencao": {
+        "limiar": 0.27435964345932007,
+        "cobertura": 0.005,
+        "acuracia_aceitas": 1.0
+      }
+    },
+    "teste": {
+      "acuracia": 0.23383084577114427,
+      "f1_macro": 0.15788895701821398,
+      "por_classe": {
+        "recurso_ordinario": {
+          "precisao": 0.3333333333333333,
+          "recall": 0.017699115044247787,
+          "f1": 0.033613445378151266,
+          "suporte": 113
+        },
+        "agravo_peticao": {
+          "precisao": 0.1694915254237288,
+          "recall": 0.9375,
+          "f1": 0.28708133971291866,
+          "suporte": 32
+        },
+        "embargos_declaracao": {
+          "precisao": 0.8333333333333334,
+          "recall": 0.32608695652173914,
+          "f1": 0.46875000000000006,
+          "suporte": 46
+        },
+        "agravo_instrumento": {
+          "precisao": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "suporte": 5
+        },
+        "acao_originaria": {
+          "precisao": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "suporte": 5
+        }
+      },
+      "abstencoes": 0,
+      "matriz_confusao": {
+        "recurso_ordinario": {
+          "embargos_declaracao": 3,
+          "agravo_peticao": 108,
+          "recurso_ordinario": 2
+        },
+        "agravo_peticao": {
+          "agravo_peticao": 30,
+          "recurso_ordinario": 2
+        },
+        "embargos_declaracao": {
+          "embargos_declaracao": 15,
+          "agravo_peticao": 29,
+          "recurso_ordinario": 2
+        },
+        "agravo_instrumento": {
+          "agravo_peticao": 5
+        },
+        "acao_originaria": {
+          "agravo_peticao": 5
+        }
+      },
+      "fase_acuracia": 0.22560975609756098,
+      "fase_trocada": 122,
+      "fase_abstencao": 5,
+      "ece": "0.017003626",
+      "com_abstencao": {
+        "limiar": 0.27435964345932007,
+        "cobertura": 0.009950248756218905,
+        "acuracia_aceitas": 0.0
+      }
+    }
+  },
+  "duracao_s": 31,
+  "baseline_validacao_f1_macro": 0.9620410889867335,
+  "decisao": {
+    "promove_para_candidato": false,
+    "motivo": "rodada de fumaça (--amostra 200); ganho de F1 macro -0.818 < 0.02 na validação"
+  }
+}
