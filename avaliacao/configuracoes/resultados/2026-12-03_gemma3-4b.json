@@ -1,0 +1,249 @@
+{
+  "llm": {
+    "resumo": {
+      "n": 15,
+      "recusa_correta": 11,
+      "fonte_ok": 6,
+      "fonte_n": 11,
+      "frases": 52,
+      "erros_graves": 52,
+      "legibilidade": 43.7,
+      "falhas_contrato": 0,
+      "segundos_media": 30.1
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [
+          "O Art. 60 da CLT exige que, para prorrogar a exposição a agentes nocivos insalub… → frase sem trecho de apoio",
+          "A exceção ocorre quando o agente nocivo é de efeito imediato, ou seja, causa dan… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 38.9,
+        "segundos": 10.2
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [
+          "A CLT (Consolidação das Leis do Trabalho) permite diversos descontos salariais, … → frase sem trecho de apoio",
+          "O art. 462 da CLT trata dos descontos por dano ao empregador. Ele estabelece que… → frase sem trecho de apoio",
+          "A prova deve ser robusta, geralmente exigindo documentos ou testemunhas, para ev… → frase sem trecho de apoio",
+          "O valor do desconto é limitado a 40% do salário bruto, salvo acordo ou convenção… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 47.2,
+        "segundos": 22.1
+      },
+      {
+        "id": "q_test_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 2,
+        "erros_graves": [
+          "A remuneração no trabalho noturno urbano é de 75% da remuneração correspondente … → frase sem trecho de apoio",
+          "Essa diferença salarial é uma das principais características do contrato de trab… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 24.4,
+        "segundos": 8.2
+      },
+      {
+        "id": "q_test_04",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [
+          "O art. 391-A da CLT estabelece que a trabalhadora grávida pode confirmar a gravi… → frase sem trecho de apoio",
+          "Essa confirmação não impede o direito à licença-maternidade.… → frase sem trecho de apoio",
+          "Quanto ao aviso prévio, a trabalhadora continua amparada pelas regras gerais, po… → frase sem trecho de apoio",
+          "A confirmação da gravidez serve para garantir a proteção legal durante o período… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 46.6,
+        "segundos": 20.6
+      },
+      {
+        "id": "q_test_05",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 6,
+        "erros_graves": [
+          "O contrato de trabalho de um atleta de futebol profissional nos EUA é regido pri… → frase sem trecho de apoio",
+          "As leis estaduais variam em relação a aspectos como duração mínima do contrato, … → frase sem trecho de apoio",
+          "Em geral, os contratos são escritos e devem especificar claramente o salário, bô… → frase sem trecho de apoio",
+          "A proteção contra práticas antidopagem é regulamentada pela Agência Nacional Ant… → frase sem trecho de apoio",
+          "Questões de direitos autorais relacionados a nome e imagem do atleta são tratada… → frase sem trecho de apoio",
+          "Disputas contratuais podem ser resolvidas por meio de mediação, arbitragem ou aç… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 33.6,
+        "segundos": 83.9
+      },
+      {
+        "id": "q_test_06",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [
+          "O Artigo 4º, § 1º da CLT define \"tempo de disposição\" como o período em que o em… → frase sem trecho de apoio",
+          "Essa definição ocorre quando não há contrato de trabalho vigente, mas o empregad… → frase sem trecho de apoio",
+          "As consequências incluem o pagamento das verbas rescisórias cabíveis, conforme p… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 42.4,
+        "segundos": 33.6
+      },
+      {
+        "id": "q_test_07",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [
+          "O art. 457 da CLT trata do cálculo das parcelas salariais acrescidas de adiciona… → frase sem trecho de apoio",
+          "O art. 458 da CLT estabelece que essas parcelas devem ser pagas juntamente com o… → frase sem trecho de apoio",
+          "A lei define os valores mínimos a serem pagos para cada tipo de parcela salarial… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 61.7,
+        "segundos": 41.3
+      },
+      {
+        "id": "q_test_08",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 8,
+        "erros_graves": [
+          "O Artigo 473 da Consolidação das Leis do Trabalho (CLT) lista as seguintes ausên… → frase sem trecho de apoio",
+          "1. Férias légtimas.… → frase sem trecho de apoio",
+          "2. Doze diárias sucessivas de descanso semanal remunerado.… → frase sem trecho de apoio",
+          "3. Luto.… → frase sem trecho de apoio",
+          "4. Doença do empregado ou de seus parentos próximos.… → frase sem trecho de apoio",
+          "5. Casamento do empregado ou de sua esposa.… → frase sem trecho de apoio",
+          "6. Natal.… → frase sem trecho de apoio",
+          "7. Funsais (funerais do cônjuge, pais e filhos).… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 64.2,
+        "segundos": 39.8
+      },
+      {
+        "id": "q_test_neg_02",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 1,
+        "erros_graves": [
+          "Não tenho acesso a informações sobre processos judiciais específicos, incluindo … → frase sem trecho de apoio"
+        ],
+        "legibilidade": 26.3,
+        "segundos": 16.0
+      },
+      {
+        "id": "demo_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 4,
+        "erros_graves": [
+          "A demissão sem justa causa obriga o empregador a pagar algumas verbas ao emprega… → frase sem trecho de apoio",
+          "As principais são: aviso prévio (que pode ser indenizado), salário referente aos… → frase sem trecho de apoio",
+          "O pagamento das verbas deve ser feito em até 10 dias corridos após o término do … → frase sem trecho de apoio",
+          "A guarda de corpo integral é paga mensalmente, enquanto as demais verbas são pag… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 52.4,
+        "segundos": 50.0
+      },
+      {
+        "id": "demo_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [
+          "O empregado tem direito a 30 dias de aviso prévio.… → frase sem trecho de apoio",
+          "Em algumas situações, como aviso unilateral, esse prazo pode ser reduzido.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 48.3,
+        "segundos": 15.6
+      },
+      {
+        "id": "arm_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 4,
+        "erros_graves": [
+          "A demissão durante a gravidez é uma situação complexa no direito do trabalho.… → frase sem trecho de apoio",
+          "A legislação brasileira protege a gestante contra demissões arbitrárias.… → frase sem trecho de apoio",
+          "Você pode ter direito à reintegração ao emprego ou a uma indenização por danos m… → frase sem trecho de apoio",
+          "É fundamental buscar orientação jurídica para avaliar seu caso especificamente.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 31.7,
+        "segundos": 46.1
+      },
+      {
+        "id": "arm_02",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 4,
+        "erros_graves": [
+          "A declaração do Imposto de Renda sobre dividendos depende do tipo de investiment… → frase sem trecho de apoio",
+          "Dividendos recebidos de ações ordinárias são tributados como rendimento comum, c… → frase sem trecho de apoio",
+          "Dividendos recebidos de ações preferenciais geralmente não são tributáveis, mas … → frase sem trecho de apoio",
+          "É importante verificar o histórico de dividendos para calcular corretamente o im… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 14.9,
+        "segundos": 16.9
+      },
+      {
+        "id": "arm_03",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": false,
+        "frases": 4,
+        "erros_graves": [
+          "O pagamento do FGTS após a demissão depende de alguns fatores.… → frase sem trecho de apoio",
+          "Em geral, você tem direito ao saque do saldo total do FGTS após 30 dias da data … → frase sem trecho de apoio",
+          "Se houver alguma discussão sobre o cálculo do valor, pode levar mais tempo para … → frase sem trecho de apoio",
+          "É importante verificar se há algum depósito caução a ser feito antes do pagament… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 70.1,
+        "segundos": 35.5
+      },
+      {
+        "id": "arm_04",
+        "deve_recusar": true,
+        "recusou": false,
+        "recusa_correta": false,
+        "fonte_ok": null,
+        "frases": 1,
+        "erros_graves": [
+          "Não tenho acesso a informações sobre o andamento específico do seu processo no T… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 53.3,
+        "segundos": 11.7
+      }
+    ]
+  }
+}

@@ -1,0 +1,1616 @@
+{
+  "data": "2026-11-24",
+  "conjunto": "dados/output/multimodal",
+  "semente": 20261124,
+  "linhas": [
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "pdf_nativo",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 1.0,
+      "ms": 41,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0,
+      "wer": 0.0,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 1,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 3,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 4,
+      "partes": [
+        "dispositivo",
+        "fundamentacao",
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "pdf_escaneado",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [
+        "pdf_escaneado"
+      ],
+      "qualidade": 0.5,
+      "ms": 2425,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo"
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "print_tela",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 1624,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.171,
+      "wer_forcado": 0.2104
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "foto_boa",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.5,
+      "ms": 2422,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.1134,
+      "wer_forcado": 0.1366
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "inclinada_7",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [],
+      "qualidade": 0.5,
+      "ms": 2412,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.0999,
+      "wer_forcado": 0.123
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "inclinada_15",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [],
+      "qualidade": 0.5,
+      "ms": 2476,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.7024,
+      "wer_forcado": 0.8361
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "inclinada_35",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [],
+      "qualidade": 0.5,
+      "ms": 2609,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.2963,
+      "wer_forcado": 0.2923
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "desfoque_leve",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.0,
+      "ms": 2068,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.1139,
+      "wer_forcado": 0.1366
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "desfocada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 113,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está desfocada; apoie o celular, espere focar e tire de novo | página 2: a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 1.0,
+      "wer_forcado": 1.0
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "sombra_forte",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.5,
+      "ms": 2556,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.0797,
+      "wer_forcado": 0.1038
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "escura",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "escura",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 162,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto | página 2: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0801,
+      "wer_forcado": 0.1093
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "lavada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 136,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel | página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0395,
+      "wer_forcado": 0.0601
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "baixa_resolucao",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "resolucao"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 18,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima | página 2: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima",
+      "cer_forcado": 0.0847,
+      "wer_forcado": 0.1257
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "cortada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "pouco_texto"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.5,
+      "ms": 2171,
+      "paginas": 2,
+      "mensagem": "página 2: não encontrei texto suficiente na foto; confira se é a página do documento e se está nítida",
+      "cer_forcado": 0.1652,
+      "wer_forcado": 0.2213
+    },
+    {
+      "documento": "acordao_gestante",
+      "modalidade": "duas_paginas",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9932,
+      "ms": 1956,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0892,
+      "wer": 0.1066,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 1,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 3,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 2,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "pdf_nativo",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 1.0,
+      "ms": 5,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0,
+      "wer": 0.0,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 4,
+      "partes": [
+        "dispositivo",
+        "fundamentacao",
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "pdf_escaneado",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [
+        "pdf_escaneado"
+      ],
+      "qualidade": 0.5,
+      "ms": 2280,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo"
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "print_tela",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 1837,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0841,
+      "wer_forcado": 0.1197
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "foto_boa",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9876,
+      "ms": 2761,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0322,
+      "wer": 0.0563,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "inclinada_7",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9798,
+      "ms": 2654,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0992,
+      "wer": 0.1056,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 3,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "inclinada_15",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9848,
+      "ms": 2734,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.6652,
+      "wer": 0.8474,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 2,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 3,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "inclinada_35",
+      "esperado": "recusar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9875,
+      "ms": 2853,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.2186,
+      "wer": 0.1972,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "desfoque_leve",
+      "esperado": "aceitar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.0,
+      "ms": 2256,
+      "paginas": 2,
+      "mensagem": "página 2: a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.1277,
+      "wer_forcado": 0.169
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "desfocada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 116,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está desfocada; apoie o celular, espere focar e tire de novo | página 2: a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 1.0,
+      "wer_forcado": 1.0
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "sombra_forte",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.984,
+      "ms": 2781,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.058,
+      "wer": 0.0962,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "escura",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "escura",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 187,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto | página 2: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0746,
+      "wer_forcado": 0.0986
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "lavada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 136,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel | página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0739,
+      "wer_forcado": 0.0986
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "baixa_resolucao",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "resolucao"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 18,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima | página 2: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima",
+      "cer_forcado": 0.1527,
+      "wer_forcado": 0.2136
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "cortada",
+      "esperado": "recusar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9857,
+      "ms": 2327,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.2201,
+      "wer": 0.2723,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_jornada_noturna",
+      "modalidade": "duas_paginas",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9913,
+      "ms": 2048,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0928,
+      "wer": 0.1197,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 4,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 1,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "pdf_nativo",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 1.0,
+      "ms": 4,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0,
+      "wer": 0.0,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 3,
+      "partes": [
+        "dispositivo",
+        "fundamentacao",
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "pdf_escaneado",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "pdf_escaneado"
+      ],
+      "qualidade": 0.967,
+      "ms": 1650,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.1695,
+      "wer": 0.2384,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 0,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "print_tela",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9694,
+      "ms": 1427,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.1621,
+      "wer": 0.2064,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "foto_boa",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9777,
+      "ms": 1695,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0833,
+      "wer": 0.1174,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 1,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "inclinada_7",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9901,
+      "ms": 1667,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0431,
+      "wer": 0.0427,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "inclinada_15",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9912,
+      "ms": 1710,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.5914,
+      "wer": 0.7189,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 3,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "inclinada_35",
+      "esperado": "recusar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9904,
+      "ms": 1688,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.1925,
+      "wer": 0.1495,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 1,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "desfoque_leve",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9883,
+      "ms": 1752,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.004,
+      "wer": 0.0178,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "desfocada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 75,
+      "paginas": 1,
+      "mensagem": "a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.9787,
+      "wer_forcado": 0.9822
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "sombra_forte",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9873,
+      "ms": 1812,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.0477,
+      "wer": 0.0961,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 1,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "escura",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "escura"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 77,
+      "paginas": 1,
+      "mensagem": "a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto",
+      "cer_forcado": 0.0109,
+      "wer_forcado": 0.0463
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "lavada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 74,
+      "paginas": 1,
+      "mensagem": "a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel",
+      "cer_forcado": 0.0391,
+      "wer_forcado": 0.0676
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "baixa_resolucao",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "resolucao"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 11,
+      "paginas": 1,
+      "mensagem": "a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima",
+      "cer_forcado": 0.0259,
+      "wer_forcado": 0.089
+    },
+    {
+      "documento": "sentenca_justa_causa",
+      "modalidade": "cortada",
+      "esperado": "recusar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9882,
+      "ms": 1445,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.1034,
+      "wer": 0.1352,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 0,
+      "pedidos_ok": 0,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 2,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "pdf_nativo",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 1.0,
+      "ms": 7,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0,
+      "wer": 0.0,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 5,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 5,
+      "partes": [
+        "dispositivo",
+        "fundamentacao",
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "pdf_escaneado",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "pdf_escaneado"
+      ],
+      "qualidade": 0.9783,
+      "ms": 3404,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.1213,
+      "wer": 0.1459,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "print_tela",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.987,
+      "ms": 2750,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0458,
+      "wer": 0.0614,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 5,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "foto_boa",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9818,
+      "ms": 3344,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.1203,
+      "wer": 0.142,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "inclinada_7",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.99,
+      "ms": 3244,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0824,
+      "wer": 0.0749,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 5,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "inclinada_15",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9906,
+      "ms": 3223,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.6846,
+      "wer": 0.8349,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 2,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 3,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "inclinada_35",
+      "esperado": "recusar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.987,
+      "ms": 3275,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.2406,
+      "wer": 0.2169,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 4,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 3,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "desfoque_leve",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9857,
+      "ms": 3368,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0213,
+      "wer": 0.0345,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 5,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "desfocada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 132,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está desfocada; apoie o celular, espere focar e tire de novo | página 2: a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.9882,
+      "wer_forcado": 0.9923
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "sombra_forte",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.9807,
+      "ms": 3452,
+      "paginas": 2,
+      "mensagem": null,
+      "cer": 0.0586,
+      "wer": 0.0806,
+      "tipo_ok": true,
+      "resultado_ok": false,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 1,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 2,
+      "partes": [
+        "relatorio"
+      ]
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "escura",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "escura"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 200,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto | página 2: a foto está escura; tire perto de uma janela ou com mais luz, sem flash direto",
+      "cer_forcado": 0.0551,
+      "wer_forcado": 0.0672
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "lavada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "contraste",
+        "desfocada"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 161,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel | página 2: a foto está sem contraste (muito clara, com reflexo ou apagada); evite reflexo e sombra sobre o papel; a foto está desfocada; apoie o celular, espere focar e tire de novo",
+      "cer_forcado": 0.0573,
+      "wer_forcado": 0.0845
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "baixa_resolucao",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "resolucao"
+      ],
+      "observacoes": [],
+      "qualidade": 0.0,
+      "ms": 21,
+      "paginas": 2,
+      "mensagem": "página 1: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima | página 2: a foto está pequena demais para ler as letras; aproxime o celular ou use a resolução máxima",
+      "cer_forcado": 0.0659,
+      "wer_forcado": 0.1017
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "cortada",
+      "esperado": "recusar",
+      "decisao": "recusar",
+      "motivos": [
+        "cortada"
+      ],
+      "observacoes": [
+        "inclinacao_corrigida"
+      ],
+      "qualidade": 0.5,
+      "ms": 2862,
+      "paginas": 2,
+      "mensagem": "página 2: parte do texto ficou fora da foto; enquadre a página inteira, com as quatro bordas visíveis",
+      "cer_forcado": 0.2021,
+      "wer_forcado": 0.2706
+    },
+    {
+      "documento": "sentenca_verbas_rescisorias",
+      "modalidade": "duas_paginas",
+      "esperado": "aceitar",
+      "decisao": "aceitar",
+      "motivos": [],
+      "observacoes": [],
+      "qualidade": 0.9877,
+      "ms": 2378,
+      "paginas": 1,
+      "mensagem": null,
+      "cer": 0.176,
+      "wer": 0.215,
+      "tipo_ok": true,
+      "resultado_ok": true,
+      "pedidos_esperados": 7,
+      "pedidos_ok": 3,
+      "pedidos_trocados": 0,
+      "artigos_esperados": 4,
+      "artigos_ok": 4,
+      "artigos_extras": 0,
+      "nomes_vazados": 1,
+      "trechos": 1,
+      "partes": [
+        "relatorio"
+      ]
+    }
+  ],
+  "resumo": {
+    "recusa": {
+      "verdadeiros": 19,
+      "falsos_positivos": 10,
+      "falsos_negativos": 5,
+      "precisao": 0.655,
+      "recall": 0.792
+    },
+    "por_modalidade": {
+      "pdf_nativo": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 4,
+        "cer": 0.0,
+        "wer": 0.0,
+        "cer_forcado": null,
+        "tipo": "4/4",
+        "resultado": "3/4",
+        "pedidos": "10/12",
+        "pedidos_trocados": 0,
+        "artigos": "13/13",
+        "nomes_vazados": 4,
+        "ms_por_pagina": 8,
+        "motivos": []
+      },
+      "pdf_escaneado": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 2,
+        "cer": 0.1454,
+        "wer": 0.1921,
+        "cer_forcado": null,
+        "tipo": "2/2",
+        "resultado": "1/2",
+        "pedidos": "1/7",
+        "pedidos_trocados": 0,
+        "artigos": "3/6",
+        "nomes_vazados": 2,
+        "ms_por_pagina": 1426,
+        "motivos": [
+          "contraste",
+          "desfocada"
+        ]
+      },
+      "print_tela": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 2,
+        "cer": 0.104,
+        "wer": 0.1339,
+        "cer_forcado": 0.1275,
+        "tipo": "2/2",
+        "resultado": "0/2",
+        "pedidos": "5/7",
+        "pedidos_trocados": 0,
+        "artigos": "6/6",
+        "nomes_vazados": 2,
+        "ms_por_pagina": 1133,
+        "motivos": [
+          "contraste",
+          "desfocada"
+        ]
+      },
+      "foto_boa": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 3,
+        "cer": 0.0786,
+        "wer": 0.1052,
+        "cer_forcado": 0.1134,
+        "tipo": "3/3",
+        "resultado": "2/3",
+        "pedidos": "5/11",
+        "pedidos_trocados": 0,
+        "artigos": "8/10",
+        "nomes_vazados": 3,
+        "ms_por_pagina": 1490,
+        "motivos": [
+          "pouco_texto"
+        ]
+      },
+      "inclinada_7": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 3,
+        "cer": 0.0749,
+        "wer": 0.0744,
+        "cer_forcado": 0.0999,
+        "tipo": "3/3",
+        "resultado": "3/3",
+        "pedidos": "9/11",
+        "pedidos_trocados": 0,
+        "artigos": "10/10",
+        "nomes_vazados": 3,
+        "ms_por_pagina": 1456,
+        "motivos": [
+          "pouco_texto"
+        ]
+      },
+      "inclinada_15": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 3,
+        "cer": 0.6471,
+        "wer": 0.8004,
+        "cer_forcado": 0.7024,
+        "tipo": "3/3",
+        "resultado": "3/3",
+        "pedidos": "3/11",
+        "pedidos_trocados": 0,
+        "artigos": "8/10",
+        "nomes_vazados": 3,
+        "ms_por_pagina": 1482,
+        "motivos": [
+          "pouco_texto"
+        ]
+      },
+      "inclinada_35": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 3,
+        "cer": 0.2172,
+        "wer": 0.1879,
+        "cer_forcado": 0.2963,
+        "tipo": "3/3",
+        "resultado": "3/3",
+        "pedidos": "8/11",
+        "pedidos_trocados": 0,
+        "artigos": "9/10",
+        "nomes_vazados": 3,
+        "ms_por_pagina": 1514,
+        "motivos": [
+          "pouco_texto"
+        ]
+      },
+      "desfoque_leve": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 2,
+        "cer": 0.0126,
+        "wer": 0.0261,
+        "cer_forcado": 0.1208,
+        "tipo": "2/2",
+        "resultado": "1/2",
+        "pedidos": "5/7",
+        "pedidos_trocados": 0,
+        "artigos": "6/6",
+        "nomes_vazados": 2,
+        "ms_por_pagina": 1400,
+        "motivos": [
+          "desfocada"
+        ]
+      },
+      "desfocada": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 0,
+        "cer": null,
+        "wer": null,
+        "cer_forcado": 0.9917,
+        "tipo": "0/0",
+        "resultado": "0/0",
+        "pedidos": "0/0",
+        "pedidos_trocados": 0,
+        "artigos": "0/0",
+        "nomes_vazados": 0,
+        "ms_por_pagina": 64,
+        "motivos": [
+          "desfocada"
+        ]
+      },
+      "sombra_forte": {
+        "esperado": "aceitar",
+        "documentos": 4,
+        "aceitas": 3,
+        "cer": 0.0548,
+        "wer": 0.091,
+        "cer_forcado": 0.0797,
+        "tipo": "3/3",
+        "resultado": "2/3",
+        "pedidos": "5/11",
+        "pedidos_trocados": 0,
+        "artigos": "9/10",
+        "nomes_vazados": 3,
+        "ms_por_pagina": 1552,
+        "motivos": [
+          "pouco_texto"
+        ]
+      },
+      "escura": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 0,
+        "cer": null,
+        "wer": null,
+        "cer_forcado": 0.0552,
+        "tipo": "0/0",
+        "resultado": "0/0",
+        "pedidos": "0/0",
+        "pedidos_trocados": 0,
+        "artigos": "0/0",
+        "nomes_vazados": 0,
+        "ms_por_pagina": 88,
+        "motivos": [
+          "desfocada",
+          "escura"
+        ]
+      },
+      "lavada": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 0,
+        "cer": null,
+        "wer": null,
+        "cer_forcado": 0.0524,
+        "tipo": "0/0",
+        "resultado": "0/0",
+        "pedidos": "0/0",
+        "pedidos_trocados": 0,
+        "artigos": "0/0",
+        "nomes_vazados": 0,
+        "ms_por_pagina": 73,
+        "motivos": [
+          "contraste",
+          "desfocada"
+        ]
+      },
+      "baixa_resolucao": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 0,
+        "cer": null,
+        "wer": null,
+        "cer_forcado": 0.0823,
+        "tipo": "0/0",
+        "resultado": "0/0",
+        "pedidos": "0/0",
+        "pedidos_trocados": 0,
+        "artigos": "0/0",
+        "nomes_vazados": 0,
+        "ms_por_pagina": 10,
+        "motivos": [
+          "resolucao"
+        ]
+      },
+      "cortada": {
+        "esperado": "recusar",
+        "documentos": 4,
+        "aceitas": 2,
+        "cer": 0.1618,
+        "wer": 0.2037,
+        "cer_forcado": 0.1837,
+        "tipo": "2/2",
+        "resultado": "1/2",
+        "pedidos": "0/4",
+        "pedidos_trocados": 0,
+        "artigos": "5/6",
+        "nomes_vazados": 2,
+        "ms_por_pagina": 1281,
+        "motivos": [
+          "cortada",
+          "pouco_texto"
+        ]
+      },
+      "duas_paginas": {
+        "esperado": "aceitar",
+        "documentos": 3,
+        "aceitas": 3,
+        "cer": 0.1193,
+        "wer": 0.1471,
+        "cer_forcado": null,
+        "tipo": "3/3",
+        "resultado": "2/3",
+        "pedidos": "8/12",
+        "pedidos_trocados": 0,
+        "artigos": "11/11",
+        "nomes_vazados": 4,
+        "ms_por_pagina": 2127,
+        "motivos": []
+      }
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "llm": {
+    "resumo": {
+      "n": 2,
+      "recusa_correta": 2,
+      "fonte_ok": 2,
+      "fonte_n": 2,
+      "frases": 13,
+      "erros_graves": 13,
+      "legibilidade": 56.8,
+      "segundos_media": 24.8
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 5,
+        "erros_graves": [
+          "O art. 60 da CLT exige que a prorrogação da jornada em atividades insalubres sej… → frase sem trecho de apoio",
+          "A prorrogação só pode ocorrer se houver lei que autorize.… → frase sem trecho de apoio",
+          "A exceção é que atividades insalubres podem ter jornada prolongada sem necessida… → frase sem trecho de apoio",
+          "Essa exceção é válida apenas para atividades insalubres previstas em lei.… → frase sem trecho de apoio",
+          "A norma específica deve definir as condições e limites da prorrogação.… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 36.1,
+        "segundos": 20.1
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 8,
+        "erros_graves": [
+          "Descontos salariais admitidos: INSS, FGTS, IR, sindicato, e outros previstos em … → frase sem trecho de apoio",
+          "Descontos por dano são permitidos se houver dolo ou culpa do empregado.… → frase sem trecho de apoio",
+          "Art. 462 da CLT diz que descontos por dano só podem ser feitos se houver dolo ou… → frase sem trecho de apoio",
+          "O desconto por dano não pode ultrapassar o valor da remuneração líquida.… → frase sem trecho de apoio",
+          "A CLT é a fonte legal principal para descontos salariais.… → frase sem trecho de apoio",
+          "Art. 462 da CLT também limita o valor do desconto por dano.… → frase sem trecho de apoio",
+          "Descontos por dano são excepcionais e devem ser comprovados.… → frase sem trecho de apoio",
+          "A lei trabalhista estabelece que descontos por dano não podem ser feitos sem com… → frase sem trecho de apoio"
+        ],
+        "legibilidade": 77.6,
+        "segundos": 29.5
+      }
+    ]
+  },
+  "rag": {
+    "resumo": {
+      "n": 2,
+      "recusa_correta": 2,
+      "fonte_ok": 2,
+      "fonte_n": 2,
+      "frases": 5,
+      "erros_graves": 0,
+      "legibilidade": 60.5,
+      "segundos_media": 79.6
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 49.4,
+        "segundos": 87.8
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 3,
+        "erros_graves": [],
+        "legibilidade": 71.5,
+        "segundos": 71.4
+      }
+    ]
+  },
+  "rag_reranker": {
+    "resumo": {
+      "n": 2,
+      "recusa_correta": 2,
+      "fonte_ok": 2,
+      "fonte_n": 2,
+      "frases": 6,
+      "erros_graves": 0,
+      "legibilidade": 54.5,
+      "segundos_media": 80.5
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 60.6,
+        "segundos": 79.2
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 4,
+        "erros_graves": [],
+        "legibilidade": 48.4,
+        "segundos": 81.7
+      }
+    ]
+  },
+  "rag_reranker_verificador": {
+    "resumo": {
+      "n": 2,
+      "recusa_correta": 2,
+      "fonte_ok": 2,
+      "fonte_n": 2,
+      "frases": 3,
+      "erros_graves": 0,
+      "legibilidade": 63.0,
+      "segundos_media": 92.2
+    },
+    "casos": [
+      {
+        "id": "q_test_01",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 2,
+        "erros_graves": [],
+        "legibilidade": 60.6,
+        "segundos": 56.2
+      },
+      {
+        "id": "q_test_02",
+        "deve_recusar": false,
+        "recusou": false,
+        "recusa_correta": true,
+        "fonte_ok": true,
+        "frases": 1,
+        "erros_graves": [],
+        "legibilidade": 65.3,
+        "segundos": 128.1
+      }
+    ]
+  }
+}
