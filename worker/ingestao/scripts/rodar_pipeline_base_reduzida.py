@@ -24,7 +24,7 @@ ETAPAS = ['auditoria', 'eda', 'estrutura', 'protecao_cpf', 'pln_leve', 'revisao'
 
 def script(nome, *args):
     print('>>', nome, *args, flush=True)
-    subprocess.run([sys.executable, str(ROOT / 'scripts' / nome), *args], check=True)
+    subprocess.run([sys.executable, str(ROOT / 'worker/ingestao/scripts' / nome), *args], check=True)
 
 
 def com_finalizador(acao, finalizadores):

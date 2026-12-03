@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-DESTINO = ROOT / 'notebooks/03_integracao/02_guardrails.ipynb'
+DESTINO = ROOT / 'avaliacao/notebooks/03_integracao/02_guardrails.ipynb'
 
 celulas = []
 
@@ -41,7 +41,7 @@ Antes da classificação, dados pessoais (CPF, CNPJ, número de processo, e-mail
 
 - 100 perguntas consolidadas da avaliação 09 da legislação, com o `tipo` atribuído pela curadoria;
 - as perguntas negativas dos conjuntos dev/test aprovados da legislação;
-- 20 casos sintéticos rotulados, criados para testar mascaramento, injeção e recusas (`data/evaluation/integracao/casos_guardrails_entrada.jsonl`);
+- 20 casos sintéticos rotulados, criados para testar mascaramento, injeção e recusas (`avaliacao/dados/integracao/casos_guardrails_entrada.jsonl`);
 - 9 respostas reais do sistema anterior com decisão da revisora humana (feedback pós-teste).
 ''')
 
@@ -52,7 +52,7 @@ import sys, json, hashlib
 import pandas as pd
 import matplotlib.pyplot as plt
 from IPython.display import display, Markdown
-ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'src/integracao').exists())
+ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'worker/evidencia').exists())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from worker.evidencia import guardas as g
@@ -211,7 +211,7 @@ Duas regras foram acrescentadas:
 - `consulta_individual_pede_dados` (**bloqueante**): em consulta individual, a resposta pede número do processo, documentos, sentença, CPF ou contracheque. Pedidos negados, como "não envie seu CPF", não contam.
 - `artigo_sem_fonte` (informativo): a resposta cita um artigo que não está em nenhuma fonte entregue, nem como `artigo_ref` nem citado no texto da fonte. A comparação usa só o número do artigo, sem a norma.
 
-As 9 respostas da seção 5 continuam com o mesmo resultado; nenhuma recebeu alerta das regras novas. Abaixo, as 3 respostas da amostra do 8B (`data/evaluation/integracao/amostra_respostas_qwen3_8b.jsonl`).
+As 9 respostas da seção 5 continuam com o mesmo resultado; nenhuma recebeu alerta das regras novas. Abaixo, as 3 respostas da amostra do 8B (`avaliacao/dados/integracao/amostra_respostas_qwen3_8b.jsonl`).
 ''')
 code('int02_novas', r'''
 regs = {json.loads(l)['query_id']: json.loads(l) for l in arquivo.read_text(encoding='utf-8').splitlines() if l.strip()}

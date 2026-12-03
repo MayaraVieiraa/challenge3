@@ -8,7 +8,7 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-DESTINO = ROOT / 'notebooks/03_integracao/01_recuperacao_conjunta.ipynb'
+DESTINO = ROOT / 'avaliacao/notebooks/03_integracao/01_recuperacao_conjunta.ipynb'
 
 celulas = []
 
@@ -44,11 +44,11 @@ import sys, json, time
 import pandas as pd
 import matplotlib.pyplot as plt
 from IPython.display import display, Markdown
-ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'src/integracao').exists())
+ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / 'worker/evidencia').exists())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from worker.evidencia.indices.pgvector_store import load_database_url
-from worker.evidencia.recuperador import Recuperador, Configuracao, LEGISLACAO_D, LEGISLACAO_A
+from worker.evidencia.recuperador import Recuperador, configuracao_duas_bases, LEGISLACAO_D, LEGISLACAO_A
 from avaliacao import recuperacao as av
 
 RELATORIOS = ROOT / 'dados/relatorios/integracao/recuperacao'
@@ -77,7 +77,7 @@ Uma pergunta, as duas fontes e o resultado final após fusão e reranking. Para 
 ''')
 code('int01_exemplo', r'''
 pergunta = 'Qual é o adicional devido pelo trabalho noturno urbano?'
-entregues, diagnostico = recuperador.buscar(pergunta, Configuracao(top_k=6))
+entregues, diagnostico = recuperador.buscar(pergunta, configuracao_duas_bases(top_k=6))
 linhas = []
 for i, u in enumerate(entregues, 1):
     m = u['metadata']
@@ -114,7 +114,7 @@ md('int01_avaliacao_texto', '''
 
 Cada fonte é avaliada sozinha em quatro configurações (semântica, lexical, híbrida por RRF e híbrida com reranker). Na **configuração integrada**, as duas fontes disputam as mesmas posições, e cada pergunta é avaliada pela posição da unidade correta na lista combinada.
 
-Métricas: **Hit@k** (a unidade correta está entre as k primeiras), **MRR@10** (inverso da posição da primeira correta) e, na jurisprudência, **cobertura de suporte@k** (fração dos caracteres anotados presentes nos chunks recuperados). Os resultados ficam em `reports/integracao/recuperacao/resultados_por_pergunta.parquet`.
+Métricas: **Hit@k** (a unidade correta está entre as k primeiras), **MRR@10** (inverso da posição da primeira correta) e, na jurisprudência, **cobertura de suporte@k** (fração dos caracteres anotados presentes nos chunks recuperados). Os resultados ficam em `dados/relatorios/integracao/recuperacao/resultados_por_pergunta.parquet`.
 ''')
 code('int01_avaliacao', r'''
 arquivo = RELATORIOS / 'resultados_por_pergunta.parquet'
@@ -128,11 +128,11 @@ if EXECUTAR_AVALIACAO or not arquivo.exists():
     partes = []
     for nome, opcoes in configs.items():
         for fonte, gab in (('legislacao', gab_leg), ('jurisprudencia', gab_jur)):
-            cfg = Configuracao(fontes=(fonte,), top_k=10, **opcoes)
+            cfg = configuracao_duas_bases(fontes=(fonte,), top_k=10, **opcoes)
             partes.append(av.avaliar(recuperador, gab, cfg, f'{nome} | {fonte} sozinha'))
             print('concluído:', nome, fonte, flush=True)
     for nome in ('hibrida_rrf', 'hibrida_reranker'):
-        cfg = Configuracao(top_k=10, **configs[nome])
+        cfg = configuracao_duas_bases(top_k=10, **configs[nome])
         partes.append(av.avaliar(recuperador, gab_leg + gab_jur, cfg, f'{nome} | integrada'))
         print('concluído:', nome, 'integrada', flush=True)
     resultados = pd.concat(partes, ignore_index=True)

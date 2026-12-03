@@ -20,6 +20,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from worker.evidencia.context_window import validar_janela_contexto
+
 PROVEDORES = {
     'deepseek': dict(url='https://api.deepseek.com/chat/completions', chave='DEEPSEEK_API_KEY', modelo='deepseek-chat'),
 }
@@ -48,18 +50,32 @@ Responda APENAS com um objeto JSON, sem texto fora dele, no formato:
  "jurisprudencia_pertinente": [{"fonte": <número>, "pertinente": true}],
  "veredito": "aprovada", "justificativa": "até 3 frases"}"""
 
+# Variante da rubrica para a comparação do notebook 05: a referência é a fonte sugerida e o comportamento esperado
+# (não uma resposta completa), e com a rubrica v1 o juiz deixava a correção nula em 109 de 120 julgamentos.
+SISTEMA_JUIZ_COMPARACAO = SISTEMA_JUIZ.replace(
+    '- correcao: a resposta está correta e completa em relação à resposta de referência? (null se não houver referência)',
+    '- correcao: a resposta está juridicamente correta e responde à pergunta, à luz das fontes e da referência da\n'
+    '  curadoria (fonte jurídica sugerida e comportamento esperado)? 2 = correta e suficiente; 1 = correta, mas\n'
+    '  incompleta ou imprecisa; 0 = com erro jurídico ou sem responder à pergunta. Sempre dê uma nota (nunca null).')
+assert SISTEMA_JUIZ_COMPARACAO != SISTEMA_JUIZ
+
 CAMPOS = ('afirmacoes', 'fidelidade', 'correcao', 'comportamento', 'clareza', 'jurisprudencia_pertinente', 'veredito',
           'justificativa')
 
 
-def montar_entrada(pergunta, acao, fontes, resposta, referencia=None):
+# Para respostas geradas sem fontes (LLM isolado), as fontes da busca servem só para o juiz conferir as afirmações.
+TITULO_FONTES = 'FONTES ENTREGUES AO ASSISTENTE'
+TITULO_FONTES_VERIFICACAO = 'FONTES PARA VERIFICAÇÃO (o assistente NÃO as recebeu; use-as para conferir as afirmações)'
+
+
+def montar_entrada(pergunta, acao, fontes, resposta, referencia=None, titulo_fontes=TITULO_FONTES):
     blocos = []
     for i, f in enumerate(fontes, 1):
         rotulo = (f"Legislação — {f.get('caminho_relativo') or ''} {f.get('artigo_ref') or ''}" if f.get('fonte') != 'jurisprudencia'
                   else f"Jurisprudência — {f.get('tribunal') or ''} processo {f.get('processo') or ''}")
         blocos.append(f'[Fonte {i}] {rotulo.strip()}\n{f.get("conteudo") or f.get("texto") or ""}')
     partes = [f'PERGUNTA:\n{pergunta}', f'AÇÃO ESPERADA: {acao}',
-              'FONTES ENTREGUES AO ASSISTENTE:\n' + ('\n\n'.join(blocos) if blocos else '(nenhuma)')]
+              titulo_fontes + ':\n' + ('\n\n'.join(blocos) if blocos else '(nenhuma)')]
     if referencia:
         partes.append(f'RESPOSTA DE REFERÊNCIA (curadoria):\n{referencia}')
     partes.append(f'RESPOSTA A AVALIAR:\n{resposta}')
@@ -79,23 +95,54 @@ MODELO_JUIZ_KAGGLE = 'gemma3:12b'
 OPCOES_JUIZ = dict(temperature=0, seed=42, num_predict=2500, num_ctx=16384)
 
 
-def pedido_kaggle(julgamento_id, pergunta, acao, fontes, resposta, referencia=None, modelo=MODELO_JUIZ_KAGGLE):
+def pedido_kaggle(julgamento_id, pergunta, acao, fontes, resposta, referencia=None, modelo=MODELO_JUIZ_KAGGLE,
+                  titulo_fontes=TITULO_FONTES, sistema=SISTEMA_JUIZ):
     """Pedido de julgamento no formato do kernel do Kaggle (Ollama, saída JSON)."""
-    mensagens = [dict(role='system', content=SISTEMA_JUIZ),
-                 dict(role='user', content=montar_entrada(pergunta, acao, fontes, resposta, referencia))]
+    mensagens = [dict(role='system', content=sistema),
+                 dict(role='user', content=montar_entrada(pergunta, acao, fontes, resposta, referencia, titulo_fontes))]
+    janela = validar_janela_contexto(
+        mensagens,
+        max_context_tokens=OPCOES_JUIZ['num_ctx'],
+        max_output_tokens=OPCOES_JUIZ['num_predict'],
+    )
     sha = hashlib.sha256(json.dumps([VERSAO_RUBRICA, modelo, OPCOES_JUIZ, mensagens], ensure_ascii=False,
                                     sort_keys=True).encode('utf-8')).hexdigest()
     return dict(pergunta_id=julgamento_id, precisa_llm=True, modelo=modelo, opcoes=OPCOES_JUIZ, mensagens=mensagens,
-                think=None, formato='json', pedido_sha256=sha, rubrica=VERSAO_RUBRICA)
+                think=None, formato='json', pedido_sha256=sha, rubrica=VERSAO_RUBRICA,
+                janela_contexto=janela.para_dict())
+
+
+CRITERIOS_REGRA = ('fidelidade', 'correcao', 'comportamento')   # clareza é estilo e não reprova
+
+
+def veredito_regra(dados):
+    """Veredito derivado das notas, fixado antes de ver os resultados do juiz 27B (regra declarada, não calibrada).
+
+    Reprovada se o juiz reprovou, se fidelidade, correção ou comportamento tiver nota abaixo de 2 (nota nula, quando
+    não há referência, não conta) ou se alguma afirmação estiver sem apoio ou contradita pelas fontes. Motivo: na
+    calibração do Gemma 3 12B o veredito do modelo não acompanhou as próprias notas (q_test_05: notas 1 e veredito
+    aprovada).
+    """
+    if dados.get('veredito') == 'reprovada':
+        return 'reprovada'
+    for criterio in CRITERIOS_REGRA:
+        nota = dados.get(criterio)
+        if isinstance(nota, (int, float)) and nota < 2:
+            return 'reprovada'
+    if any(a.get('suporte') in ('sem_apoio', 'contradita') for a in dados.get('afirmacoes') or []):
+        return 'reprovada'
+    return 'aprovada'
 
 
 def interpretar(texto):
-    """Converte a saída do juiz em dicionário validado (ValueError se inválida)."""
+    """Converte a saída do juiz em dicionário validado (ValueError se inválida), com `veredito_regra` acrescentado."""
     try:
         dados = json.loads(texto)
     except json.JSONDecodeError as e:
         raise ValueError(f'JSON inválido: {e}') from None
-    return _validar(dados)
+    dados = _validar(dados)
+    dados['veredito_regra'] = veredito_regra(dados)
+    return dados
 
 
 class Juiz:

@@ -3,9 +3,11 @@
 Só o worker carrega modelos. Ao iniciar, carrega do MLflow as versões marcadas "em uso" (worker/modelos).
 """
 import os
+import sys
+from pathlib import Path
 
 from redis import Redis
-from rq import Queue, Worker
+from rq import Queue, SimpleWorker, Worker
 
 from comum.log import configurar, registrador
 
@@ -13,6 +15,27 @@ from .filas import ORDEM_PRIORIDADE
 from .modelos.registro import em_uso
 
 log = registrador("worker")
+
+
+def _carregar_env() -> None:
+    if "DATABASE_URL" in os.environ:
+        return
+    arq = Path(__file__).resolve().parents[1] / ".env"
+    if not arq.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(arq, override=False)
+        return
+    except ImportError:
+        pass
+    for linha in arq.read_text(encoding="utf-8").splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        chave, valor = linha.split("=", 1)
+        os.environ.setdefault(chave.strip(), valor.strip().strip("'\""))
 
 
 def filas(redis: Redis) -> list[Queue]:
@@ -37,6 +60,7 @@ def bater(redis: Redis) -> None:
 
 
 def main() -> None:
+    _carregar_env()
     # socket_timeout=None: o redis-py 8 usa 5 s por padrão e corta a espera bloqueante da fila do RQ (BLPOP),
     # deixando o worker em "Timeout reading" sem nunca pegar tarefa; health_check_interval mantém a conexão viva.
     redis = Redis.from_url(os.getenv("REDIS_URL", "redis://127.0.0.1:16379/0"), socket_timeout=None,
@@ -45,7 +69,11 @@ def main() -> None:
     for nome, m in em_uso().items():  # resolve uma vez; os pesos carregam na primeira tarefa
         log.info("modelo em uso", extra={"modelo": nome, "versao": m.rotulo, "origem_versao": m.origem})
     bater(redis)
-    Worker(filas(redis), connection=redis).work(with_scheduler=False)
+    # No macOS, o fork() do Worker padrão derruba o processo filho depois que o torch/Objective-C iniciou
+    # ("objc ... fork() was called"). O SimpleWorker roda a tarefa no próprio processo, e os modelos ficam carregados
+    # entre uma tarefa e outra.
+    classe_worker = SimpleWorker if sys.platform == "darwin" else Worker
+    classe_worker(filas(redis), connection=redis).work(with_scheduler=False)
 
 
 if __name__ == "__main__":

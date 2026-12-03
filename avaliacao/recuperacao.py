@@ -1,8 +1,8 @@
 """Avaliação da recuperação conjunta com os gabaritos existentes na base.
 
-Legislação: data/evaluation/legislacao/eval_dataset_{dev,test}_aprovado.json — perguntas respondíveis com
+Legislação: avaliacao/dados/legislacao/eval_dataset_{dev,test}_aprovado.json — perguntas respondíveis com
 norma e artigo esperados (casados com `caminho_relativo` e `artigo_ref` dos metadados do corpus).
-Jurisprudência: data/evaluation/jurisprudencia/perguntas_suporte.jsonl — perguntas de ajuste com intervalos
+Jurisprudência: avaliacao/dados/jurisprudencia/perguntas_suporte.jsonl — perguntas de ajuste com intervalos
 de suporte anotados (registro_id, campo, início e fim no documento-base protegido). A reserva do teste final
 do notebook 04 de jurisprudência não é usada aqui.
 

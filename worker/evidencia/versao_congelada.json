@@ -1,0 +1,124 @@
+{
+  "versao": "v3.6",
+  "data": "2026-12-03",
+  "descricao": "v3.5 (busca nas 3 bases, escolha de até 2 fontes, redação com prompt v3 + regra 26, validador v3, segunda passada e fallback) com a escolha da v3.6: quando há gatilho (nenhuma lei entregue é a regra geral, ou uma decisão cita um artigo de código que falta), a escolha recebe a ferramenta buscar_fontes com a instrução 2 e as pistas, insiste uma vez se declarar falta sem buscar, e o nao_coberto vai para a redação sem nomes de normas. Sem gatilho, o pedido é o da v3.5.",
+  "modelo": "qwen3:8b-q8_0",
+  "opcoes": {
+    "num_ctx": 16384,
+    "num_predict": 1200,
+    "seed": 42,
+    "temperature": 0
+  },
+  "pecas": {
+    "prompt_sistema_v3": "fc558ba581a26cb6d6cdb186fdac2bcdd68a9b556c91ec395418abc276b18cea",
+    "escolha_sistema": "05307eff2e5dac81e36ad8c006b44ef44673f16db04c4618c2a8af74cf6bebab",
+    "regra_26_e_exemplos": "b5c6a7f732b0fd82a8299ceae6f9c1800efb8553fbc806cef19399d2853eb762",
+    "max_fontes": 2,
+    "opcoes_escolha": {
+      "num_predict": 200
+    },
+    "max_fontes_revisao": 2,
+    "limite_fontes_novas_revisao": 2,
+    "bloqueantes_validador_v3": [
+      "citacao_inexistente",
+      "consulta_individual_pede_dados",
+      "consulta_individual_sem_ressalva",
+      "dispositivo_inconsistente",
+      "norma_fora_das_fontes",
+      "promessa_resultado",
+      "resposta_alem_do_escopo",
+      "sem_fontes",
+      "sem_marcacao_fonte"
+    ],
+    "configuracao_busca": {
+      "fontes": [
+        "legislacao",
+        "jurisprudencia",
+        "precedentes"
+      ],
+      "candidatos_por_busca": 50,
+      "cota_por_fonte": 10,
+      "usar_lexical": true,
+      "usar_semantica": true,
+      "usar_reranker": true,
+      "top_k": 10,
+      "entrega_por_fonte": {
+        "legislacao": 3,
+        "jurisprudencia": 3,
+        "precedentes": 3
+      },
+      "reranker_max_length": 256,
+      "lexical_modo": "idf",
+      "lexical_poda": 0.2,
+      "uniao_reranker": [
+        "precedentes"
+      ],
+      "expandir_sinonimos": true,
+      "alerta_lei_posterior": true,
+      "extras": {}
+    },
+    "versao_legislacao": "ec141_2026_notas_divisor",
+    "datasets_legislacao": [
+      "96d0710a21cdf06ceb29a839cd295a1ba09a38b70a413477d57b108621cd4346",
+      "fbb9073502063f5c3866e9343c0abf519d157afe822342fd11acc3957d6acb40"
+    ],
+    "embeddings": [
+      "BAAI/bge-m3",
+      "5617a9f61b028005a4858fdac845db406aefb181"
+    ],
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "codigo_duas_etapas": "a7db40077e5d5c8521928aaa0aca4a875a8667b2bdc4cdfe55fcac54a217888c",
+    "codigo_prompt_juridico": "12f409c1e4880fc10a2aa6095cc21fd2578965a645eb8c13919f37fe98d63ec4",
+    "catalogo_precedentes": "143dcd26047238a69c24bc35f01c6f8af9c1377e1accf6c552ba4d8a06edfe6c",
+    "alertas_lei_posterior": "959d2d6d00fa071cfb0a683bc63b8418ee491e7f6e019fcb2e4db3f8fa888c58",
+    "escolha_sistema_v3_6": "3f98ff85f9f56a9cc751205fa3f5fa03964a5120f6212e2b8143d4feca986e47",
+    "tarefa_escolha_v3_6": "2dd6cacd31d6511ed3b1234713606de69692452106381238cbccd790ffb9ba97",
+    "ferramenta": "75c59fc121ce1d3d581137ddc9feddf1a6db5fd8a749c4187f6b636e053d4f2f",
+    "ferramenta_parametros": {
+      "instrucao": 2,
+      "insistir": true,
+      "max_chamadas": 2,
+      "max_fontes_por_chamada": 2,
+      "max_fontes_novas": 3,
+      "opcoes_ferramentas": {
+        "num_predict": 300
+      }
+    },
+    "codigo_ferramentas": "aa1adba3b4978961806bd7dc600693567212e8007c9551ff3295fee4eee729e8",
+    "codigo_busca_ferramenta": "a83aab91b17fd2adf6cae75aad9df15d9044299761eaa027516a9c64db12c6ee"
+  },
+  "medicao": {
+    "aprovadas_1a_passada_111": {
+      "v3_5": 96,
+      "v3_6": 96
+    },
+    "aprovadas_1a_passada_externo_01": {
+      "v3_5": 19,
+      "v3_6": 19
+    },
+    "chamaram_ferramenta_111": 13,
+    "fontes_novas_escolhidas_111": 5,
+    "comparacoes": [
+      "reports/integracao/ferramentas/comparacao_geracao_v3_6_insistencia.csv",
+      "reports/integracao/ferramentas/comparacao_externo_01_v3_6_insistencia.csv"
+    ]
+  },
+  "evidencias": {
+    "geracao_v3_6_insistencia_rodada1_pedidos_sha256": "999acbc3c2fb03fb23e5a3160e1612599b4008c42dda613c8c787e38d069168d",
+    "geracao_v3_6_insistencia_rodada1_respostas_sha256": "68a520dae54db98475e2aefe29bd43a97a0e68bbaad76d7c595fbd222e704cd4",
+    "geracao_v3_6_insistencia_rodada1_kernel": "laisapaiva93/lexia-qwen3-geracao-v3-6-insistencia-r1",
+    "geracao_v3_6_insistencia_rodada2_pedidos_sha256": "e33126c37c6e92099b00f483ab3426666f6b45e9171f09ede1a2b4d6f1f1ed4f",
+    "geracao_v3_6_insistencia_rodada2_respostas_sha256": "e15accb2bce69ac930a484f44b7f81cda1779eeffb177e7d2ec8334900fab912",
+    "geracao_v3_6_insistencia_rodada2_kernel": "laisapaiva93/lexia-qwen3-geracao-v3-6-insistencia-r2",
+    "externo_01_v3_6_insistencia_rodada1_pedidos_sha256": "f96a47e3de34e52c523ec9666276424b97228b2163b37daca3173b1f535f806f",
+    "externo_01_v3_6_insistencia_rodada1_respostas_sha256": "50196669c63932ef66fb0ed2f8ca8ab57b5b38daaea71db13a72289287bb735f",
+    "externo_01_v3_6_insistencia_rodada1_kernel": "laisapaiva93/lexia-qwen3-externo-01-v3-6-insistencia-r1",
+    "externo_01_v3_6_insistencia_rodada2_pedidos_sha256": "e80e6e10c5710845dd875e2579a617f94926f6eeaa83c1aa16142434660874a8",
+    "externo_01_v3_6_insistencia_rodada2_respostas_sha256": "b1ef365838fd0f5a9b7be77b33a235954ad741aec845e8004acaf7061d3e71d5",
+    "externo_01_v3_6_insistencia_rodada2_kernel": "laisapaiva93/lexia-qwen3-externo-01-v3-6-insistencia-r2",
+    "base_v3_5": "src/integracao/versao_congelada_v3_5.json"
+  },
+  "decisao": "Promovida pela usuária em 2026-12-03, com empate no validador e antes do juiz 27B (laisapaiva93/lexia-juiz-gemma3-27b-v3-6-fontes-novas, ainda na fila). A segunda passada e o fallback não foram medidos com a v3.6.",
+  "anterior": "v3.5",
+  "descongelar": "Só se o juiz 27B ou o advogado revisor apontarem um erro concreto. Gerar um registro novo com outra versão."
+}
