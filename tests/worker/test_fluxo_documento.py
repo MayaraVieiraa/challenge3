@@ -119,3 +119,35 @@ def test_pergunta_sobre_documento_de_outra_pessoa_nao_ve_o_documento(tmp_path):
                                                           redis=r, orquestrador=orq))
     assert eventos[0].tipo == "aviso" and "Não encontrei mais o documento" in eventos[0].texto
     assert all(not e.fonte.startswith("Seu documento") for e in eventos if e.tipo == "frase")
+
+
+SENTENCA = """PODER JUDICIARIO
+JUSTICA DO TRABALHO
+1a VARA DO TRABALHO DE BRASILIA - DF
+PROCESSO: 0000123-45.2025.5.10.0001
+RECLAMANTE: MARIA APARECIDA DOS SANTOS
+RECLAMADO: COMERCIAL EXEMPLO LTDA
+SENTENCA
+I - RELATORIO
+A reclamante pede verbas rescisorias e indenizacao por dano moral.
+II - FUNDAMENTACAO
+Nao comprovado o pagamento das verbas rescisorias no prazo do art. 477 da CLT.
+III - DISPOSITIVO
+ANTE O EXPOSTO, julgo PARCIALMENTE PROCEDENTES os pedidos para condenar a reclamada ao pagamento
+de: a) saldo de salario; b) multa de 40% do FGTS. Julgo improcedente o pedido de indenizacao por dano moral."""
+
+
+def test_sentenca_de_primeiro_grau_tem_resultado_por_pedido_e_proximos_passos(tmp_path):
+    """A sentença da Vara não é coberta pelo classificador de acórdãos; as regras do leitor assumem (#90)."""
+    r = fakeredis.FakeRedis()
+    eventos = _eventos(r, "s1", lambda: processar_documento("s1", "u1", _pdf(tmp_path, SENTENCA), guardar=False,
+                                                           redis=r, orquestrador=sistema([BOA])[0]))
+    textos = [e.texto for e in eventos if e.tipo == "frase"]
+    assert any("sentença de primeiro grau" in t for t in textos)
+    assert any("parcialmente procedentes" in t for t in textos)
+    assert any("FGTS" in t and "foi reconhecido" in t for t in textos)
+    assert any("dano moral" in t and "não foi reconhecido" in t for t in textos)
+    assert any(e.tipo == "frase" and e.fonte == "CLT, Art. 895" for e in eventos)  # catálogo de fases
+    assert any(e.tipo == "aviso" and e.categoria == "encaminhamento" for e in eventos)
+    assert "MARIA" not in " ".join(textos)
+    assert "catalogo" in eventos[-1].versoes.indices

@@ -91,24 +91,34 @@ def _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, le
             pub(Aviso(categoria="incerteza", texto="Não tenho certeza do tipo deste documento; confira no cabeçalho."))
         for frase in analise.frases:
             pub(frase)
+        from .evidencia import catalogo
+
+        do_catalogo = catalogo.frases(analise.classificacao, inicio=len(analise.frases))
+        for frase in do_catalogo:  # RF05 e RF08: próximos passos e provas, com o artigo literal ao lado
+            pub(frase)
+        if do_catalogo:
+            pub(Aviso(categoria="encaminhamento",
+                      texto=catalogo.AVISO_APROVADO if catalogo.aprovado() else catalogo.AVISO_REVISAO))
+        indices = {"catalogo": catalogo.versao()} if do_catalogo else {}
         pergunta = pergunta_sobre_pedidos(analise)
         sem_llm = os.getenv("LEXAI_SEM_LLM") == "1"  # documento sem a explicação da LLM (teste de integração, LLM fora)
         orq = orquestrador if orquestrador is not None else (_orquestrador() if pergunta and not sem_llm else None)
         if pergunta and orq is not None:
-            base, dos_modelos = len(analise.frases), versoes(modelos)
+            base, dos_modelos = len(analise.frases) + len(do_catalogo), versoes(modelos)
 
             def repassar(e):
                 if e.tipo == "frase":  # a numeração continua depois das frases sobre o documento
                     e = e.model_copy(update={"ordem": e.ordem + base})
                 elif e.tipo == "concluido":
                     e = e.model_copy(update={"versoes": e.versoes.model_copy(
-                        update={"modelos": {**dos_modelos, **e.versoes.modelos}})})
+                        update={"modelos": {**dos_modelos, **e.versoes.modelos},
+                                "indices": {**indices, **e.versoes.indices}})})
                 pub(e)
 
             orq.publicar = repassar
             orq.responder(pergunta, tarefa_id=tarefa_id)  # publica as frases verificadas e o próprio Concluido
         else:
-            pub(Concluido(versoes=Versoes(modelos=versoes(modelos))))
+            pub(Concluido(versoes=Versoes(modelos=versoes(modelos), indices=indices)))
 
 
 _ORQUESTRADOR = None

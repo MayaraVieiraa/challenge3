@@ -1,0 +1,59 @@
+# Catálogo de fases (RF05): o que costuma vir depois de cada tipo de documento, como INFORMAÇÃO GERAL.
+#
+# Regras (manual, "Uso responsável"):
+# - nunca dizer o que a pessoa deve fazer; prazo aparece como regra da lei, nunca como "você tem até tal dia";
+# - toda frase cita uma fonte que a sustenta: `fonte` aponta para um artigo da base de legislação
+#   (dados/processed/legislacao) ou para uma súmula do recorte (corpus/jurisprudencia/recorte_demo.jsonl);
+#   o teste tests/worker/test_catalogo.py confere que toda fonte existe e que toda frase passa nas guardas de saída;
+# - quando a fase exige advogado (Súmula 425 do TST), a frase diz isso.
+#
+# Aprovação: rascunho do Eng. de IA; a Curadoria (Laysa) aprova na issue #27. Enquanto `aprovado: false`, o app
+# avisa que o conteúdo está em revisão jurídica.
+versao: "rascunho-2026-12-03"
+aprovado: false
+
+# tipo do documento (worker/modelos/tipo_documento.py e worker/leitura/extracao.py) -> passos
+tipos:
+  sentenca:
+    fase: conhecimento
+    passos:
+      - texto: "Contra a sentença, a lei prevê embargos de declaração no prazo de cinco dias, para pedir que o juiz esclareça omissão ou contradição."
+        fonte: {clt: "897-A"}
+      - texto: "Contra a sentença da Vara do Trabalho, a lei prevê recurso ordinário ao Tribunal Regional do Trabalho, no prazo de 8 dias."
+        fonte: {clt: "895"}
+      - texto: "Os recursos têm, em regra, efeito só devolutivo, e a lei permite a execução provisória até a penhora."
+        fonte: {clt: "899"}
+      - texto: "Se a sentença não diz o valor exato, antes de cobrar há uma fase de liquidação, que pode ser feita por cálculo."
+        fonte: {clt: "879"}
+      - texto: "Na Vara do Trabalho e no Tribunal Regional, a pessoa pode atuar sem advogado; nos recursos ao Tribunal Superior do Trabalho, isso não é possível."
+        fonte: {sumula: "425"}
+  recurso_ordinario:
+    fase: conhecimento
+    passos:
+      - texto: "Contra o acórdão, a lei prevê embargos de declaração no prazo de cinco dias, para pedir esclarecimento de omissão ou contradição."
+        fonte: {clt: "897-A"}
+      - texto: "Contra a decisão do Tribunal Regional em recurso ordinário, a lei prevê recurso de revista ao Tribunal Superior do Trabalho, só em hipóteses específicas."
+        fonte: {clt: "896"}
+      - texto: "Nos recursos ao Tribunal Superior do Trabalho, a atuação sem advogado não é possível."
+        fonte: {sumula: "425"}
+      - texto: "Quando a decisão não diz o valor exato, a cobrança começa por uma fase de liquidação, que pode ser feita por cálculo."
+        fonte: {clt: "879"}
+  agravo_peticao:
+    fase: execucao
+    passos:
+      - texto: "Na execução, depois da citação, a lei dá 48 horas para pagar ou garantir a execução, sob pena de penhora."
+        fonte: {clt: "880"}
+      - texto: "Garantida a execução ou penhorados os bens, a lei dá 5 dias para embargos do executado e o mesmo prazo para a impugnação de quem cobra."
+        fonte: {clt: "884"}
+      - texto: "Contra o acórdão do agravo de petição, a lei prevê embargos de declaração no prazo de cinco dias."
+        fonte: {clt: "897-A"}
+  embargos_declaracao:
+    fase: null
+    passos:
+      - texto: "Os embargos de declaração servem para esclarecer omissão ou contradição da decisão; o que vem depois depende da decisão que foi embargada."
+        fonte: {clt: "897-A"}
+  agravo_instrumento:
+    fase: null
+    passos:
+      - texto: "O agravo de instrumento é o recurso contra o despacho que não deixou outro recurso seguir; o que vem depois depende desse recurso."
+        fonte: {clt: "897"}
