@@ -46,12 +46,13 @@ def bater(redis: Redis) -> None:
     """Batimento para o healthcheck do contêiner (worker/saude.py)."""
     import threading
 
+    from .metricas import memoria_mb
     from .saude import INTERVALO, VALIDADE, chave
 
     def laco():
         while True:
             try:
-                redis.set(chave(), "1", ex=VALIDADE)
+                redis.set(chave(), memoria_mb(), ex=VALIDADE)  # o valor é o pico de memória, para o painel (#40)
             except Exception:  # noqa: BLE001 - Redis fora: o healthcheck vai acusar
                 log.warning("sem batimento: Redis não respondeu")
             threading.Event().wait(INTERVALO)
