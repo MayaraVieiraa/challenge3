@@ -44,7 +44,9 @@ services:
       retries: 20
 
   minio:
-    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    # A imagem oficial minio/minio foi removida do Docker Hub; a imagem Chainguard é distroless
+    # (sem `mc`/shell, probe externo em http://127.0.0.1:19000/minio/health/live).
+    image: cgr.dev/chainguard/minio:latest
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -52,13 +54,20 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Configure MINIO_ROOT_PASSWORD no .env}
     ports: ["127.0.0.1:19000:9000", "127.0.0.1:19001:9001"]
     volumes: [minio_data:/data]
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+
+  label-studio:
+    image: heartexlabs/label-studio:latest
+    profiles: ["anotacao"]
+    restart: unless-stopped
+    environment:
+      LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK: "false"
+      POSTGRE_HOST: ""
+      LABEL_STUDIO_DISABLE_TELEMETRY: "true"
+    ports: ["127.0.0.1:18080:8080"]
+    volumes: [label_studio_data:/label-studio/data]
 
 volumes:
   postgres_data:
   mlflow_data:
   minio_data:
+  label_studio_data:

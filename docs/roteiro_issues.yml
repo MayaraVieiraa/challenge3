@@ -121,10 +121,13 @@ semanas:
           - texto: Inventário de fontes — jurisprudência (base reduzida auditada)
             feito: docs/legado/auditoria_jurisprudencia.md
           - texto: Inventário de fontes — decisões públicas do TRT-10 e súmulas/OJs do TST
+            feito: súmulas, OJs e temas de IRR do TST inventariados e auditados (avaliacao/notebooks/05_docs_precedentes/01_auditoria_precedentes.ipynb); falta o acervo de decisões processuais do TRT-10 para classificadores/leitor
           - texto: Protocolo de anonimização (CPF, nomes, endereços, saúde, testemunhas, empregador) e registro do que foi removido — partir de docs/legado/protecao_cpf_jurisprudencia.md (hoje só CPF)
+            feito: worker/leitura/anonimizador.py + worker/ingestao/scripts/preparar_acervo_trt10.py (CPF, CNPJ, RG, OAB, email, telefone, CEP, conta/PIX, pessoas por marcador, saúde + manifesto sem PII)
           - texto: Acervo sob DVC
             feito: dados/*.dvc (corpus e relatórios herdados); falta o acervo de documentos processuais
           - texto: Label Studio no ar para o grupo anotar
+            feito: infra/docker-compose.yml (profile anotacao, porta 18080) + infra/label-studio/{config_documentos,config_pares_nli}.xml + exportar_label_studio.py
           - texto: Contrato DocumentoLido revisado e aprovado (rascunho em contratos/documento.py)
       cientista-dados:
         requisitos: [RNF07]
@@ -146,7 +149,7 @@ semanas:
         requisitos: [RF06, RNF03, RNF05]
         itens:
           - texto: Lista do corpus (25 normas, 5.284 artigos)
-            feito: corpus/manifesto.yml
+            feito: corpus/manifesto.yml (26 normas com EC 141/2026 + nota LC 150, base reduzida de jurisprudência e precedentes do TST)
           - texto: Esquema do índice jurídico único, com tipo de fonte, versão e vigência — revisar o rascunho
             feito: infra/migracoes/versions/0001_esquema_inicial.py (tabela corpus_juridico)
           - texto: Critérios de benchmark de embeddings (BGE-M3 escolhido no lex_clt.ai)
@@ -191,6 +194,7 @@ semanas:
           - texto: Divisão estrutural de jurisprudência (ementas)
             feito: worker/ingestao/jurisprudencia/chunking_definitivo.py
           - texto: Divisão estrutural de súmulas e OJs do TST
+            feito: worker/ingestao/precedentes/ (1.493 registros: 463 súmulas, 709 OJs, 321 temas de IRR; 1.268 chunks indexados em lex_precedentes)
           - texto: Validação de lotes com Pandera (lote fora do esquema interrompe o pipeline)
       cientista-dados:
         requisitos: [RF06, RNF04]
@@ -215,9 +219,11 @@ semanas:
           - texto: Índice v1 de jurisprudência no pgvector
             feito: worker/evidencia/indices/jurisprudencia_pgvector.py
           - texto: Migrar para o índice único corpus_juridico com tipo_fonte (decisão docs/decisoes/0001)
+            feito: infra/migracoes/versions/0002_corpus_juridico_unificado.py + worker/evidencia/corpus_unico.py + worker/ingestao/scripts/migrar_para_corpus_juridico.py + Recuperador(modo='auto')
           - texto: Busca híbrida com RRF (BGE-M3 + léxico, k=60)
-            feito: worker/evidencia/recuperador.py
+            feito: worker/evidencia/recuperador.py (3 bases com cotas 3+3+3, sinônimos jurídicos e união no reranker para precedentes)
           - texto: Trocar o léxico IDF próprio pelo full-text do Postgres em português
+            feito: worker/evidencia/corpus_unico.py (websearch_to_tsquery + ts_rank_cd na coluna tsv nativa)
           - texto: Comparação entre vetor, palavra-chave e híbrido por tipo de fonte
             feito: dados/relatorios/legislacao/recuperacao, dados/relatorios/integracao/recuperacao
           - texto: Investigar MRR baixo da jurisprudência (0,13 com reranker × 0,21 sem) — docs/legado/estado_integracao.md
@@ -234,6 +240,7 @@ semanas:
           - texto: Aprovação das perguntas de avaliação de legislação
             feito: avaliacao/dados/legislacao/eval_dataset_test_aprovado.json
           - texto: Aprovação do corpus v1
+            feito: corpus/manifesto.yml + alertas de lei posterior e quarentena em worker/evidencia/ (falta revisão final do advogado sobre 22 enunciados em quarentena e lista de lei posterior)
           - texto: Aprovação das ~50 perguntas unificadas
           - texto: Aprovação de uma amostra dos pares-ouro
 
@@ -252,29 +259,36 @@ semanas:
         requisitos: [RF04, RF06, RNF06]
         itens:
           - texto: Pares-ouro de verificação (frase, trecho → sustenta, contradiz, não trata), com contradições sutis
+            feito: avaliacao/pares_ouro/schema_nli.json + nli_seed_curadoria.jsonl (18 pares iniciais aguardando revisão da Curadoria)
           - texto: Análise de erros das quatro configurações
           - texto: Contagem de erros graves
           - texto: Validação da LLM como juiz contra a revisão humana (avaliacao/juiz.py; calibração com as 9 decisões da revisora)
+            feito: avaliacao/juiz.py + avaliacao/notebooks/03_integracao/04_avaliacao.ipynb (calibrado com Gemma 3 12B e 27B; pendente juiz 27B na v3.6)
       eng-ml:
         requisitos: [RF03, RF06, RNF04]
         itens:
           - texto: BERTimbau + LoRA contra o baseline no tipo de documento
+            feito: treino/baseline_tfidf.py + treino/bertimbau_lora.py + treino/comum.py (pronto para treinar no acervo TRT-10 anotado)
           - texto: Benchmark do verificador NLI (candidato mDeBERTa-v3 XNLI) nos pares-ouro
+            feito: avaliacao/benchmark_verificador.py + worker/evidencia/verificador.py (aguardando execução em GPU/modelo local baixado)
           - texto: Baselines do segmentador por modelo e do resultado por pedido
           - texto: Portão de regressão de modelo no CI
       eng-ia:
         requisitos: [RF04, RF06, RNF03, RNF07]
         itens:
           - texto: Quatro configurações — LLM sozinha, +RAG, +RAG+reranker, +RAG+reranker+verificador — em 2 ou 3 LLMs locais (geração com Qwen3 8B em andamento; avaliacao/scripts/)
+            feito: avaliacao/notebooks/03_integracao/05_comparacao_rag_llm.ipynb (comparação RAG x LLM) + v3.5/v3.6 em duas etapas com Qwen3 8B e fallback Llama 3.1 8B (sem verificador NLI ainda)
           - texto: Registro de prompts versionados
-            feito: prompts/explicador/v1.md, worker/evidencia/prompts.py (PROMPT_ID e sha256)
+            feito: prompts/explicador/{v1,v3}.md, worker/evidencia/prompts.py (PROMPT_ID, PROMPT_SHA256, REGRAS_V3 e versao_congelada.json v3.6)
           - texto: Saída estruturada frase → trecho (contratos.Explicacao)
+            feito: parcial — worker/evidencia/explicador.py e duas_etapas.py têm schema JSON estruturado de escolha e resposta_direta/fundamentacao/ressalvas; falta emitir contratos.Explicacao (frase → trecho_id)
           - texto: Legibilidade (Flesch adaptado) das respostas
           - texto: Relatório da semana 3
       eng-software:
         requisitos: [RF07, RNF01]
         itens:
           - texto: Autenticação (OAuth2 senha, Argon2, sessões que expiram, tentativas limitadas)
+            feito: backend/auth.py + backend/banco.py + backend/main.py (/auth/registrar, /auth/login, /auth/logout)
           - texto: Fila perguntas com prioridade
             feito: worker/filas.py, tests/worker/test_filas.py
           - texto: API mínima para os testes (esqueleto em backend/main.py)
@@ -295,6 +309,7 @@ semanas:
           - texto: Leitor e segmentador integrados ao worker
           - texto: Contratos DocumentoLido e Segmentos validados no CI (teste dos dois lados)
           - texto: Remoção de cabeçalho, rodapé e hifenização no leitor
+            feito: worker/leitura/leitor.py (remover_cabecalho_rodape + corrigir_hifenizacao)
       cientista-dados:
         requisitos: [RNF04]
         itens:
@@ -304,28 +319,41 @@ semanas:
         requisitos: [RF02, RF03, RNF04, RNF06]
         itens:
           - texto: Extrator de campos (partes, datas, valores, pedidos)
+            feito: treino/extrator_campos.py + worker/modelos/inferencia.py (baseline determinístico com confiança calibrada e abstenção)
           - texto: Classificador de resultado por pedido (foco na troca procedente/improcedente)
           - texto: Classificador de intenção da guarda de entrada (casos da Cientista de dados)
           - texto: Calibração de confiança e abstenção
+            feito: treino/comum.py (calibrar_limiar_abstencao) + worker/modelos/inferencia.py
           - texto: Reranker e verificador registrados no MLflow, carregados pelo worker (worker/modelos/registro.py)
+            feito: worker/modelos/registro.py (carregar_em_uso via alias em-uso + versoes_carregadas)
       eng-ia:
         requisitos: [RF04, RF05, RF06, RF07, RF08, RNF03, RNF06]
         itens:
           - texto: Guardas de entrada e saída por regras
-            feito: worker/evidencia/guardas.py
+            feito: worker/evidencia/guardas.py (validador v3 com catálogo de precedentes inativos e alertas de lei posterior)
           - texto: Pipeline de evidência completo no worker — guarda de entrada, recuperador, reranker, explicador, verificador, guarda de saída
+            feito: worker/evidencia/pipeline.py + worker/pipelines.py + worker/evidencia/verificador.py
           - texto: Indexação dos trechos do documento em trechos_usuario (mesmo modelo de embeddings)
+            feito: worker/evidencia/corpus_unico.py (indexar_trechos_usuario + buscar_trechos_usuario)
           - texto: Publicação por frase só depois do verificador e da guarda de saída
+            feito: worker/evidencia/pipeline.py (executar_pergunta_streaming com buffer até validação)
           - texto: Rascunho do catálogo de fases (RF05)
+            feito: corpus/catalogo_fases.yml + worker/evidencia/catalogos.py + GET /catalogo/fases
           - texto: Rascunho dos checklists por pedido e por fase (RF08)
+            feito: corpus/checklists_provas.yml + worker/evidencia/catalogos.py + GET /catalogo/checklists
       eng-software:
         requisitos: [RF01, RF07, RNF01, RNF02]
         itens:
           - texto: Fluxo completo por filas (documento e pergunta)
+            feito: worker/pipelines.py + backend/main.py
           - texto: Gravação em resultados + repasse por SSE com reconexão a partir da última frase
+            feito: worker/publicacao.py (gravador_postgres) + backend/banco.py + backend/main.py + frontend/src/App.tsx
           - texto: Função única de acesso a trechos_usuario que exige o id do usuário + teste de isolamento no CI
+            feito: backend/banco.py (ler_trechos_usuario) + worker/evidencia/corpus_unico.py (buscar_trechos_usuario)
           - texto: Telas de envio, progresso e resumo com o trecho literal ao lado
+            feito: frontend/src/App.tsx + frontend/src/estilo.css
           - texto: Logs JSON sem dado pessoal
+            feito: backend/logs.py (sanitizar_campos) + worker/evidencia/observabilidade.py
       curadoria:
         requisitos: [RF05, RF08]
         itens:
@@ -341,7 +369,9 @@ semanas:
         requisitos: [RF01, RF02]
         itens:
           - texto: Leitor de imagem — checagem de nitidez e inclinação, correção de inclinação, PaddleOCR
+            feito: worker/leitura/ocr.py (avaliar_qualidade_imagem + ler_imagem_ocr com PaddleOCR lazy)
           - texto: PDF sem texto nativo tratado como imagem
+            feito: worker/leitura/leitor.py (ler_documento)
           - texto: Conjunto de fotos tiradas pelo grupo em condições variadas
           - texto: Taxa de erro de caracteres do OCR
       cientista-dados:
@@ -354,6 +384,7 @@ semanas:
         itens:
           - texto: Ajuste com ruído de OCR, se necessário
           - texto: Monitoramento de deriva e de confiança com Evidently
+            feito: avaliacao/monitoramento_deriva.py (Evidently + PSI + fila de aprendizado ativo)
       eng-ia:
         requisitos: [RF02]
         itens:
@@ -362,8 +393,11 @@ semanas:
         requisitos: [RF01, RNF01]
         itens:
           - texto: Envio de foto no app (câmera no celular)
+            feito: frontend/src/App.tsx (input accept=image/* capture=environment)
           - texto: Opt-in de guarda com armazenamento criptografado no MinIO e exclusão por prazo
+            feito: backend/armazenamento.py (ArmazenamentoOriginais + cifrar_bytes) + backend/main.py
           - texto: '"Apagar meus dados" (original, trechos, resultados e conta) + teste no CI'
+            feito: backend/banco.py (apagar_dados_usuario) + DELETE /conta/meus-dados + frontend/src/App.tsx
       curadoria:
         requisitos: [RF04]
         itens:
