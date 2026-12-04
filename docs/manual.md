@@ -44,13 +44,13 @@ Este manual define como o grupo vai construir a aplicação de compreensão de p
 
 | Dentro | Fora |
 | :---- | :---- |
-| Documentos que a pessoa envia (PDF do PJe, foto de papel) | Consulta automática ao PJe |
+| Documentos que a pessoa envia (PDF do PJe, foto de papel) | Consulta automática ao PJe; guardar o resultado de consulta processual |
 | Justiça do Trabalho, com o TRT-10 como piloto | Outros ramos da Justiça |
 | Antes do processo, até a sentença, recursos e execução | Redação de petições ou de qualquer peça processual |
 | Explicação, linha do tempo, próximos passos possíveis, checklists | Previsão de quem ganha a causa |
 | Trabalhador com e sem advogado; advogada como usuária secundária | Aconselhamento individual |
 | Conta de usuário e guarda do documento por escolha da pessoa (opt-in) | Guardar documento sem consentimento; compartilhar com terceiros |
-| Consulta, no app e pelo MCP, de metadados no DataJud a partir do número informado ([proposta 0017](decisoes/0017-consulta-datajud-pelo-mcp.md)) | Busca de processos por nome ou CPF |
+| Consulta, no app e pelo MCP, de metadados no DataJud a partir do número informado com conta no app ([proposta 0022](decisoes/0022-consulta-datajud.md)) | Busca de processos por nome ou CPF |
 
 **Decisão em aberto:** quais fases recebem profundidade total nas 7 semanas. A proposta deste manual é profundidade total em “antes do processo” e “até a sentença”, e explicação do documento enviado (sem catálogo detalhado) em recursos e execução. O grupo confirma na semana 1\.
 

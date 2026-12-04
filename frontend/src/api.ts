@@ -126,7 +126,7 @@ export async function consultarProcesso(numero: string): Promise<Processo> {
   try {
     r = await fetch("/api/processos/consultar", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...cabecalhosAuth() },
       body: JSON.stringify({ numero }),
     });
   } catch {

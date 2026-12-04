@@ -172,7 +172,8 @@ function Frases({ frases, vazio }: { frases: Frase[]; vazio: string }) {
   return <Respostas eventos={[...frases, { tipo: "concluido", versoes: {} }]} />
 }
 
-export function MeuProcesso({ processo, documentos, consultado, perguntar, openUpload, carregarExemplo, ir }: {
+export function MeuProcesso({ comConta, processo, documentos, consultado, perguntar, openUpload, carregarExemplo, ir }: {
+  comConta: boolean
   processo: Processo | null
   documentos: DocumentoEnviado[]
   consultado: (p: Processo) => void
@@ -213,10 +214,12 @@ export function MeuProcesso({ processo, documentos, consultado, perguntar, openU
       <form className="card lookup" onSubmit={consultar}>
         <label htmlFor="numero-processo">Consultar pelo número (base pública do DataJud)</label>
         <div>
-          <input id="numero-processo" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="0000000-00.0000.5.00.0000" inputMode="numeric" required />
-          <button className="primary-button" disabled={buscando || !numero.trim()}><Icon name="search" size={17} /> {buscando ? "Consultando..." : "Consultar"}</button>
+          <input id="numero-processo" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="0000000-00.0000.5.00.0000" inputMode="numeric" required disabled={!comConta} />
+          <button className="primary-button" disabled={!comConta || buscando || !numero.trim()}><Icon name="search" size={17} /> {buscando ? "Consultando..." : "Consultar"}</button>
         </div>
-        <p className="meta">O número é enviado ao CNJ. Consulte apenas processos seus ou com autorização.</p>
+        <p className="meta">{comConta
+          ? "O número é enviado ao CNJ. O resultado não é gravado na sua conta; fica na memória do servidor por 5 minutos. Consulte apenas processos seus ou com autorização."
+          : "Para consultar um processo, entre na sua conta. Na demonstração, use o documento de exemplo."}</p>
         {erro && <p className="answer-error" role="alert">{erro}</p>}
       </form>
 

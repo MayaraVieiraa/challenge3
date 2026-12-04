@@ -18,6 +18,7 @@ x-ambiente: &ambiente
   RQ_TIMEOUT: ${RQ_TIMEOUT:-900}
   SEGREDO_SESSAO: ${SEGREDO_SESSAO:?}
   UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+  DATAJUD_API_KEY: ${DATAJUD_API_KEY:-}  # consulta processual (decisão 0022); vazia, a consulta responde 503
 
 
 services:

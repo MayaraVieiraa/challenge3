@@ -214,8 +214,10 @@ def listar_checklists() -> dict:
 
 
 @app.post("/processos/consultar", response_model=Processo)
-def consultar_processo(corpo: ConsultaProcesso) -> Processo:
-    """Metadados no DataJud. POST para o número não aparecer no endereço nem nos logs de acesso. TODO: exigir login."""
+def consultar_processo(corpo: ConsultaProcesso, usuario: str = Depends(usuario_atual)) -> Processo:
+    """Metadados no DataJud, só com conta (decisão 0022). POST para o número não aparecer no endereço nem nos logs."""
+    if usuario == "anonimo":
+        raise HTTPException(status_code=401, detail="Entre na sua conta para consultar um processo.")
     try:
         return processos.consultar(corpo.numero, config.datajud_api_key)
     except ConsultaRecusada as e:

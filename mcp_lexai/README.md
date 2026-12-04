@@ -37,9 +37,12 @@ ambiente ou no arquivo `.env` na raiz do projeto, que o git ignora. Não grave a
 
 - Só por número, só Justiça do Trabalho. Não há busca por nome ou CPF. Registro com sigilo não é exibido.
 - Quem sabe o número consulta: o MCP não confere se a pessoa é parte no processo.
+- **O MCP não pede conta:** ele usa a chave direto, nesta máquina. A exigência de login vale só para a consulta no app
+  (decisão [0022](../docs/decisoes/0022-consulta-datajud.md)).
 - O número vai para o CNJ, e o resultado vai para o modelo do assistente.
-- **Ainda não testado contra a API real** (só com resposta simulada). Antes de usar, leia o termo de uso vigente; a
-  versão 1.1 limita a 120 requisições por minuto.
+- **Ainda sem consulta bem-sucedida contra a API real** (só com resposta simulada). Em 04/12/2026, duas tentativas com
+  número fictício, com cerca de 2 minutos entre elas, voltaram 429 (excesso de requisições). Antes de usar, leia o
+  termo de uso vigente; a versão 1.1 limita a 120 requisições por minuto.
 
 ## Privacidade e limites
 
@@ -47,7 +50,8 @@ ambiente ou no arquivo `.env` na raiz do projeto, que o git ignora. Não grave a
   consentimento da pessoa.
 - O documento é enviado com `guardar=false` e nome neutro, e o trecho literal dele não é devolvido. As frases sobre o
   documento são devolvidas.
-- A API ainda não tem autenticação: não exponha o backend fora da máquina.
+- A API tem contas, mas o MCP não faz login: perguntas e envios saem como anônimos, sem guarda do documento. Não
+  exponha o backend desta máquina na rede.
 - As respostas são geradas por IA, podem conter erros e não substituem orientação jurídica.
 
 ## Agentes: consulta e explicação

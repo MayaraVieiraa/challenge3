@@ -9,7 +9,7 @@ RUN uv sync --frozen --no-default-groups --group backend --no-install-project
 COPY contratos contratos
 COPY comum comum
 COPY backend backend
-COPY worker/__init__.py worker/filas.py worker/
+COPY worker/__init__.py worker/filas.py worker/trechos_usuario.py worker/
 COPY alembic.ini alembic.ini
 COPY infra/migracoes infra/migracoes
 RUN useradd --uid 10001 --create-home lexai

@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from backend import processos
 from backend.config import config
-from backend.main import app
+from backend.main import app, usuario_atual
 
 cliente = TestClient(app)
 
@@ -21,6 +21,7 @@ def preparar(monkeypatch, status=200, fontes=()):
         return status, {"hits": {"hits": [{"_source": f} for f in fontes]}}
 
     processos._cache.clear()
+    monkeypatch.setitem(app.dependency_overrides, usuario_atual, lambda: "conta-1")
     monkeypatch.setattr(config, "datajud_api_key", "APIKey chave==")
     monkeypatch.setattr(processos.consultar, "__defaults__", (enviar,))
     return chamadas
@@ -45,3 +46,10 @@ def test_numero_invalido_limite_e_falta_de_chave(monkeypatch):
     assert consultar(numero()).status_code == 429
     monkeypatch.setattr(config, "datajud_api_key", "")
     assert consultar(numero()).status_code == 503
+
+
+def test_sem_conta_nao_consulta_o_datajud(monkeypatch):
+    chamadas = preparar(monkeypatch)
+    monkeypatch.delitem(app.dependency_overrides, usuario_atual)
+    r = consultar(numero())
+    assert r.status_code == 401 and not chamadas
