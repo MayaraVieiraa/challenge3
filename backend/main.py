@@ -238,14 +238,18 @@ async def enviar_documento(
         referencia = guardar_entrada(dados)
     except ArquivoRecusado as e:
         raise HTTPException(status_code=413 if "maior" in str(e) else 415, detail=str(e)) from e
+    # A guarda é conferida antes de enfileirar: nunca registrar consentimento para um original que não será guardado.
+    armazenamento = _armazenamento() if guardar and usuario != "anonimo" else None
+    if guardar and usuario != "anonimo" and armazenamento is None:
+        Path(referencia).unlink(missing_ok=True)
+        raise HTTPException(status_code=503, detail="A guarda de documentos está desligada neste servidor. "
+                            "Envie sem marcar a opção de guardar.")
     tarefa_id = filas.enfileirar_documento(redis, usuario, referencia, guardar)
     privacidade.registrar_dono(redis, tarefa_id, usuario, config.sessao_minutos * 60)
 
     original_chave = None
-    if guardar and usuario != "anonimo":
-        arm = _armazenamento()
-        if arm is not None:
-            original_chave = arm.guardar_dados(usuario, tarefa_id, dados, extensao(dados))
+    if armazenamento is not None:
+        original_chave = armazenamento.guardar_dados(usuario, tarefa_id, dados, extensao(dados))
 
     if config.database_url.strip():
         prazo = datetime.now(UTC) + timedelta(days=config.retencao_dias) if guardar else None

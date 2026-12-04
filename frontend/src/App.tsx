@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 import { AVISO, acompanhar, enviarDocumento, enviarPergunta } from "./api"
 import type { Evento } from "./eventos"
-import { iniciais, primeiroNome, sair } from "./auth"
+import { apagarMeusDados, iniciais, primeiroNome, sair } from "./auth"
 import type { Usuario } from "./auth"
 import { Login } from "./Login"
 import { Respostas } from "./Respostas"
@@ -75,7 +75,7 @@ function NavigationSidebar({
         </div>
         <button className="nav-profile min-h-11 w-full border-0 bg-white text-left" onClick={() => { setActive("perfil"); close() }} aria-label={`${usuario.nome} — abrir meu perfil`} aria-current={active === "perfil" ? "page" : undefined}>
           <div className="avatar">{iniciais(usuario.nome)}</div>
-          <div><strong>{usuario.nome}</strong><span>{usuario.perfil === "admin" ? "Meu perfil" : "Demonstração"}</span></div>
+          <div><strong>{usuario.nome}</strong><span>{usuario.perfil === "conta" ? "Meu perfil" : "Demonstração"}</span></div>
           <Icon name="chevron" size={15} />
         </button>
       </aside>
@@ -383,7 +383,8 @@ function Help() {
   )
 }
 
-function UploadModal({ close, sent }: { close: () => void; sent: (arquivo: File, tarefaId: string) => void }) {
+function UploadModal({ close, sent, comConta }: { close: () => void; sent: (arquivo: File, tarefaId: string) => void; comConta: boolean }) {
+  const [guardar, setGuardar] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
@@ -399,7 +400,7 @@ function UploadModal({ close, sent }: { close: () => void; sent: (arquivo: File,
     try {
       const arquivo = await obter()
       if (arquivo.size > TAMANHO_MAXIMO) throw new Error("Arquivo maior que 20 MB.")
-      const tarefaId = await enviarDocumento(arquivo, false)
+      const tarefaId = await enviarDocumento(arquivo, comConta && guardar)
       if (mounted.current) sent(arquivo, tarefaId)
     } catch (e) {
       if (!mounted.current) return
@@ -450,8 +451,14 @@ function UploadModal({ close, sent }: { close: () => void; sent: (arquivo: File,
           onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError("") }}
         />
         <div className="modal-security">
-          <Icon name="shield" size={17} /> O arquivo original é apagado depois da análise.
+          <Icon name="shield" size={17} /> {comConta && guardar ? "O original fica guardado, cifrado, na sua conta, com prazo para exclusão." : "O arquivo original é apagado depois da análise."}
         </div>
+        {comConta && (
+          <label className="my-3 flex items-start gap-3 text-left text-sm leading-6">
+            <input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} className="mt-1 h-5 w-5" />
+            Autorizo guardar o documento original na minha conta (opcional).
+          </label>
+        )}
         {error && <p className="modal-error" role="alert">{error}</p>}
         <button className="primary-button full" onClick={analyze} disabled={analyzing}>
           {analyzing ? "Enviando..." : "Continuar para análise"} {!analyzing && <Icon name="arrow" size={18} />}
@@ -506,19 +513,48 @@ function PublicPage({ login, navigate, enter, signedIn }: { login: boolean; navi
 }
 
 function Profile({ usuario, logout }: { usuario: Usuario; logout: () => void }) {
-  const admin = usuario.perfil === "admin"
+  const conta = usuario.perfil === "conta"
+  const [confirmando, setConfirmando] = useState(false)
+  const [apagando, setApagando] = useState(false)
+  const [erro, setErro] = useState("")
   const dados = [
     ["E-mail", usuario.email],
-    ["Tipo de acesso", admin ? "Administrador (credencial provisória)" : "Demonstração"],
-    ["Persistência", "O acesso vale somente enquanto a página está aberta"],
+    ["Tipo de acesso", conta ? "Conta" : "Demonstração, sem conta"],
+    ["Sessão", "Vale enquanto a página está aberta"],
   ]
+  async function apagar() {
+    setApagando(true)
+    setErro("")
+    try {
+      await apagarMeusDados()
+      logout()
+    } catch (e) {
+      setErro((e as Error).message)
+      setApagando(false)
+    }
+  }
   return <main className="content">
     <div className="page-heading"><div><p className="eyebrow !text-sm">MINHA SESSÃO</p><h1>Meu perfil</h1><p className="intro !text-sm">Confira os dados do seu acesso.</p></div></div>
     <section className="max-w-2xl rounded-xl border border-[#dce4df] bg-white p-6 sm:p-8">
-      <div className="flex items-center gap-4"><div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e6bd77] text-xl font-bold text-[#24463d]">{iniciais(usuario.nome)}</div><div><h2 className="text-xl font-bold">{usuario.nome}</h2><p className="mt-1 text-sm text-[#52665d]">{admin ? "Conta provisória de teste" : "Perfil fictício para demonstração"}</p></div></div>
+      <div className="flex items-center gap-4"><div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e6bd77] text-xl font-bold text-[#24463d]">{iniciais(usuario.nome)}</div><div><h2 className="text-xl font-bold">{usuario.nome}</h2><p className="mt-1 text-sm text-[#52665d]">{conta ? "Sua conta" : "Perfil fictício para demonstração"}</p></div></div>
       <dl className="mt-7 grid gap-5 border-t border-[#dce4df] pt-6">{dados.map(([label, value]) => <div key={label}><dt className="text-sm font-semibold text-[#52665d]">{label}</dt><dd className="mt-1 break-words text-base">{value}</dd></div>)}</dl>
-      <div className="mt-7 rounded-lg bg-[#f1f6f3] p-4 text-sm leading-6 text-[#52665d]">Ainda não há contas reais. Ao sair, o estado desta sessão é descartado.</div>
-      <button className="mt-6 min-h-11 rounded-lg border border-[#a43c32] px-5 text-sm font-semibold text-[#96362e]" onClick={logout}>Sair da conta (logout)</button>
+      <div className="mt-7 rounded-lg bg-[#f1f6f3] p-4 text-sm leading-6 text-[#52665d]">{conta ? "Só você acessa as suas tarefas. O documento original só é guardado se você autorizar no envio." : "Sem conta, o documento é apagado depois da análise e os trechos expiram com a sessão."}</div>
+      {conta && (
+        <div className="mt-7 border-t border-[#dce4df] pt-6">
+          <h2 className="text-lg font-semibold">Apagar meus dados</h2>
+          <p className="mt-2 text-sm leading-6 text-[#52665d]">Remove a conta, os documentos guardados, os trechos, as respostas e os registros de consentimento. Não dá para desfazer.</p>
+          {confirmando ? (
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button className="min-h-11 rounded-lg bg-[#96362e] px-5 text-sm font-semibold text-white disabled:opacity-70" disabled={apagando} onClick={() => void apagar()}>{apagando ? "Apagando..." : "Sim, apagar tudo"}</button>
+              <button className="min-h-11 rounded-lg border border-[#b8c9bf] px-5 text-sm font-semibold" disabled={apagando} onClick={() => setConfirmando(false)}>Cancelar</button>
+            </div>
+          ) : (
+            <button className="mt-4 min-h-11 rounded-lg border border-[#a43c32] px-5 text-sm font-semibold text-[#96362e]" onClick={() => setConfirmando(true)}>Apagar meus dados</button>
+          )}
+          {erro && <p role="alert" className="mt-3 text-sm text-[#96362e]">{erro}</p>}
+        </div>
+      )}
+      <button className="mt-6 min-h-11 rounded-lg border border-[#a43c32] px-5 text-sm font-semibold text-[#96362e]" onClick={logout}>{conta ? "Sair da conta" : "Sair da demonstração"}</button>
     </section>
   </main>
 }
@@ -660,7 +696,7 @@ export default function App() {
           <span role="note">{AVISO}</span>
         </footer>
       </div>
-      {uploadOpen && <UploadModal close={() => setUploadOpen(false)} sent={followDocument} />}
+      {uploadOpen && <UploadModal close={() => setUploadOpen(false)} sent={followDocument} comConta={usuario.perfil === "conta"} />}
     </div>
   )
 }

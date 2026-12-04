@@ -1,3 +1,4 @@
+import { cabecalhosAuth } from "./auth";
 import type { Evento } from "./eventos";
 
 export const AVISO =
@@ -39,37 +40,72 @@ export function enviarDocumento(arquivo: File, guardar: boolean) {
   const corpo = new FormData();
   corpo.append("arquivo", arquivo);
   corpo.append("guardar", String(guardar));
-  return criarTarefa("/api/tarefas/documentos", { body: corpo });
+  return criarTarefa("/api/tarefas/documentos", { body: corpo, headers: cabecalhosAuth() });
 }
 
 export function enviarPergunta(pergunta: string, documentoId: string | null) {
   return criarTarefa("/api/tarefas/perguntas", {
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...cabecalhosAuth() },
     body: JSON.stringify({ pergunta, documento_id: documentoId }),
   });
 }
 
-/** Acompanha a tarefa por SSE. Devolve a função que encerra a conexão. */
+/** Acompanha a tarefa por SSE. Devolve a função que encerra a conexão.
+ *  Usa `fetch` porque o `EventSource` não envia o cabeçalho de autorização, e só o dono lê a tarefa de uma conta. */
 export function acompanhar(tarefaId: string, receber: (evento: Evento) => void): () => void {
-  const fonte = new EventSource(`/api/tarefas/${tarefaId}/eventos`);
+  const controle = new AbortController();
+  const cabecalhos = cabecalhosAuth();
+  let ultimo = 0;
   let falhas = 0;
-  fonte.onmessage = (m) => {
-    falhas = 0;
-    const evento = JSON.parse(m.data) as Evento;
-    if (evento.tipo === "concluido" || evento.tipo === "erro") fonte.close();
+  let fim = false;
+  const encerrar = (evento: Evento) => {
+    fim = true;
     receber(evento);
   };
-  // O EventSource reconecta sozinho e o backend reenvia só o que faltou (Last-Event-ID). Desiste após várias falhas.
-  fonte.onopen = () => {
-    falhas = 0;
-  };
-  fonte.onerror = () => {
+  const caiu = (mensagem: string) => encerrar({ tipo: "erro", mensagem, o_que_fazer: "Tente de novo." });
+
+  async function conectar() {
+    try {
+      const r = await fetch(`/api/tarefas/${tarefaId}/eventos?ultimo_ordem=${ultimo}`, {
+        headers: { Accept: "text/event-stream", ...cabecalhos },
+        signal: controle.signal,
+      });
+      if (r.status >= 400 && r.status < 500) return caiu("Sua sessão não permite acompanhar esta tarefa.");
+      if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+      const leitor = r.body.getReader();
+      const texto = new TextDecoder();
+      let resto = "";
+      while (!fim) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        const linhas = (resto + texto.decode(value, { stream: true })).split(/\r?\n/);
+        resto = linhas.pop() ?? "";
+        for (const linha of linhas) {
+          if (fim || !linha.startsWith("data:")) continue;
+          const evento = JSON.parse(linha.slice(5)) as Evento & { seq?: number };
+          if (evento.seq) {
+            if (evento.seq <= ultimo) continue;
+            ultimo = evento.seq;
+          }
+          falhas = 0;
+          if (evento.tipo === "concluido" || evento.tipo === "erro") encerrar(evento);
+          else receber(evento);
+        }
+      }
+    } catch {
+      if (controle.signal.aborted) return;
+    }
+    if (fim || controle.signal.aborted) return;
     falhas += 1;
-    if (fonte.readyState !== EventSource.CLOSED && falhas < 5) return;
-    fonte.close();
-    receber({ tipo: "erro", mensagem: "A conexão com o servidor caiu.", o_que_fazer: "Tente de novo." });
+    if (falhas >= 5) return caiu("A conexão com o servidor caiu.");
+    window.setTimeout(() => void conectar(), 1500);
+  }
+
+  void conectar();
+  return () => {
+    fim = true;
+    controle.abort();
   };
-  return () => fonte.close();
 }
 
 export type Movimento = { data: string | null; nome: string; complementos: string[] };

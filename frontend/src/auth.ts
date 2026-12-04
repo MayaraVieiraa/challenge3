@@ -1,34 +1,66 @@
 /**
- * Autenticação provisória, só no navegador, até a integração com o Firebase Authentication.
- * A credencial abaixo é FICTÍCIA e fica visível no código entregue ao navegador: não protege nada, e a API continua
- * sem autenticação. As telas só conhecem `Usuario`, `entrar`, `entrarDemonstracao` e `sair`; na integração, troque o
- * corpo dessas funções.
+ * Contas de verdade (API do Lexai: senha com Argon2 e sessão que expira) e o modo demonstração, sem conta.
+ * O token fica só na memória da página: recarregar encerra a sessão, e nada fica no armazenamento do navegador.
  */
 export type Usuario = {
   nome: string;
   email: string;
-  perfil: "admin" | "demonstracao";
+  perfil: "conta" | "demonstracao";
 };
-
-const CREDENCIAL_FALSA = { email: "admin@gmail.com", senha: "admin12345" };
 
 export const USUARIO_DEMONSTRACAO: Usuario = { nome: "Ana Ferreira", email: "ana@exemplo.com", perfil: "demonstracao" };
 
 export class FalhaDeLogin extends Error {}
 
-export async function entrar(email: string, senha: string): Promise<Usuario> {
-  if (email.trim().toLowerCase() !== CREDENCIAL_FALSA.email || senha !== CREDENCIAL_FALSA.senha) {
-    // Mesma mensagem para e-mail ou senha errados, como deve continuar com o Firebase.
-    throw new FalhaDeLogin("E-mail ou senha incorretos.");
+let token = "";
+
+export const cabecalhosAuth = (): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {});
+
+async function chamar(url: string, init: RequestInit): Promise<Record<string, unknown>> {
+  let r: Response;
+  try {
+    r = await fetch(url, init);
+  } catch {
+    throw new FalhaDeLogin("Não consegui falar com o servidor. Tente de novo.");
   }
-  return { nome: "Administrador", email: CREDENCIAL_FALSA.email, perfil: "admin" };
+  const corpo = await r.json().catch(() => null);
+  if (!r.ok) {
+    throw new FalhaDeLogin(typeof corpo?.detail === "string" ? corpo.detail : `O servidor recusou o pedido (erro ${r.status}).`);
+  }
+  return corpo ?? {};
 }
 
+async function abrirSessao(rota: string, email: string, senha: string): Promise<Usuario> {
+  const limpo = email.trim().toLowerCase();
+  const corpo = await chamar(rota, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: limpo, senha }),
+  });
+  token = String(corpo.access_token ?? "");
+  return { nome: limpo.split("@")[0], email: limpo, perfil: "conta" };
+}
+
+export const entrar = (email: string, senha: string) => abrirSessao("/api/auth/login", email, senha);
+
+export const criarConta = (email: string, senha: string) => abrirSessao("/api/auth/registrar", email, senha);
+
 export async function entrarDemonstracao(): Promise<Usuario> {
+  token = "";
   return USUARIO_DEMONSTRACAO;
 }
 
-export async function sair(): Promise<void> {}
+export async function sair(): Promise<void> {
+  const cabecalhos = cabecalhosAuth();
+  token = "";
+  if (cabecalhos.Authorization) await fetch("/api/auth/logout", { method: "POST", headers: cabecalhos }).catch(() => {});
+}
+
+/** Apaga no servidor a conta e tudo o que é dela (documentos, trechos, respostas, sessões). */
+export async function apagarMeusDados(): Promise<void> {
+  await chamar("/api/conta/meus-dados", { method: "DELETE", headers: cabecalhosAuth() });
+  token = "";
+}
 
 export const iniciais = (nome: string) =>
   nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
