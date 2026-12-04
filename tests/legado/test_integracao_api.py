@@ -28,8 +28,11 @@ def eventos(resposta):
 class TestApi(unittest.TestCase):
     def test_pagina_e_saude(self):
         c = TestClient(criar_app(ServicoFalso()))
-        self.assertIn('LexIA', c.get('/').text)
-        self.assertEqual(c.get('/saude').json(), dict(ok=True, versao='v3.6'))
+        pagina = c.get('/').text
+        self.assertIn('Lexo.AI', pagina)
+        self.assertIn('/api/consultar_processo', pagina)
+        self.assertIn('LexIA', c.get('/classico').text)
+        self.assertEqual(c.get('/saude').json(), dict(ok=True, versao='v3.6', consulta_processual=False))
 
     def test_eventos_sse(self):
         r = TestClient(criar_app(ServicoFalso())).post('/api/perguntar', json=dict(pergunta='Tenho direito a férias?'))

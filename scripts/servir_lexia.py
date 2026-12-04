@@ -19,8 +19,17 @@ Configuração por variáveis de ambiente (nenhuma chave fica no código nem no 
   LEXIA_MAX_SIMULTANEAS     perguntas respondidas ao mesmo tempo (padrão 4)
   LEXIA_REGISTRO            arquivo JSONL do registro técnico (padrão logs/lexia_registro.jsonl); sem texto das perguntas
   LEXIA_CONFIAR_PROXY       '1' atrás de um proxy reverso (nginx, Caddy): usa o X-Forwarded-For para o limite por IP
+  DATAJUD_API_KEY           chave pública do DataJud: liga o campo Consulta processual (docs/consulta_processual.md);
+                            sem ela, o campo aparece como indisponível
+  LEXIA_CONSULTA_LLM        '1': um LLM redige o texto e o resumo da consulta processual (padrão: modelo fixo)
+  LEXIA_CONSULTA_MODELO     modelo desse LLM, só da consulta processual (padrão: o modelo principal). Não muda o
+                            modelo das perguntas
+  LEXIA_REGISTRO_CONSULTA   JSONL do registro da consulta processual (padrão logs/consulta_processual.jsonl); número
+                            do processo só como hash
   LEXIA_FERRAMENTAS         padrão '1': v3.6 congelada (2026-12-03), a escolha pode chamar a ferramenta
-                            buscar_fontes quando há gatilho (src/integracao/ferramentas.py). '0' volta à v3.5
+                            buscar_fontes quando há gatilho (worker/evidencia/ferramentas.py). '0' volta à v3.5
+As variáveis também podem ficar em .env.servico.local (fora do Git; modelo em .env.servico.example): o arquivo é lido
+na partida e não sobrescreve o que já estiver definido no ambiente.
 Uso:   python scripts/servir_lexia.py [--host 127.0.0.1] [--port 8000]
 """
 import argparse
@@ -43,14 +52,13 @@ PADROES = dict(
 )
 
 
-def clientes():
+def _fabrica():
+    """(função modelo → cliente, padrões do provedor), conforme LEXIA_LLM e as variáveis do provedor."""
     tipo = os.environ.get('LEXIA_LLM', 'ollama')
     if tipo not in PADROES:
         raise SystemExit(f'LEXIA_LLM deve ser ollama ou openai (veio {tipo!r})')
     p = PADROES[tipo]
     url = os.environ.get('LEXIA_LLM_URL', p['url'])
-    modelo = os.environ.get('LEXIA_MODELO', p['modelo'])
-    fallback = os.environ.get('LEXIA_MODELO_FALLBACK', p['fallback'])
     if tipo == 'ollama':
         keep_alive = os.environ.get('LEXIA_OLLAMA_KEEP_ALIVE', '30m')
         keep_alive = int(keep_alive) if keep_alive.lstrip('-').isdigit() else keep_alive
@@ -62,7 +70,21 @@ def clientes():
         extra = json.loads(os.environ.get('LEXIA_CORPO_EXTRA', '{}'))
         cache = os.environ.get('LEXIA_PROMPT_CACHE', 'implicito')
         fazer = lambda m: ClienteOpenAI(m, url, chave, corpo_extra=extra, cache=cache)
+    return fazer, p
+
+
+def clientes():
+    """Modelo principal e de fallback das perguntas (LEXIA_MODELO, LEXIA_MODELO_FALLBACK)."""
+    fazer, p = _fabrica()
+    modelo = os.environ.get('LEXIA_MODELO', p['modelo'])
+    fallback = os.environ.get('LEXIA_MODELO_FALLBACK', p['fallback'])
     return fazer(modelo), (None if fallback == 'nenhum' else fazer(fallback))
+
+
+def cliente_consulta():
+    """LLM só da Consulta processual: LEXIA_CONSULTA_MODELO (padrão: o modelo principal das perguntas)."""
+    fazer, p = _fabrica()
+    return fazer(os.environ.get('LEXIA_CONSULTA_MODELO') or os.environ.get('LEXIA_MODELO', p['modelo']))
 
 
 def registrador(caminho):
@@ -76,11 +98,24 @@ def registrador(caminho):
     return registrar
 
 
+def carregar_env_local(caminho=ROOT / '.env.servico.local'):
+    """Lê CHAVE=valor do arquivo local, sem sobrescrever o ambiente. Linhas vazias e com # são ignoradas."""
+    if not caminho.exists():
+        return
+    for linha in caminho.read_text(encoding='utf-8').splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith('#') or '=' not in linha:
+            continue
+        chave, valor = linha.split('=', 1)
+        os.environ.setdefault(chave.strip(), valor.strip().strip('"').strip("'"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8000)
     args = ap.parse_args()
+    carregar_env_local()
 
     import uvicorn
     from worker.evidencia.api import criar_app
@@ -116,11 +151,21 @@ def main():
     servico = Servico(principal, montar, fallback=fallback, busca_complementar=BuscaComTrava(rec),
                       registrar=registrador(os.environ.get('LEXIA_REGISTRO', ROOT / 'logs/lexia_registro.jsonl')),
                       executor=ExecutorComTrava(rec, config) if ferramentas else None)
+    consulta = None
+    if os.environ.get('DATAJUD_API_KEY'):
+        from worker.evidencia.consulta_processual.agente import AgenteConsultaProcessual
+        from worker.evidencia.consulta_processual.ponte_mcp import ChamadorMCP
+        from worker.evidencia.consulta_processual.servico import ServicoConsultaProcessual
+        consulta = ServicoConsultaProcessual(
+            AgenteConsultaProcessual(ChamadorMCP()),
+            cliente=cliente_consulta() if os.environ.get('LEXIA_CONSULTA_LLM') == '1' else None,
+            registrar=registrador(os.environ.get('LEXIA_REGISTRO_CONSULTA', ROOT / 'logs/consulta_processual.jsonl')))
     app = criar_app(servico, limite_por_hora=int(os.environ.get('LEXIA_LIMITE_POR_HORA', 20)),
                     max_simultaneas=int(os.environ.get('LEXIA_MAX_SIMULTANEAS', 4)),
-                    confiar_proxy=os.environ.get('LEXIA_CONFIAR_PROXY') == '1')
+                    confiar_proxy=os.environ.get('LEXIA_CONFIAR_PROXY') == '1', consulta=consulta)
     print(f'LexIA {servico.versao} em http://{args.host}:{args.port} · modelo {principal.modelo} · fallback '
-          f'{fallback.modelo if fallback else "desligado"}', flush=True)
+          f'{fallback.modelo if fallback else "desligado"} · consulta processual '
+          f'{"ligada" if consulta else "desligada (sem DATAJUD_API_KEY)"}', flush=True)
     try:
         uvicorn.run(app, host=args.host, port=args.port)
     finally:
