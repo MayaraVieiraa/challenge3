@@ -13,11 +13,11 @@ up:               ## sobe Postgres, Redis, MLflow e MinIO
 down:
 	$(COMPOSE) down
 migrar:
-	uv run alembic upgrade head
+	uv run --env-file .env alembic upgrade head
 backend:
-	uv run uvicorn backend.main:app --reload
+	uv run --env-file .env uvicorn backend.main:app --reload
 worker:           ## nativo no macOS (usa a GPU do M4)
-	uv run --group worker python -m worker.main
+	uv run --env-file .env --group worker python -m worker.main
 frontend:
 	cd frontend && npm install && npm run dev
 test:

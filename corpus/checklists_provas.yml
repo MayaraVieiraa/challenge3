@@ -1,0 +1,41 @@
+# Checklists de documentos e provas relevantes (RF08)
+# Rascunho para revisão e aprovação da Curadoria jurídica.
+status: rascunho_aguardando_curadoria
+por_pedido:
+  - id: horas_extras
+    titulo: Horas extras e intervalo
+    itens:
+      - Cartões de ponto, registros biométricos ou planilhas de horário.
+      - Mensagens, e-mails ou escalas de trabalho que mostrem jornada fora do horário contratado.
+      - Contracheques para conferir se houve pagamento parcial ou adicional noturno.
+  - id: vinculo_sem_carteira
+    titulo: Reconhecimento de vínculo (sem registro em CTPS)
+    itens:
+      - Conversas com chefia ou colegas sobre rotina, ordens e horários.
+      - Comprovantes de pagamento (PIX, transferências, recibos) e crachás/uniformes.
+      - Nomes de eventuais testemunhas que trabalharam no mesmo período.
+  - id: adicional_noturno
+    titulo: Adicional noturno
+    itens:
+      - Escalas de plantão ou registros de ponto entre 22h e 5h (urbano) ou horário noturno rural.
+      - Contracheques do período trabalhado.
+  - id: insalubridade_periculosidade
+    titulo: Adicional de insalubridade ou periculosidade
+    itens:
+      - Perfil Profissiográfico Previdenciário (PPP), fichas de EPI e descrição das atividades exercidas.
+      - Ordens de serviço ou fotos autorizadas do ambiente de trabalho, se disponíveis.
+  - id: rescisao_verbas
+    titulo: Verbas rescisórias, férias, 13º e FGTS
+    itens:
+      - Termo de Rescisão do Contrato de Trabalho (TRCT) e aviso prévio.
+      - Extrato analítico do FGTS (disponível no app FGTS da Caixa).
+      - Comprovantes de depósitos ou recibos de férias e 13º salário.
+por_fase:
+  - fase: antes_do_processo
+    itens:
+      - Documento de identificação e CTPS (física ou digital).
+      - Contrato de trabalho, contracheques e extratos de FGTS.
+  - fase: sentenca
+    itens:
+      - Texto integral da sentença com data de publicação e dispositivo literal.
+      - Comprovantes de valores já recebidos ou depositados nos autos, se houver.

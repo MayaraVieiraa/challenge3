@@ -162,7 +162,7 @@ def texto_precedente(dados, com_lei_posterior=True):
 
 class Recuperador:
     def __init__(self, database_url, device='cpu', carregar_reranker=True, reranker_max_length=512,
-                 versao_legislacao=VERSAO_LEGISLACAO):
+                 versao_legislacao=VERSAO_LEGISLACAO, modo='auto'):
         os.environ.setdefault('HF_HUB_OFFLINE', '1')
         os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
         import psycopg
@@ -172,7 +172,6 @@ class Recuperador:
         register_vector(self.conexao)
         self.versao_legislacao = versao_legislacao
         self.legislacao_d, self.legislacao_a = VERSOES_LEGISLACAO[versao_legislacao]
-        self.dataset_jurisprudencia = self._dataset_jurisprudencia()
         self._dataset_prec = None   # carregado só quando a configuração pede a fonte de precedentes
         self._df = {}   # frequência de documentos por (fonte, lexema), usada no IDF da busca lexical
         self.encoder = SentenceTransformer(MODELO, revision=REVISAO, device=device, local_files_only=True)
@@ -182,8 +181,28 @@ class Recuperador:
             from sentence_transformers import CrossEncoder
             self.reranker = CrossEncoder(RERANKER, max_length=reranker_max_length, device=device, local_files_only=True)
             self._max_length_original = self.reranker.max_length
-        if self._lexico_legislacao_de_outra_versao():
-            self.preparar_lexico()
+        self._unico = None
+        if modo not in ('auto', 'corpus_unico', 'legado'):
+            raise ValueError(f'Modo de recuperação desconhecido: {modo!r}')
+        usar_unico = modo == 'corpus_unico' or (modo == 'auto' and self._corpus_unico_disponivel())
+        if usar_unico:
+            from worker.evidencia.corpus_unico import RecuperadorCorpusUnico
+            self._unico = RecuperadorCorpusUnico(self.conexao, self.encoder, self.reranker)
+            self.dataset_jurisprudencia = None
+        else:
+            self.dataset_jurisprudencia = self._dataset_jurisprudencia()
+            if self._lexico_legislacao_de_outra_versao():
+                self.preparar_lexico()
+
+    def _corpus_unico_disponivel(self):
+        try:
+            reg = self.conexao.execute("SELECT to_regclass('public.corpus_juridico')").fetchone()[0]
+            if not reg:
+                return False
+            qtd = self.conexao.execute("SELECT 1 FROM corpus_juridico WHERE estado='em_uso' LIMIT 1").fetchone()
+            return qtd is not None
+        except Exception:
+            return False
 
     def _lexico_legislacao_de_outra_versao(self):
         """True se a visão lexical da legislação existe mas foi criada para outra versão (o comentário guarda o ID)."""
@@ -226,6 +245,8 @@ class Recuperador:
         return np.asarray(v, dtype=np.float32)
 
     def semantica(self, fonte, vetor, k):
+        if self._unico is not None:
+            return self._unico.semantica(fonte, vetor, k)
         if fonte == 'legislacao':
             sql = ('SELECT chunk_id FROM lex_clt.chunk_embeddings WHERE dataset_id=%s '
                    'ORDER BY embedding <=> %s, row_index LIMIT %s')
@@ -272,6 +293,8 @@ class Recuperador:
         modo='ts_rank' ou 'ts_rank_cd': ordenação nativa do PostgreSQL, sem IDF. ts_rank_cd foi a primeira versão
         e é a pior: favorece chunks curtos com termos genéricos (ver notebook 01, seção 10).
         """
+        if self._unico is not None:
+            return self._unico.lexical(fonte, pergunta, k)
         import math
         if fonte == 'precedentes':
             # índice próprio: texto normalizado, sem stopwords e com peso IDF (worker/evidencia/precedentes/normalizacao.py)
@@ -324,6 +347,8 @@ class Recuperador:
 
     # --- conteúdo e entrega -----------------------------------------------------------------------------
     def conteudo(self, candidatos):
+        if self._unico is not None:
+            return self._unico.conteudo(candidatos)
         por_fonte = {f: [c['chunk_id'] for c in candidatos if c['fonte'] == f] for f in FONTES_COM_PRECEDENTES}
         dados = {}
         if por_fonte['legislacao']:
@@ -358,6 +383,8 @@ class Recuperador:
 
     def buscar(self, pergunta, config=None):
         """Retorna (unidades entregues, diagnóstico). Unidade = artigo (legislação) ou decisão (jurisprudência)."""
+        if self._unico is not None:
+            return self._unico.buscar(pergunta, config)
         config = config or Configuracao()
         inicio = time.monotonic()
         if config.expandir_sinonimos:

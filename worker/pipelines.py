@@ -21,6 +21,17 @@ def _redis() -> Redis:
     return Redis.from_url(os.getenv("REDIS_URL", "redis://127.0.0.1:16379/0"))
 
 
+def ultima_tentativa() -> bool:
+    """True se o RQ não vai refazer a tarefa atual depois de uma falha (ou se não há job do RQ: testes, CLI)."""
+    try:
+        from rq import get_current_job
+
+        job = get_current_job()
+    except Exception:  # noqa: BLE001
+        return True
+    return job is None or not getattr(job, "retries_left", None)
+
+
 def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: bool, redis: Redis | None = None,
                         orquestrador=None) -> None:
     """PDF → leitura → segmentos → tipo/fase, campos e resultado → frases sobre o documento (com o trecho literal) →
@@ -43,13 +54,19 @@ def processar_documento(tarefa_id: str, usuario_id: str, caminho: str, guardar: 
 
     from .armazenamento import arquivo_local
 
+    ultima = ultima_tentativa()
+
+    def entrada(ref, guardar_original):
+        return arquivo_local(ref, guardar_original, ultima_tentativa=ultima)
+
     try:
-        _processar(tarefa_id, caminho, guardar, orquestrador, pub, arquivo_local, ler_documento, analisar,
+        _processar(tarefa_id, caminho, guardar, orquestrador, pub, entrada, ler_documento, analisar,
                    pergunta_sobre_pedidos, em_uso, versoes, guardar_trechos)
     except Exception:
-        log.exception("falha no documento", extra={"tarefa": tarefa_id})
-        pub(Erro(mensagem="Não consegui terminar a análise do documento.",
-                 o_que_fazer="Tente enviar de novo daqui a alguns minutos."))
+        log.exception("falha no documento", extra={"tarefa": tarefa_id, "ultima_tentativa": ultima})
+        if ultima:  # antes disso o RQ tenta de novo: um Erro agora fecharia o acompanhamento no app
+            pub(Erro(mensagem="Não consegui terminar a análise do documento.",
+                     o_que_fazer="Tente enviar de novo daqui a alguns minutos."))
         raise  # o RQ refaz uma vez (MAX_TENTATIVAS)
 
 
@@ -156,8 +173,11 @@ def responder_pergunta(tarefa_id: str, usuario_id: str, pergunta: str, documento
         orq.publicar = pub
         estado = orq.responder(pergunta, tarefa_id=tarefa_id, documento=documento)
     except Exception:
-        log.exception("falha na pergunta", extra={"tarefa": tarefa_id})
-        pub(Erro(mensagem="Não consegui responder à pergunta.", o_que_fazer="Tente de novo daqui a alguns minutos."))
+        ultima = ultima_tentativa()
+        log.exception("falha na pergunta", extra={"tarefa": tarefa_id, "ultima_tentativa": ultima})
+        if ultima:  # sem este evento o app ficaria esperando a resposta para sempre
+            pub(Erro(mensagem="Não consegui responder a sua pergunta agora.",
+                     o_que_fazer="Tente de novo daqui a alguns minutos."))
         raise
     from .modelos.monitoramento import registrar_validacao
     from .modelos.registro import em_uso

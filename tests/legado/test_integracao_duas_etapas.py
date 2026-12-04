@@ -112,20 +112,20 @@ class TestGerar(unittest.TestCase):
         self.assertIn('[Fonte 1]', r['mensagens_redacao'][1]['content'])
 
     def test_modulo_funciona_fora_do_pacote_como_no_kaggle(self):
-        raiz = Path(__file__).resolve().parents[1] / 'worker/evidencia'
+        raiz = Path(__file__).resolve().parents[2] / 'worker/evidencia'
         with tempfile.TemporaryDirectory() as pasta:
-            for nome in ('duas_etapas.py', 'prompt_juridico.py'):
+            for nome in ('duas_etapas.py', 'prompts.py'):
                 shutil.copy(raiz / nome, pasta)
             sys.path.insert(0, pasta)
             try:
-                for nome in ('duas_etapas', 'prompt_juridico'):
+                for nome in ('duas_etapas', 'prompts'):
                     sys.modules.pop(nome, None)
                 mod = importlib.import_module('duas_etapas')
                 m, _ = mod.montar_escolha('Q?', FONTES, '2026-11-22')
                 self.assertEqual(json.loads(json.dumps(m))[0]['role'], 'system')
             finally:
                 sys.path.remove(pasta)
-                for nome in ('duas_etapas', 'prompt_juridico'):
+                for nome in ('duas_etapas', 'prompts'):
                     sys.modules.pop(nome, None)
 
 

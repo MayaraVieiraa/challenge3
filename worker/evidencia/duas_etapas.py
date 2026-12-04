@@ -22,9 +22,9 @@ from __future__ import annotations
 import json
 
 try:                                      # no projeto
-    from .prompt_juridico import SYSTEM_PROMPT_LEGAL_V3, build_rag_prompt
+    from .prompts import SYSTEM_PROMPT_LEGAL_V3, build_rag_prompt
 except ImportError:                       # no kernel do Kaggle, os dois arquivos vão juntos, sem o pacote
-    from prompt_juridico import SYSTEM_PROMPT_LEGAL_V3, build_rag_prompt
+    from prompts import SYSTEM_PROMPT_LEGAL_V3, build_rag_prompt
 
 MAX_FONTES = 2
 OPCOES_ESCOLHA = {'num_predict': 200}

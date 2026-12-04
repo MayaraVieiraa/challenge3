@@ -43,3 +43,12 @@ def test_pesquisa_expande_so_na_primeira_busca():
     assert "prévio proporcional" in b.consultas[0] and saida.dados["termos_acrescentados"]
     AgentePesquisa(b).executar(estado)  # 2ª passada = nova busca pedida pela Validação: reformula, não expande de novo
     assert b.consultas[1].endswith("CLT direito do trabalho")
+
+
+def test_recorrer_leva_aos_termos_do_recurso_contra_sentenca():
+    # "Devo recorrer?" sozinho casava o art. 542 da CLT (recurso contra ato de sindicato, "dentro de 30 dias").
+    from worker.evidencia.agentes.expansao import expandir
+
+    consulta, termos = expandir("Devo recorrer?")
+    assert "ordinário" in termos and "Varas" in termos and "embargos" in termos
+    assert expandir("O que é recurso ordinário?")[1]  # a regra vale para "recurso" também

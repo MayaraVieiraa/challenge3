@@ -22,7 +22,7 @@ import re
 
 from . import guardas as g
 from .context_window import validar_janela_contexto
-from .prompt_juridico import SYSTEM_PROMPT_LEGAL, build_rag_prompt
+from .prompts import SYSTEM_PROMPT_LEGAL, build_rag_prompt
 from .stracting import extrair_fatos, rotear_intencao
 
 MODELO_GERACAO = 'qwen3:8b-q8_0'

@@ -169,3 +169,4 @@ coverage.xml
 /dados/relatorios/integracao/guardrails/entrada_perguntas_curadoria.csv
 # Saída do notebook 01 gravada fora do lugar (o certo é dados/processed/, também ignorado)
 /avaliacao/notebooks/01_legislacao/data/
+*.tsbuildinfo

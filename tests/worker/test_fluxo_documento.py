@@ -172,3 +172,54 @@ def test_worker_no_macos_nao_faz_fork():
     from worker.main import classe_worker
 
     assert classe_worker("darwin") is SimpleWorker and classe_worker("linux") is Worker
+
+class _OrquestradorQuebrado:
+    publicar = None
+
+    def responder(self, *_a, **_k):
+        raise ConnectionError("Ollama fora")
+
+    def explicar(self, *_a, **_k):
+        raise ConnectionError("Ollama fora")
+
+
+def _eventos_com_falha(redis, tarefa_id, rodar):
+    """Como `_eventos`, mas a função deve levantar (o RQ precisa ver a falha para tentar de novo)."""
+    ps = redis.pubsub()
+    ps.subscribe(canal_tarefa(tarefa_id))
+    ps.get_message()
+    with pytest.raises(ConnectionError):
+        rodar()
+    saida = []
+    while (m := ps.get_message(timeout=0.2)) is not None:
+        if m["type"] == "message":
+            saida.append(ler_mensagem(m["data"])[1])
+    return saida
+
+
+def test_pergunta_que_falha_na_ultima_tentativa_publica_erro():
+    from worker.pipelines import responder_pergunta
+
+    r = fakeredis.FakeRedis()
+    eventos = _eventos_com_falha(r, "p3", lambda: responder_pergunta("p3", "u1", "O que é aviso prévio?", None,
+                                                                    redis=r, orquestrador=_OrquestradorQuebrado()))
+    assert [e.tipo for e in eventos] == ["erro"]  # sem ele o app esperaria a resposta para sempre
+
+
+def test_falha_antes_da_ultima_tentativa_nao_fecha_o_app_e_mantem_o_arquivo(tmp_path, monkeypatch):
+    import os
+
+    import worker.pipelines as p
+    from worker.pipelines import responder_pergunta
+
+    monkeypatch.setattr(p, "ultima_tentativa", lambda: False)
+    r = fakeredis.FakeRedis()
+    eventos = _eventos_com_falha(r, "p4", lambda: responder_pergunta("p4", "u1", "O que é aviso prévio?", None,
+                                                                    redis=r, orquestrador=_OrquestradorQuebrado()))
+    assert all(e.tipo != "erro" for e in eventos)
+
+    caminho = _pdf(tmp_path, ACORDAO)
+    eventos = _eventos_com_falha(r, "t9", lambda: processar_documento("t9", "u1", caminho, guardar=False, redis=r,
+                                                                      orquestrador=_OrquestradorQuebrado()))
+    assert all(e.tipo != "erro" for e in eventos)
+    assert os.path.exists(caminho)  # fica para a nova tentativa do RQ

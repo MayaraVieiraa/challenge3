@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ParOuroNLI",
+  "type": "object",
+  "required": ["id", "frase", "trecho", "rotulo", "erro_grave", "status"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "frase": {"type": "string", "minLength": 1},
+    "trecho": {"type": "string", "minLength": 1},
+    "rotulo": {"type": "string", "enum": ["sustenta", "contradiz", "nao_trata"]},
+    "erro_grave": {"type": "boolean"},
+    "categoria": {"type": "string"},
+    "status": {"type": "string", "enum": ["rascunho_aguardando_curadoria", "aprovado"]}
+  },
+  "additionalProperties": true
+}

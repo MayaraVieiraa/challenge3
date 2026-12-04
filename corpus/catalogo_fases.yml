@@ -1,0 +1,56 @@
+# Catálogo de fases do processo trabalhista (RF05)
+# Rascunho para revisão e aprovação da Curadoria jurídica antes de ir para uso na demo.
+status: rascunho_aguardando_curadoria
+fases:
+  - id: antes_do_processo
+    titulo: Antes do processo
+    exige_advogado: false
+    resumo: Momento anterior ao ajuizamento, em que o trabalhador reúne provas ou busca acordo/orientação.
+    proximos_passos_possiveis:
+      - Reunir documentos básicos do vínculo (CTPS, contracheques, extratos do FGTS, mensagens).
+      - Procurar sindicato, Defensoria Pública ou setor de atermação do TRT para esclarecimentos iniciais.
+      - Verificar se existe acordo ou termo de rescisão já assinado para conferência por profissional.
+  - id: peticao_inicial
+    titulo: Petição inicial / Ajuizamento
+    exige_advogado: false
+    resumo: Ação trabalhista já protocolada com os pedidos iniciais; pode haver designação de audiência.
+    proximos_passos_possiveis:
+      - Aguardar citação da parte reclamada e data da audiência inicial ou de conciliação.
+      - Conferir no documento a data, horário e formato (presencial ou telepresencial) da audiência.
+  - id: audiencia
+    titulo: Audiência
+    exige_advogado: false
+    resumo: Sessão para tentativa de acordo, apresentação de defesa e eventual oitiva de partes/testemunhas.
+    proximos_passos_possiveis:
+      - Possibilidade de conciliação (acordo) ou encaminhamento para contestação e instrução.
+      - Se houver redesignação, conferir a nova data e intimações na ata de audiência.
+  - id: instrucao
+    titulo: Instrução probatória
+    exige_advogado: false
+    resumo: Fase de produção de provas (documentos, perícia técnica/contábil e depoimentos).
+    proximos_passos_possiveis:
+      - Cumprimento de prazos para juntada de documentos, manifestação sobre laudo pericial ou indicação de testemunhas.
+      - Encerramento da instrução e abertura de prazo para razões finais antes da sentença.
+  - id: sentenca
+    titulo: Sentença (1º grau)
+    exige_advogado: false
+    resumo: Decisão do juiz do Trabalho sobre cada pedido (procedente, improcedente ou parcialmente procedente).
+    proximos_passos_possiveis:
+      - Se houver dúvida ou omissão no texto, cabem embargos de declaração no prazo legal (regra geral, conferir data de publicação no processo).
+      - Em caso de discordância com o mérito, cabe recurso ordinário ao TRT no prazo legal, observando os requisitos de representação.
+      - Sem recurso, a decisão transita em julgado e segue para liquidação/cumprimento.
+  - id: recurso
+    titulo: Fase recursal (TRT / TST)
+    exige_advogado: true
+    aviso_sumula_425: "Atenção (Súmula 425 do TST): nos recursos aos Tribunais Superiores (TST) e em medidas específicas, é indispensável acompanhamento por advogado."
+    resumo: Análise do recurso por colegiado (acórdão) no TRT ou eventual recurso de revista ao TST.
+    proximos_passos_possiveis:
+      - Aguardar julgamento do recurso ou publicação de acórdão.
+      - Consultar advogado ou Defensoria para avaliar cabimento de recursos posteriores.
+  - id: execucao
+    titulo: Liquidação e execução
+    exige_advogado: false
+    resumo: Apuração dos valores devidos e cobrança após decisão definitiva.
+    proximos_passos_possiveis:
+      - Apresentação ou conferência de cálculos de liquidação e eventual impugnação.
+      - Expedição de alvará ou medidas de pagamento após homologação dos cálculos.
