@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { criarConta, entrar, entrarDemonstracao, FalhaDeLogin } from "./auth";
 import type { Usuario } from "./auth";
+import { TEXTO_TERMOS } from "./termos";
 
 const CAMPO = "min-h-12 w-full rounded-lg border border-[#aebfb5] bg-white px-3 text-base font-normal";
 
@@ -65,7 +66,7 @@ export function Login({ aoEntrar }: { aoEntrar: (usuario: Usuario) => void }) {
           {novo && (
             <label className="flex items-start gap-3 text-sm leading-6 text-[#52665d]">
               <input type="checkbox" required checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 h-5 w-5" />
-              Concordo que o Lexai guarde meu e-mail, a senha protegida (Argon2) e o registro das minhas tarefas. Documentos só são guardados se eu marcar essa opção no envio. Posso apagar tudo em “Meu perfil”.
+              {TEXTO_TERMOS}
             </label>
           )}
           <button type="submit" disabled={entrando} className="min-h-12 rounded-lg bg-[#176b58] px-4 text-sm font-semibold text-white disabled:opacity-70">

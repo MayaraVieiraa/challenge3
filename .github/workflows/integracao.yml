@@ -31,4 +31,5 @@ jobs:
         with: { enable-cache: true, cache-dependency-glob: uv.lock }
       - run: uv python install 3.12
       - run: uv sync --frozen --group dev --group backend
+      - run: uv run alembic upgrade head
       - run: uv run pytest -q -m integracao tests/integracao

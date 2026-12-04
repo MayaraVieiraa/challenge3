@@ -1,3 +1,5 @@
+import { VERSAO_TERMOS } from "./termos";
+
 /**
  * Contas de verdade (API do Lexai: senha com Argon2 e sessão que expira) e o modo demonstração, sem conta.
  * O token fica só na memória da página: recarregar encerra a sessão, e nada fica no armazenamento do navegador.
@@ -6,6 +8,7 @@ export type Usuario = {
   nome: string;
   email: string;
   perfil: "conta" | "demonstracao";
+  termosPendentes?: boolean;
 };
 
 export const USUARIO_DEMONSTRACAO: Usuario = { nome: "Ana Ferreira", email: "ana@exemplo.com", perfil: "demonstracao" };
@@ -30,20 +33,30 @@ async function chamar(url: string, init: RequestInit): Promise<Record<string, un
   return corpo ?? {};
 }
 
-async function abrirSessao(rota: string, email: string, senha: string): Promise<Usuario> {
+async function abrirSessao(rota: string, email: string, senha: string, extra: Record<string, string> = {}): Promise<Usuario> {
   const limpo = email.trim().toLowerCase();
   const corpo = await chamar(rota, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: limpo, senha }),
+    body: JSON.stringify({ email: limpo, senha, ...extra }),
   });
   token = String(corpo.access_token ?? "");
-  return { nome: limpo.split("@")[0], email: limpo, perfil: "conta" };
+  return { nome: limpo.split("@")[0], email: limpo, perfil: "conta", termosPendentes: corpo.termos_pendentes === true };
 }
 
 export const entrar = (email: string, senha: string) => abrirSessao("/api/auth/login", email, senha);
 
-export const criarConta = (email: string, senha: string) => abrirSessao("/api/auth/registrar", email, senha);
+/** Só chame depois de a pessoa marcar o aceite: a versão enviada fica registrada no servidor. */
+export const criarConta = (email: string, senha: string) =>
+  abrirSessao("/api/auth/registrar", email, senha, { versao_termos: VERSAO_TERMOS });
+
+export async function aceitarTermos(): Promise<void> {
+  await chamar("/api/conta/aceitar-termos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...cabecalhosAuth() },
+    body: JSON.stringify({ versao_termos: VERSAO_TERMOS }),
+  });
+}
 
 export async function entrarDemonstracao(): Promise<Usuario> {
   token = "";

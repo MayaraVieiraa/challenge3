@@ -98,6 +98,29 @@ class Credenciais(BaseModel):
     senha: str
 
 
+class Cadastro(Credenciais):
+    versao_termos: str = ""  # a versão que a pessoa marcou na tela
+
+
+class AceiteTermos(BaseModel):
+    versao_termos: str
+
+
+def _exigir_versao_vigente(versao: str) -> None:
+    if versao != banco.VERSAO_TERMOS:
+        raise HTTPException(status_code=400, detail="Leia e aceite os termos atuais para continuar. Recarregue a página.")
+
+
+def conta_com_termos(usuario: str = Depends(usuario_atual)) -> str:
+    """Só passa quem tem conta e aceitou os termos vigentes (decisão 0022)."""
+    if usuario == "anonimo":
+        raise HTTPException(status_code=401, detail="Entre na sua conta para consultar um processo.")
+    with _conectar_db() as conn:
+        if not banco.termos_aceitos(conn, usuario):
+            raise HTTPException(status_code=403, detail="Aceite os termos atuais para consultar um processo.")
+    return usuario
+
+
 class Pergunta(BaseModel):
     pergunta: str
     documento_id: str | None = None
@@ -144,15 +167,16 @@ def ready(redis: Redis = Depends(get_redis)) -> JSONResponse:
 
 
 @app.post("/auth/registrar")
-def registrar(cred: Credenciais) -> dict:
+def registrar(cred: Cadastro) -> dict:
     if not config.database_url.strip():
         raise HTTPException(status_code=503, detail="Banco de dados não configurado para contas.")
+    _exigir_versao_vigente(cred.versao_termos)
     with _conectar_db() as conn:
         try:
             conta_id = banco.criar_conta(conn, cred.email, cred.senha)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
-        except Exception:
+        except banco.ContaExistente:
             raise HTTPException(status_code=409, detail="Conta já cadastrada.") from None
         token, expira = banco.criar_sessao(conn, conta_id, minutos=config.sessao_minutos)
     logs.registrar_evento("conta_criada", conta_id=conta_id)
@@ -172,8 +196,21 @@ def login(cred: Credenciais) -> dict:
             raise HTTPException(status_code=401, detail="E-mail ou senha inválidos.")
         _LIMITADOR_LOGIN.limpar(cred.email)
         token, expira = banco.criar_sessao(conn, conta_id, minutos=config.sessao_minutos)
+        pendentes = not banco.termos_aceitos(conn, conta_id)
     logs.registrar_evento("login_sucesso", conta_id=conta_id)
-    return {"conta_id": conta_id, "access_token": token, "token_type": "bearer", "expira_em": expira.isoformat()}
+    return {"conta_id": conta_id, "access_token": token, "token_type": "bearer", "expira_em": expira.isoformat(),
+            "termos_pendentes": pendentes}
+
+
+@app.post("/conta/aceitar-termos")
+def aceitar_termos(aceite: AceiteTermos, usuario: str = Depends(usuario_atual)) -> dict:
+    if usuario == "anonimo":
+        raise HTTPException(status_code=401, detail="Entre na sua conta para aceitar os termos.")
+    _exigir_versao_vigente(aceite.versao_termos)
+    with _conectar_db() as conn:
+        banco.aceitar_termos(conn, usuario)
+    logs.registrar_evento("termos_aceitos", conta_id=usuario)
+    return {"ok": True}
 
 
 @app.post("/auth/logout")
@@ -214,10 +251,9 @@ def listar_checklists() -> dict:
 
 
 @app.post("/processos/consultar", response_model=Processo)
-def consultar_processo(corpo: ConsultaProcesso, usuario: str = Depends(usuario_atual)) -> Processo:
-    """Metadados no DataJud, só com conta (decisão 0022). POST para o número não aparecer no endereço nem nos logs."""
-    if usuario == "anonimo":
-        raise HTTPException(status_code=401, detail="Entre na sua conta para consultar um processo.")
+def consultar_processo(corpo: ConsultaProcesso, _conta: str = Depends(conta_com_termos)) -> Processo:
+    """Metadados no DataJud, só com conta e termos aceitos (decisão 0022). POST para o número não aparecer no endereço
+    nem nos logs."""
     try:
         return processos.consultar(corpo.numero, config.datajud_api_key)
     except ConsultaRecusada as e:

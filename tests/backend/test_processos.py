@@ -1,9 +1,11 @@
 """Consulta de processo pelo app, com o DataJud simulado e número fictício."""
+from contextlib import nullcontext
+
 from fastapi.testclient import TestClient
 
-from backend import processos
+from backend import banco, main, processos
 from backend.config import config
-from backend.main import app, usuario_atual
+from backend.main import app, conta_com_termos, usuario_atual
 
 cliente = TestClient(app)
 
@@ -21,7 +23,7 @@ def preparar(monkeypatch, status=200, fontes=()):
         return status, {"hits": {"hits": [{"_source": f} for f in fontes]}}
 
     processos._cache.clear()
-    monkeypatch.setitem(app.dependency_overrides, usuario_atual, lambda: "conta-1")
+    monkeypatch.setitem(app.dependency_overrides, conta_com_termos, lambda: "conta-1")
     monkeypatch.setattr(config, "datajud_api_key", "APIKey chave==")
     monkeypatch.setattr(processos.consultar, "__defaults__", (enviar,))
     return chamadas
@@ -50,6 +52,18 @@ def test_numero_invalido_limite_e_falta_de_chave(monkeypatch):
 
 def test_sem_conta_nao_consulta_o_datajud(monkeypatch):
     chamadas = preparar(monkeypatch)
-    monkeypatch.delitem(app.dependency_overrides, usuario_atual)
+    monkeypatch.delitem(app.dependency_overrides, conta_com_termos)
+    monkeypatch.setitem(app.dependency_overrides, usuario_atual, lambda: "anonimo")
     r = consultar(numero())
     assert r.status_code == 401 and not chamadas
+
+
+def test_conta_sem_aceite_dos_termos_nao_consulta_o_datajud(monkeypatch):
+    chamadas = preparar(monkeypatch)
+    monkeypatch.delitem(app.dependency_overrides, conta_com_termos)
+    monkeypatch.setitem(app.dependency_overrides, usuario_atual, lambda: "conta-1")
+    monkeypatch.setattr(main, "_conectar_db", lambda: nullcontext(object()))
+    monkeypatch.setattr(banco, "termos_aceitos", lambda conn, conta: False)
+    assert consultar(numero()).status_code == 403 and not chamadas
+    monkeypatch.setattr(banco, "termos_aceitos", lambda conn, conta: True)
+    assert consultar(numero()).status_code == 200 and len(chamadas) == 1

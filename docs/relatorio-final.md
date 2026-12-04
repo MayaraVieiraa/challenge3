@@ -134,7 +134,10 @@ Detalhe em `docs/relatorio_mlops.md`. Em resumo:
 - **Consentimento:** a guarda do original é opcional, só com conta; fica cifrada, com prazo, e o consentimento é gravado por tarefa.
 - **Isolamento:** a tarefa de uma conta só é lida pela própria conta; os trechos do documento são separados por usuário.
 - **Apagar meus dados:** remove conta, sessões, consentimentos, tarefas, resultados, originais guardados e, no Redis, eventos, trechos e itens na fila.
-- **O que falta:** a exclusão automática no fim do prazo não foi verificada; o aceite no cadastro não é gravado no servidor.
+- **Exclusão no fim do prazo:** a limpeza (`worker/manutencao.py`) foi verificada em 04/12 num armazenamento local, em
+  buckets de teste: apaga a entrada após 24 h e o original após o prazo. O agendamento no Airflow não foi verificado, e a
+  limpeza não remove registros do banco.
+- **O que falta:** o texto dos termos aceitos no cadastro (versão e data gravadas no servidor) ainda é rascunho, sem revisão jurídica.
 
 **[Laysa]** Revisão dos avisos.
 

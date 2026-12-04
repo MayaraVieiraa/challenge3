@@ -15,9 +15,8 @@ VS Code, Claude Desktop) use o Lexai. É um cliente da API: triagem, fontes, ver
 
 ## Como usar
 
-1. Instale a dependência no ambiente do projeto: `uv pip install -r mcp_lexai/requirements.txt` ou `.venv/bin/pip install -r mcp_lexai/requirements.txt` (um `uv sync` remove
-   o pacote; repita depois). Ela ainda não está no `pyproject.toml` porque o `uv.lock` está atrás dele, e regravá-lo
-   muda outras versões (o `sentence-transformers` do worker cairia de 6.3.0 para 5.7.0). Sem o pacote, os testes
+1. Instale a dependência no ambiente do projeto: `uv pip install -r mcp_lexai/requirements.txt` ou `.venv/bin/pip install -r mcp_lexai/requirements.txt` (repita depois de um
+   `uv sync`). Ela ainda não está no `pyproject.toml`; um `uv sync` a remove. Sem o pacote, os testes
    deste servidor são pulados, inclusive no CI.
 2. Suba o projeto: `make up`, `make backend` e `make worker`, com o Ollama aberto.
 3. Conecte o cliente:

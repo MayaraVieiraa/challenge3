@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { consultarProcesso, estadoServico, textoEtapa } from "./api"
 import type { Instancia, Processo, Servico } from "./api"
-import { primeiroNome } from "./auth"
+import { aceitarTermos, primeiroNome } from "./auth"
+import { TEXTO_TERMOS } from "./termos"
 import { baixar, semAcento, situacao } from "./estado"
 import type { Atividade, DocumentoEnviado } from "./estado"
 import { Icon } from "./Icon"
@@ -172,8 +173,10 @@ function Frases({ frases, vazio }: { frases: Frase[]; vazio: string }) {
   return <Respostas eventos={[...frases, { tipo: "concluido", versoes: {} }]} />
 }
 
-export function MeuProcesso({ comConta, processo, documentos, consultado, perguntar, openUpload, carregarExemplo, ir }: {
+export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo, documentos, consultado, perguntar, openUpload, carregarExemplo, ir }: {
   comConta: boolean
+  termosPendentes: boolean
+  termosAceitos: () => void
   processo: Processo | null
   documentos: DocumentoEnviado[]
   consultado: (p: Processo) => void
@@ -187,6 +190,17 @@ export function MeuProcesso({ comConta, processo, documentos, consultado, pergun
   const [erro, setErro] = useState("")
   const [aba, setAba] = useState<Aba>("resumo")
   const [detalhes, setDetalhes] = useState(false)
+  const [marcado, setMarcado] = useState(false)
+  const podeConsultar = comConta && !termosPendentes
+  async function aceitar() {
+    setErro("")
+    try {
+      await aceitarTermos()
+      termosAceitos()
+    } catch (falha) {
+      setErro((falha as Error).message)
+    }
+  }
   const documento = principal(documentos)
   const { resumo, pedidos, proximos, fundamentos } = leitura(documento)
   const linha = etapas(processo, documento)
@@ -214,12 +228,18 @@ export function MeuProcesso({ comConta, processo, documentos, consultado, pergun
       <form className="card lookup" onSubmit={consultar}>
         <label htmlFor="numero-processo">Consultar pelo número (base pública do DataJud)</label>
         <div>
-          <input id="numero-processo" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="0000000-00.0000.5.00.0000" inputMode="numeric" required disabled={!comConta} />
-          <button className="primary-button" disabled={!comConta || buscando || !numero.trim()}><Icon name="search" size={17} /> {buscando ? "Consultando..." : "Consultar"}</button>
+          <input id="numero-processo" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="0000000-00.0000.5.00.0000" inputMode="numeric" required disabled={!podeConsultar} />
+          <button className="primary-button" disabled={!podeConsultar || buscando || !numero.trim()}><Icon name="search" size={17} /> {buscando ? "Consultando..." : "Consultar"}</button>
         </div>
         <p className="meta">{comConta
           ? "O número é enviado ao CNJ. O resultado não é gravado na sua conta; fica na memória do servidor por 5 minutos. Consulte apenas processos seus ou com autorização."
           : "Para consultar um processo, entre na sua conta. Na demonstração, use o documento de exemplo."}</p>
+        {comConta && termosPendentes && (
+          <div>
+            <label className="meta"><input type="checkbox" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} /> {TEXTO_TERMOS}</label>
+            <button type="button" className="primary-button" disabled={!marcado} onClick={() => void aceitar()}>Aceitar os termos</button>
+          </div>
+        )}
         {erro && <p className="answer-error" role="alert">{erro}</p>}
       </form>
 
