@@ -8,22 +8,22 @@ A Laysa já tem a checagem das aprovações jurídicas (#95) e por isso não apa
 
 | Membro | Cargo | Tarefa | Tipo | Revisor | Prazo do PR |
 |---|---|---|---|---|---|
-| Felipe (@femathrl0) | ML, IA e MLOps | **F6:** MLOps de ponta a ponta, conforme `docs/superpowers/plans/2026-12-04-mlops.md` | construção | Davi | por fase, até 10/12 |
-| Davi (@Withy-S) | Software e dados | **D6:** unificar os dois catálogos de fases | construção | Felipe | 09/12 |
-| Davi (@Withy-S) | Software e dados | **D7:** "de onde veio esta resposta" na tela (versões, motor, corpus) | construção | Felipe | 09/12 |
-| Mayara (@MayaraVieiraa) | Eng. de IA | **M1:** cartões de modelo dos dois motores de resposta e da LLM | documentação | Felipe | 09/12 |
-| Mayara (@MayaraVieiraa) | Eng. de IA | **M2:** catálogo de prompts com teste de hash | documentação + teste | Felipe | 09/12 |
-| João (@joaomarcosmelo2023) | Eng. de software | **J1:** testes do frontend com Vitest e no CI | construção | Davi | 09/12 |
-| João (@joaomarcosmelo2023) | Eng. de software | **J2:** guia de execução local e de contribuição, testado numa máquina limpa | documentação | Davi | 09/12 |
+| Felipe (@femathrl0) | ML, IA e MLOps | **F6 (#126):** MLOps de ponta a ponta, conforme `docs/superpowers/plans/2026-12-04-mlops.md` | construção | Davi | por fase, até 10/12 |
+| Davi (@Withy-S) | Software e dados | **D6 (#127):** unificar os dois catálogos de fases | construção | Felipe | 09/12 |
+| Davi (@Withy-S) | Software e dados | **D7 (#128):** "de onde veio esta resposta" na tela (versões, motor, corpus) | construção | Felipe | 09/12 |
+| Mayara (@MayaraVieiraa) | Eng. de IA | **M1 (#129):** cartões de modelo dos dois motores de resposta e da LLM | documentação | Felipe | 09/12 |
+| Mayara (@MayaraVieiraa) | Eng. de IA | **M2 (#130):** catálogo de prompts com teste de hash | documentação + teste | Felipe | 09/12 |
+| João (@joaomarcosmelo2023) | Eng. de software | **J1 (#131):** testes do frontend com Vitest e no CI | construção | Davi | 09/12 |
+| João (@joaomarcosmelo2023) | Eng. de software | **J2 (#132):** guia de execução local e de contribuição, testado numa máquina limpa | documentação | Davi | 09/12 |
 
 ## Por que estas tarefas
 
-- **D6:** é um problema em aberto do `docs/mlops/CONTEXTO.md`. O backend serve `corpus/catalogo_fases.yml`, que não tem fonte, enquanto o worker usa `corpus/catalogo/`, que tem. Hoje, duas pessoas podem ver próximos passos diferentes.
-- **D7:** a rastreabilidade (RNF03) já vem em todo evento `concluido` (`Versoes`), mas a tela não mostra. Mostrar isso transforma o MLOps em algo que a banca vê na demo.
-- **M1:** `docs/model-cards/` cobre os componentes (reranker, NLI, embeddings…), mas não os dois motores que de fato respondem à pessoa nem a LLM.
-- **M2:** os prompts (`prompts/`) são versionados, mas não têm documentação de propósito, mudança entre versões nem uma checagem de que o hash registrado bate com o arquivo.
-- **J1:** o frontend não tem nenhum teste. O CI só faz o build.
-- **J2:** o caminho "clonar → rodar → testar" só existe espalhado entre `README.md`, `Makefile` e `docs/deploy.md`, e nunca foi testado do zero num Linux sem o M4.
+- **D6 (#127):** é um problema em aberto do `docs/mlops/CONTEXTO.md`. O backend serve `corpus/catalogo_fases.yml`, que não tem fonte, enquanto o worker usa `corpus/catalogo/`, que tem. Hoje, duas pessoas podem ver próximos passos diferentes.
+- **D7 (#128):** a rastreabilidade (RNF03) já vem em todo evento `concluido` (`Versoes`), mas a tela não mostra. Mostrar isso transforma o MLOps em algo que a banca vê na demo.
+- **M1 (#129):** `docs/model-cards/` cobre os componentes (reranker, NLI, embeddings…), mas não os dois motores que de fato respondem à pessoa nem a LLM.
+- **M2 (#130):** os prompts (`prompts/`) são versionados, mas não têm documentação de propósito, mudança entre versões nem uma checagem de que o hash registrado bate com o arquivo.
+- **J1 (#131):** o frontend não tem nenhum teste. O CI só faz o build.
+- **J2 (#132):** o caminho "clonar → rodar → testar" só existe espalhado entre `README.md`, `Makefile` e `docs/deploy.md`, e nunca foi testado do zero num Linux sem o M4.
 
 ## Regras para todas
 
