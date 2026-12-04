@@ -23,16 +23,16 @@ local. Por isso não há conversão de fuso; a data mostrada é a do registro.
 """
 from __future__ import annotations
 
-from copy import deepcopy
-from datetime import datetime, timezone
 import hashlib
 import json
 import re
 import time
 import unicodedata
+from copy import deepcopy
+from datetime import UTC, datetime
 
-from worker.evidencia.datajud.cliente import formatar_numero, tribunal_do_numero
 from worker.evidencia import guardas as g
+from worker.evidencia.datajud.cliente import formatar_numero, tribunal_do_numero
 
 from .ponte_mcp import ErroFerramenta
 
@@ -311,7 +311,7 @@ class AgenteConsultaProcessual:
 
     def __init__(self, chamador, classificar=None, agora=None, relogio=None):
         self.chamador, self.classificar = chamador, classificar
-        self._agora = agora or (lambda: datetime.now(timezone.utc))
+        self._agora = agora or (lambda: datetime.now(UTC))
         self._relogio = relogio or time.monotonic
 
     def entender(self, pergunta):

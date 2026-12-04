@@ -90,7 +90,8 @@ def tribunal_do_numero(digitos):
 def validar_tribunal(tribunal):
     alias = str(tribunal or '').strip().lower().removeprefix('api_publica_')
     if alias not in ALIASES:
-        raise ErroDataJud(f'Tribunal desconhecido: {tribunal!r}. Use listar_tribunais para ver os códigos (ex.: trt2, tst, tjsp).')
+        raise ErroDataJud(f'Tribunal desconhecido: {tribunal!r}. '
+                          'Use listar_tribunais para ver os códigos (ex.: trt2, tst, tjsp).')
     return alias
 
 
@@ -175,8 +176,8 @@ class ClienteDataJud:
                     return json.loads(resposta.read().decode('utf-8'))
             except urllib.error.HTTPError as erro:
                 if erro.code in (401, 403):
-                    raise ErroDataJud('O DataJud recusou a chave (HTTP %d). Confira DATAJUD_API_KEY: o CNJ pode ter '
-                                      'trocado a chave pública.' % erro.code) from None
+                    raise ErroDataJud(f'O DataJud recusou a chave (HTTP {erro.code}). Confira DATAJUD_API_KEY: o CNJ pode ter '
+                                      'trocado a chave pública.') from None
                 if erro.code == 404:
                     raise ErroDataJud(f'O DataJud não tem o endpoint api_publica_{alias} (HTTP 404).') from None
                 if erro.code not in REPETIR:
