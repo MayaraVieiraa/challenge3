@@ -1,0 +1,34 @@
+# Contribuições por membro até a entrega final (11/12)
+
+Escrito em 04/12/2026. **Objetivo:** cada membro deixa uma contribuição própria, visível e verificável no repositório: um PR com o seu nome, revisado por outra pessoa e citado no relatório final. As tarefas ou documentam o que já existe, ou constroem algo que ainda falta. Nenhuma precisa do Mac M4 nem de LLM local, e nenhuma bloqueia a demo.
+
+A Laysa já tem a checagem das aprovações jurídicas (#95) e por isso não aparece aqui.
+
+## Quem faz o quê
+
+| Membro | Cargo | Tarefa | Tipo | Revisor | Prazo do PR |
+|---|---|---|---|---|---|
+| Felipe (@femathrl0) | ML, IA e MLOps | **F6:** MLOps de ponta a ponta, conforme `docs/superpowers/plans/2026-12-04-mlops.md` | construção | Davi | por fase, até 10/12 |
+| Davi (@Withy-S) | Software e dados | **D6:** unificar os dois catálogos de fases | construção | Felipe | 09/12 |
+| Davi (@Withy-S) | Software e dados | **D7:** "de onde veio esta resposta" na tela (versões, motor, corpus) | construção | Felipe | 09/12 |
+| Mayara (@MayaraVieiraa) | Eng. de IA | **M1:** cartões de modelo dos dois motores de resposta e da LLM | documentação | Felipe | 09/12 |
+| Mayara (@MayaraVieiraa) | Eng. de IA | **M2:** catálogo de prompts com teste de hash | documentação + teste | Felipe | 09/12 |
+| João (@joaomarcosmelo2023) | Eng. de software | **J1:** testes do frontend com Vitest e no CI | construção | Davi | 09/12 |
+| João (@joaomarcosmelo2023) | Eng. de software | **J2:** guia de execução local e de contribuição, testado numa máquina limpa | documentação | Davi | 09/12 |
+
+## Por que estas tarefas
+
+- **D6:** é um problema em aberto do `docs/mlops/CONTEXTO.md`. O backend serve `corpus/catalogo_fases.yml`, que não tem fonte, enquanto o worker usa `corpus/catalogo/`, que tem. Hoje, duas pessoas podem ver próximos passos diferentes.
+- **D7:** a rastreabilidade (RNF03) já vem em todo evento `concluido` (`Versoes`), mas a tela não mostra. Mostrar isso transforma o MLOps em algo que a banca vê na demo.
+- **M1:** `docs/model-cards/` cobre os componentes (reranker, NLI, embeddings…), mas não os dois motores que de fato respondem à pessoa nem a LLM.
+- **M2:** os prompts (`prompts/`) são versionados, mas não têm documentação de propósito, mudança entre versões nem uma checagem de que o hash registrado bate com o arquivo.
+- **J1:** o frontend não tem nenhum teste. O CI só faz o build.
+- **J2:** o caminho "clonar → rodar → testar" só existe espalhado entre `README.md`, `Makefile` e `docs/deploy.md`, e nunca foi testado do zero num Linux sem o M4.
+
+## Regras para todas
+
+1. Uma branch por tarefa (`contrib/<sigla>-<assunto>`, por exemplo `contrib/m1-cartoes-motores`), um PR que fecha a issue e o revisor da tabela.
+2. Nada de dado pessoal em exemplo, captura de tela ou log.
+3. O CI verde é condição para o merge.
+4. O PR termina com 3 a 5 linhas de "o que eu fiz e o que aprendi". Esse texto entra na seção de contribuições do relatório final (#94).
+5. Se travar, comente na issue até 08/12. Depois disso, a tarefa é cortada com o desvio registrado, sem prejudicar a entrega.
