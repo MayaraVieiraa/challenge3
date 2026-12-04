@@ -2,7 +2,7 @@
 # pelo workflow imagens.yml; localmente, só numa máquina com folga de disco.
 # O Airflow fica no ambiente da imagem oficial; o projeto (treino +
 # worker, com torch CPU) vai num venv separado em /opt/lexai-venv, chamado pelas tarefas (orquestracao/etapas.py).
-FROM apache/airflow:3.1.3-python3.12
+FROM apache/airflow:3.1.8-python3.12
 USER root
 COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /bin/uv
 RUN mkdir -p /opt/lexai/app /opt/lexai-venv && chown -R airflow:0 /opt/lexai /opt/lexai-venv
