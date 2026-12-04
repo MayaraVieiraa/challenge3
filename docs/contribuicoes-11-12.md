@@ -2,7 +2,7 @@
 
 Escrito em 04/12/2026. **Objetivo:** cada membro deixa uma contribuição própria, visível e verificável no repositório: um PR com o seu nome, revisado por outra pessoa e citado no relatório final. As tarefas ou documentam o que já existe, ou constroem algo que ainda falta. Nenhuma precisa do Mac M4 nem de LLM local, e nenhuma bloqueia a demo.
 
-A Laysa já tem a checagem das aprovações jurídicas (#95) e por isso não aparece aqui.
+Além destas, a Laysa continua com a checagem das aprovações jurídicas (#95). As tarefas dela aqui são leves e aproveitam o que só ela pode fazer: explicar o v3.6, que ela construiu, e validar juridicamente o gabarito do portão.
 
 ## Quem faz o quê
 
@@ -14,6 +14,8 @@ A Laysa já tem a checagem das aprovações jurídicas (#95) e por isso não apa
 | Mayara (@MayaraVieiraa) | Eng. de IA | **M1 (#129):** cartões de modelo dos dois motores de resposta e da LLM | documentação | Felipe | 09/12 |
 | Mayara (@MayaraVieiraa) | Eng. de IA | **M2 (#130):** catálogo de prompts com teste de hash | documentação + teste | Felipe | 09/12 |
 | João (@joaomarcosmelo2023) | Eng. de software | **J1 (#131):** testes do frontend com Vitest e no CI | construção | Davi | 09/12 |
+| Laysa (@paiva-l) | Cientista de dados e Curadoria | **L2 (#133):** documentação do motor v3.6, como funciona e como evoluiu | documentação | Felipe | 09/12 |
+| Laysa (@paiva-l) | Cientista de dados e Curadoria | **L3 (#134):** validação jurídica dos 5 casos de regressão de fidelidade | revisão jurídica | Felipe | 09/12 |
 | João (@joaomarcosmelo2023) | Eng. de software | **J2 (#132):** guia de execução local e de contribuição, testado numa máquina limpa | documentação | Davi | 09/12 |
 
 ## Por que estas tarefas
@@ -22,6 +24,8 @@ A Laysa já tem a checagem das aprovações jurídicas (#95) e por isso não apa
 - **D7 (#128):** a rastreabilidade (RNF03) já vem em todo evento `concluido` (`Versoes`), mas a tela não mostra. Mostrar isso transforma o MLOps em algo que a banca vê na demo.
 - **M1 (#129):** `docs/model-cards/` cobre os componentes (reranker, NLI, embeddings…), mas não os dois motores que de fato respondem à pessoa nem a LLM.
 - **M2 (#130):** os prompts (`prompts/`) são versionados, mas não têm documentação de propósito, mudança entre versões nem uma checagem de que o hash registrado bate com o arquivo.
+- **L2 (#133):** o v3.6 é o motor A do portão e a parte que mais merece ser explicada por quem a construiu, mas hoje só tem 20 linhas de README.
+- **L3 (#134):** o portão veta qualquer motor que repita um erro grave. Se a resposta "corrigida" de um caso estiver errada, o portão passa a proteger o erro, e só a curadoria pode garantir isso.
 - **J1 (#131):** o frontend não tem nenhum teste. O CI só faz o build.
 - **J2 (#132):** o caminho "clonar → rodar → testar" só existe espalhado entre `README.md`, `Makefile` e `docs/deploy.md`, e nunca foi testado do zero num Linux sem o M4.
 
