@@ -1,0 +1,3 @@
+# Fora do pyproject/uv.lock por enquanto: regravar o lock hoje muda versões de outros grupos (ver README).
+mcp>=2.3,<3
+httpx>=0.27

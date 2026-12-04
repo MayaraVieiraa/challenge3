@@ -9,3 +9,8 @@ MAX_TENTATIVAS = 2
 
 def canal_tarefa(tarefa_id: str) -> str:
     return f"tarefa:{tarefa_id}"
+
+
+def historico_tarefa(tarefa_id: str) -> str:
+    """Lista com as mensagens já publicadas: quem conecta depois (ou reconecta) não perde eventos."""
+    return f"eventos:{tarefa_id}"

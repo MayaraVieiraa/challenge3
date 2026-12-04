@@ -1,0 +1,39 @@
+# Checklists (RF08): documentos e provas que costumam aparecer em cada tipo de pedido, como INFORMAÇÃO GERAL.
+# Não é orientação para o caso de ninguém. Cada item cita a fonte que liga o pedido à prova (mesmas regras de
+# fases.yml). Rascunho do Eng. de IA; a Curadoria (Laysa) aprova na issue #27.
+versao: "rascunho-2026-12-04"
+aprovado: false
+
+pedidos:
+  - id: verbas_rescisorias
+    termos: ["verbas rescis", "saldo de sal", "aviso pr", "multa do art. 477", "multa de 40", "décimo terceiro", "ferias proporcionais", "férias proporcionais", "trct"]
+    texto: "Em pedidos de verbas rescisórias, costumam ser usados a carteira de trabalho, o termo de rescisão, os contracheques e os comprovantes de pagamento."
+    fonte: {clt: "477"}
+  - id: horas_extras
+    termos: ["horas extras", "hora extra", "sobrejornada", "intervalo intrajornada", "intervalo"]
+    texto: "Em pedidos de horas extras, os registros de entrada e saída costumam ser a principal prova; nas empresas com mais de 20 trabalhadores, a lei exige esse registro."
+    fonte: {clt: "74"}
+  - id: jornada_registro
+    termos: ["horas extras", "hora extra", "jornada"]
+    texto: "Quando a empresa obrigada a registrar a jornada não apresenta os controles de frequência sem justificativa, a jornada alegada pelo trabalhador pode ser presumida verdadeira, até prova em contrário."
+    fonte: {sumula: "338"}
+  - id: adicional_noturno
+    termos: ["noturn"]
+    texto: "Em pedidos de adicional noturno, costumam ser usados os controles de ponto e as escalas, porque a lei conta a hora noturna de forma reduzida e com acréscimo de pelo menos 20%."
+    fonte: {clt: "73"}
+  - id: insalubridade
+    termos: ["insalubr"]
+    texto: "Em pedidos de adicional de insalubridade, costuma importar a descrição das atividades e das condições do local, porque o adicional depende do grau de insalubridade."
+    fonte: {clt: "192"}
+  - id: dano_moral
+    termos: ["dano moral", "danos morais", "extrapatrimonial", "assédio", "assedio"]
+    texto: "Em pedidos de dano moral, costumam ser usadas provas do fato que teria ofendido a pessoa, como mensagens, documentos e testemunhas."
+    fonte: {clt: "223-B"}
+  - id: gestante
+    termos: ["gestante", "gravidez", "estabilidade"]
+    texto: "Em pedidos de estabilidade da gestante, costuma importar a data da confirmação da gravidez em relação à data da dispensa."
+    fonte: {clt: "391-A"}
+  - id: onus_da_prova
+    termos: ["*"]
+    texto: "Pela regra geral, quem pede prova o fato que gera o direito, e quem se defende prova o fato que impede, muda ou extingue esse direito."
+    fonte: {clt: "818"}

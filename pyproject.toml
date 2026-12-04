@@ -21,6 +21,8 @@ backend = [
     "psycopg[binary]>=3.2",
     "argon2-cffi>=23.1",
     "minio>=7.2",
+    "pydantic-settings>=2.4",
+    "cryptography>=42",  # Fernet na guarda do original com opt-in (backend/armazenamento.py)
 ]
 # Worker: único processo que carrega modelos (roda nativo no macOS, fora do Docker, para usar a GPU do M4).
 worker = [
@@ -33,17 +35,34 @@ worker = [
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",
     "sentence-transformers>=3.0",
+    "torch>=2.4",
     "transformers>=4.44",
     "sentencepiece>=0.2",
     "protobuf>=4.25",
-    "mlflow-skinny>=2.14",
+    "mlflow-skinny>=3.18,<4",  # mesmo major do servidor do Compose (infra/docker-compose.yml)
+    "PyYAML>=6.0",
+    "pillow>=10.0",
+    "minio>=7.2",
+    "tiktoken>=0.7",  # motor v3.6 (contagem de tokens da janela de contexto)
+]
+# OCR (semana 5): só no worker que lê fotos. `uv sync --group worker --group ocr`.
+ocr = [
+    "paddleocr>=2.8",
+    "paddlepaddle>=2.6",
+]
+# Multiagentes com LangGraph e buscador local (migrado do lex_clt.ai).
+multiagentes = [
+    "langgraph>=1.0",
+    "tiktoken>=0.7",
+    "sentence-transformers>=3.0",
 ]
 # Treino e MLOps (Eng. de ML) e dados (Eng. de dados).
 treino = [
     "scikit-learn>=1.5",
+    "torch>=2.4",
     "transformers>=4.44",
     "peft>=0.12",
-    "mlflow>=2.14",
+    "mlflow>=3.18,<4",
     "evidently>=0.4",
     "dvc>=3.50",
     "pandera>=0.20",
@@ -62,6 +81,10 @@ legado = [
     "pypdf>=4.0",
     "PyYAML>=6.0",
     "tiktoken>=0.7",
+    "openpyxl>=3.1",
+    "ijson>=3.3",  # auditoria da jurisprudência lê JSON grande em streaming (worker/ingestao/jurisprudencia/audit.py)
+    "langgraph>=1.0",
+    "sentence-transformers>=3.0",
     "jupyterlab>=4.2",
     "ipykernel>=6.29",
     "psycopg[binary]>=3.2",
@@ -70,6 +93,13 @@ legado = [
 ]
 dev = [
     "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "mypy>=1.11",
+    "types-PyYAML>=6.0",
+    "pandera>=0.20",
+    "pre-commit>=3.8",
+    "pillow>=10.0",
+    "pymupdf>=1.24",  # o teste ponta a ponta do documento monta um PDF de verdade no CI
     "ruff>=0.6",
     "fakeredis>=2.23",
     "httpx>=0.27",
@@ -79,6 +109,9 @@ dev = [
 [tool.uv]
 package = false
 default-groups = ["dev", "backend"]
+# Evidently (monitoramento de deriva, semana 5) ainda não roda com pandas 3 (ImportError em
+# pandas.core.dtypes.common.infer_dtype_from_object, evidently 0.7.23). Rever quando o Evidently suportar.
+constraint-dependencies = ["pandas<3"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -86,6 +119,19 @@ markers = [
     "integracao: precisa de Postgres, Redis, Ollama ou modelos baixados (não roda no CI padrão)",
     "legado: testes migrados do lex_clt.ai que dependem do grupo 'legado'",
 ]
+
+[tool.coverage.run]
+source = ["contratos", "backend", "worker", "treino"]
+omit = ["worker/ingestao/*", "worker/evidencia/indices/*"]
+
+[tool.mypy]
+python_version = "3.12"
+# contratos/ entra quando o dono revisar (o Rastro.registrar recebe `tipo: str` em vez do Literal)
+files = ["worker/modelos", "treino/portao_regressao.py", "treino/promover.py"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+follow_imports = "silent"
 
 [tool.ruff]
 line-length = 130
@@ -101,22 +147,102 @@ extend-exclude = [
     "worker/evidencia/stracting.py",
     "tests/test_*.py",
     "worker/ingestao/jurisprudencia",
+    "worker/ingestao/precedentes",
     "worker/ingestao/scripts",
     "worker/evidencia/indices",
-    "worker/evidencia/recuperador.py",
-    "worker/evidencia/guardas.py",
+    "worker/evidencia/multiagentes",
+    "worker/evidencia/api.py",
+    "worker/evidencia/busca_ferramenta.py",
+    "worker/evidencia/clientes_llm.py",
+    "worker/evidencia/complementar.py",
+    "worker/evidencia/duas_etapas.py",
     "worker/evidencia/explicador.py",
+    "worker/evidencia/comparacao.py",
+    "worker/evidencia/precedentes",
+    "worker/evidencia/prompt_juridico.py",
     "worker/evidencia/prompts.py",
+    "worker/evidencia/sinonimos.py",
+    "worker/evidencia/ferramentas.py",
+    "worker/evidencia/guardas.py",
+    "worker/evidencia/prompt_cache.py",
+    "worker/evidencia/recuperador.py",
+    "worker/evidencia/servico.py",
     "avaliacao/scripts",
     "avaliacao/notebooks",
+    "avaliacao/comparacao.py",
     "avaliacao/juiz.py",
     "avaliacao/recuperacao.py",
+    "scripts/servir_lexia.py",
+    # Scripts de pesquisa (chunking, jurisprudência e avaliação) trazidos do lex_clt.ai, ainda não revisados.
+    "scripts/abrir_perguntas_reservadas.py",
+    "scripts/ampliar_gabarito_chunking.py",
+    "scripts/analisar_referencias_equivalentes_complementar.py",
+    "scripts/anotar_suporte_reservado.py",
+    "scripts/atualizar_apresentacao_jurisprudencia.py",
+    "scripts/atualizar_grafico_contexto_chunking.py",
+    "scripts/auditar_grade_janela_fixa.py",
+    "scripts/auditar_jurisprudencia.py",
+    "scripts/coletar_origens_complementares.py",
+    "scripts/completar_alternativas_ementas_ajuste.py",
+    "scripts/criar_notebook_05_chunking_jurisprudencia.py",
+    "scripts/criar_notebook_06_jurisprudencia.py",
+    "scripts/descobrir_fontes_gabarito_ajuste.py",
+    "scripts/diagnosticar_recuperacao_jurisprudencia.py",
+    "scripts/encadear_notebook_06_jurisprudencia.py",
+    "scripts/importar_perguntas_chunking.py",
+    "scripts/integrar_avaliacao_complementar_notebook.py",
+    "scripts/integrar_finalistas_e_teste_notebook.py",
+    "scripts/integrar_notebooks_jurisprudencia.py",
+    "scripts/integrar_orcamento_centrado_notebook.py",
+    "scripts/integrar_piloto_notebook_chunking.py",
+    "scripts/kaggle/teste_memoria_lora.py",
+    "scripts/localizar_fontes_reservadas.py",
+    "scripts/localizar_gabaritos_adicionais_chunking.py",
+    "scripts/montar_avaliacao_externa_html.py",
+    "scripts/montar_revisao_advogado_v3_5.py",
+    "scripts/precalcular_janelas_longas.py",
+    "scripts/preparar_gabarito_chunking_piloto.py",
+    "scripts/preparar_geracao_externa.py",
+    "scripts/registrar_decisao_chunking_jurisprudencia.py",
+    "scripts/registrar_rastreabilidade_jurisprudencia.py",
+    "scripts/revisar_jurisprudencia.py",
+    "scripts/run_avaliacao_complementar_chunking.py",
+    "scripts/run_chunking_jurisprudencia.py",
+    "scripts/run_chunking_orcamento_centrado.py",
+    "scripts/run_chunking_teste_final.py",
+    "scripts/run_finalistas_chunking_ajuste.py",
+    "scripts/run_piloto_bge_jurisprudencia.py",
+    "scripts/teste_memoria_lora.py",
+    "scripts/validar_avaliacao_complementar.py",
+    "scripts/validar_chunking_jurisprudencia.py",
+    "scripts/validar_finalistas_e_teste.py",
+    "scripts/validar_notebook_05_jurisprudencia.py",
+    "scripts/validar_notebook_06_jurisprudencia.py",
+    "scripts/validar_orcamento_centrado.py",
+    "scripts/verificar_origens_jurisprudencia.py",
+    "scripts/verificar_truncamento_bge_controle.py",
     "tests/legado",
 ]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# Linhas longas são expressões regulares e texto de prompt: quebrar arrisca mudar o comportamento.
+"worker/evidencia/consulta_processual/agente.py" = ["E501"]
+"worker/evidencia/consulta_processual/explicacao.py" = ["E501"]
+"worker/evidencia/consulta_processual/resposta.py" = ["E501"]
+
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Form", "fastapi.File"]
 # Depends/Form em defaults é o padrão do FastAPI.
+
+# No Linux (CI, contêineres, máquinas sem GPU NVIDIA) o torch vem do índice CPU do PyTorch,
+# que evita baixar ~4 GB de bibliotecas CUDA. No macOS continua o wheel do PyPI (com MPS).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

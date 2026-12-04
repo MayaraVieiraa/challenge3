@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "lexai": {
+      "command": "${CLAUDE_PROJECT_DIR:-.}/.venv/bin/python",
+      "args": ["-m", "mcp_lexai"],
+      "env": {
+        "PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}",
+        "LEXAI_API_URL": "http://127.0.0.1:8000",
+        "DATAJUD_API_KEY": "${DATAJUD_API_KEY:-}"
+      }
+    }
+  }
+}

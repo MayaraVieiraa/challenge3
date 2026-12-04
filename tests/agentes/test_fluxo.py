@@ -1,3 +1,5 @@
+import pytest
+
 from contratos.eventos import Concluido, Frase
 from worker.evidencia.agentes.comunicacao import flesch_pt
 
@@ -21,7 +23,7 @@ def test_fluxo_feliz_passa_por_todos_os_agentes_na_ordem():
     assert all(f.texto.startswith("Em palavras simples") for f in estado.resposta.frases)
     assert any("não substitui" in a for a in estado.resposta.avisos)
     assert sum(isinstance(e, Frase) for e in eventos) == 2 and isinstance(eventos[-1], Concluido)
-    assert estado.resposta.versoes.prompt == "analise/v1"
+    assert estado.resposta.versoes.prompt == "analise/v2"
 
 
 def test_pedido_fora_do_escopo_nao_chama_a_llm():
@@ -51,7 +53,8 @@ def test_frase_reprovada_volta_para_a_analise_uma_vez_e_e_corrigida():
     orq, llm, _ = sistema([ruim, BOA])
     estado = orq.responder(PERGUNTA)
     devolucoes = [m for m in estado.rastro.mensagens if m.tipo == "devolucao"]
-    assert len(devolucoes) == 1 and devolucoes[0].para == "analise" and "contradiz" in devolucoes[0].motivo
+    # Desde 19/11 a regra de números barra "vinte dias" (o trecho diz dez) antes do NLI.
+    assert len(devolucoes) == 1 and devolucoes[0].para == "analise" and "vinte dias" in devolucoes[0].motivo
     assert "REPROVADA" in llm.ultimo_usuario["ExplicacaoLLM"]
     assert len(estado.resposta.frases) == 2 and not any("removidas" in a for a in estado.resposta.avisos)
 
@@ -109,3 +112,51 @@ def test_rastro_e_serializavel_e_tem_tempos():
     estado = orq.responder(PERGUNTA)
     assert all(m.ms is not None for m in estado.rastro.mensagens if m.tipo != "pedido")
     assert estado.model_validate_json(estado.model_dump_json()).resposta == estado.resposta
+
+
+def test_regra_de_numeros_compara_algarismo_e_extenso():
+    from worker.evidencia.agentes.validacao import numeros_ausentes
+
+    art473 = "II - até 3 (três) dias consecutivos, em virtude de casamento; IV - por um dia, em cada 12 (doze) meses"
+    assert numeros_ausentes("Pode faltar até 5 dias pelo casamento.", art473) == ["5 dias"]
+    assert numeros_ausentes("Pode faltar 3 dias pelo casamento e 1 dia a cada 12 meses.", art473) == []
+    assert numeros_ausentes("O empregador deposita 40% dos depósitos.", "quarenta por cento do montante") == []
+    assert numeros_ausentes("O total chega a 120 dias.", "até 60 (sessenta) dias, total de até 90 (noventa) dias") == [
+        "120 dias"]
+
+
+def test_janelas_juntam_rotulo_do_artigo_ao_caput():
+    from worker.evidencia.agentes.validacao import _janelas
+
+    texto = ("Art. 473\n\nO empregado poderá deixar de comparecer ao serviço sem prejuízo do salário:\n\n"
+             "I - até 2 (dois) dias consecutivos, em caso de falecimento;\n\nVII - nos dias de prova de vestibular.")
+    js = _janelas(texto)
+    assert texto in js  # o artigo inteiro continua sendo uma janela
+    vii = [j for j in js if "VII" in j and "I - até" not in j]
+    assert vii and vii[0].startswith("Art. 473 O empregado poderá deixar de comparecer")
+
+
+def test_sobreposicao_e_regra_lexical():
+    from worker.evidencia.agentes.validacao import motivo_por_regra, sobreposicao
+
+    trecho = "Compreendem-se na remuneração do empregado as gorjetas que receber."
+    assert sobreposicao("gorjetas compõem a remuneração", trecho) == pytest.approx(2 / 3)  # "compõem" não está no trecho
+    assert motivo_por_regra("Horas extras nunca existem quando passar da jornada", trecho, 0.2)
+    assert motivo_por_regra("As gorjetas compreendem a remuneração do empregado", trecho, 0.2) is None
+    assert motivo_por_regra("Horas extras nunca existem", trecho, 0.0) is None  # limiar 0 desliga a regra
+
+
+def test_trechos_do_documento_por_sobreposicao_de_termos():
+    from contratos import TrechoEvidencia
+    from worker.evidencia.agentes.pesquisa import trechos_do_documento
+
+    def t(i, texto):
+        return TrechoEvidencia(id=f"doc:{i}", indice="trechos_usuario", tipo_fonte="documento_usuario", texto=texto,
+                               fonte="Seu documento", versao="documento", nota_reranker=0.0)
+
+    trechos = [t(1, "Relatório do processo."), t(2, "Julgo improcedente o pedido de horas extras."),
+               t(3, "Defiro as horas extras e o adicional noturno.")]
+    achados = trechos_do_documento("O que significa improcedente nas horas extras?", trechos)
+    assert [a.id for a in achados] == ["doc:2", "doc:3"]
+    assert achados[0].nota_reranker > achados[1].nota_reranker > 0
+    assert trechos_do_documento("o que significa isso?", trechos) == []

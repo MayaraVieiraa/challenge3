@@ -2,7 +2,7 @@
 
 Mudar um contrato exige um pull request próprio, aprovado por quem produz e por quem consome.
 """
-from .agentes import DecisaoTriagem, EstadoTarefa, Mensagem, Rastro
+from .agentes import DecisaoTriagem, DocumentoAnalisado, EstadoTarefa, Mensagem, Rastro
 from .base import Versoes
 from .classificacao import Campo, Classificacao, ResultadoPedido
 from .documento import Bloco, DocumentoLido, Pagina
@@ -19,6 +19,7 @@ __all__ = [
     "Classificacao",
     "Concluido",
     "DecisaoTriagem",
+    "DocumentoAnalisado",
     "DocumentoLido",
     "Erro",
     "EstadoTarefa",

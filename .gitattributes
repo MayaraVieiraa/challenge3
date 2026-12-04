@@ -12,3 +12,5 @@ avaliacao/dados/legislacao/teste_congelado.json -text
 *.pdf binary
 avaliacao/dados/** -text
 dados/relatorios/** -text
+dados/processed/** -text
+dados/chunks/** -text

@@ -1,0 +1,31 @@
+# Mudança de dependência avisa (ML Test Score Mo1): PR semanal para Python (uv), Actions e frontend.
+# Versões principais ficam em espera até a entrega final de 11/12/2026; revisar depois da entrega.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    groups:
+      ml: { patterns: ["torch", "transformers", "sentence-transformers", "mlflow*", "scikit-learn", "evidently", "peft"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directory: /infra/docker
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

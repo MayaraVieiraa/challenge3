@@ -18,6 +18,7 @@ __pycache__/
 .env.*
 !.env.example
 !.env.pgvector.example
+!.env.servico.example
 
 # Cópia local do repositório de legislação
 /dados/raw/legislacao/
@@ -123,3 +124,50 @@ Desktop.ini
 
 # Respostas reais de avaliação permanecem apenas locais
 /avaliacao/dados/legislacao/feedback_pos_teste/**/respostas_reais_e_feedback.jsonl
+# Revisão humana (perguntas protegidas e trechos de decisões)
+/dados/output/revisao_humana/
+# Comparação do notebook 05 (perguntas protegidas e trechos de decisões)
+/dados/output/kaggle/comparacao/
+
+# Base de precedentes: PDFs originais do TST/STF/Senado (grandes; a auditoria registra hash e origem)
+/dados/raw/precedentes/*.pdf
+# Correções (notebook 06): geração e julgamento com o prompt v3
+/dados/output/kaggle/geracao_v3/
+/dados/output/kaggle/juiz_v3*/
+# Geração v3.1: prompt v3 com regra 24 e legislação atualizada (EC 141/2026)
+/dados/output/kaggle/geracao_v3_1/
+
+# Pesos treinados localmente (vão para o MLflow, não para o Git)
+/treino/modelos/
+
+# Cobertura local
+.coverage
+htmlcov/
+coverage.xml
+
+# Backups locais do servidor
+/backups/
+
+# Configurações do editor e anotações pessoais
+/.vscode/
+/.obsidian/
+# Rascunhos e logs locais
+/tmp/
+/chunking.err
+/log_chunking.txt
+# Relatórios da jurisprudência: gerados pelo pipeline e não versionados (README); os já versionados continuam
+/dados/relatorios/jurisprudencia/
+# Curadoria e históricos da legislação (perguntas e respostas-ouro não publicadas, cópias de notebooks)
+/dados/relatorios/legislacao/avaliacao_09/
+/dados/relatorios/legislacao/**/historico/
+/dados/relatorios/legislacao/avaliacao_final/*/revisoes_historico/
+/dados/relatorios/legislacao/integracao_rag/consulta_livre/
+/dados/relatorios/legislacao/integracao_rag/integracao_versoes/
+/dados/relatorios/legislacao/integracao_rag/recuperacao_markdown/
+/dados/relatorios/legislacao/integracao_rag/revisoes/novas/notebooks/
+/avaliacao/dados/legislacao/historico_anotacoes/
+# Texto das perguntas da curadoria (o notebook 02 de integração grava; os demais CSVs levam só o query_id)
+/dados/relatorios/integracao/guardrails/entrada_perguntas_curadoria.csv
+# Saída do notebook 01 gravada fora do lugar (o certo é dados/processed/, também ignorado)
+/avaliacao/notebooks/01_legislacao/data/
+*.tsbuildinfo

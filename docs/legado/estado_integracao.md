@@ -24,6 +24,7 @@ Este é o documento de passagem para retomar o trabalho em outra sessão ou máq
 - **Jurisprudência** (17 perguntas): Hit@10 = 0,29, MRR = 0,13.
   - O gabarito é estreito; falta julgar a pertinência das decisões, o que o juiz vai fazer.
   - Ponto a investigar: sem reranker, a jurisprudência teve MRR = 0,21.
+  - **Investigado em 03/12 (issue #11):** esses números são da base antiga (decisões do TRT sem súmulas, gabarito estreito, que não existe neste repositório). No índice atual, com as 349 súmulas do TST, a súmula esperada fica em MRR@10 = 0,85 sem reranker e 0,86 com ele, e chega ao usuário em 15 de 16 perguntas (`avaliacao/resultados/recuperacao_jurisprudencia.md`, gabarito em rascunho).
 - **Tempo:** 15 a 21 s por pergunta na CPU.
 
 ### Guardrails
@@ -81,6 +82,8 @@ O passo 3 é criar os notebooks `03_geracao` e `04_avaliacao` a partir de `dados
 Use caminhos absolutos no `kaggle datasets create` e no `kaggle kernels push`. Com caminho relativo, o upload falha no Windows.
 
 ## Para retomar em outra máquina
+
+**Teste local do serviço (2026-12-04):** `scripts/instalar_local.ps1` com o dump do banco faz tudo (ver `docs/instalacao_local.md`). A lista abaixo é para recriar o ambiente de pesquisa completo.
 
 Os itens abaixo não estão no GitHub e precisam ser recriados ou copiados.
 

@@ -9,11 +9,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .evidencias import Evidencias
+from .classificacao import Classificacao
+from .evidencias import Evidencias, TrechoEvidencia
 from .explicacao import Explicacao
 from .resposta import RespostaVerificada
 
-NomeAgente = Literal["orquestrador", "triagem", "pesquisa", "analise", "comunicacao", "validacao"]
+NomeAgente = Literal["orquestrador", "leitura", "triagem", "pesquisa", "analise", "comunicacao", "validacao"]
 Acao = Literal["responder", "orientar_sem_aconselhar", "fora_escopo", "consulta_individual", "institucional",
                "outra_jurisdicao"]
 Persona = Literal["leigo", "advogado"]
@@ -47,6 +48,23 @@ class DecisaoTriagem(BaseModel):
         return self.acao in ("responder", "orientar_sem_aconselhar")
 
 
+class DocumentoAnalisado(BaseModel):
+    """Resumo seguro de um arquivo lido, com os trechos pessoais já mascarados."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    modalidade: Literal["pdf", "imagem"]
+    origem: Literal["nativo", "ocr", "misto"]
+    paginas: int = Field(ge=0)
+    qualidade_leitura: float = Field(ge=0, le=1)
+    legivel: bool
+    motivos: list[str] = Field(default_factory=list)
+    classificacao: Classificacao | None = None
+    artigos_citados: list[str] = Field(default_factory=list)
+    trechos: list[TrechoEvidencia] = Field(default_factory=list)
+    sha256: str | None = None
+
+
 class Rastro(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -66,6 +84,9 @@ class EstadoTarefa(BaseModel):
     tarefa_id: str
     pergunta: str
     persona: Persona = "leigo"
+    arquivos: list[str] = Field(default_factory=list,
+                                description="PDF ou fotos enviados; os caminhos ficam fora do registro")
+    documento: DocumentoAnalisado | None = None
     consulta: str | None = Field(default=None, description="consulta atual do Agente de Pesquisa")
     triagem: DecisaoTriagem | None = None
     evidencias: Evidencias | None = None
@@ -75,3 +96,12 @@ class EstadoTarefa(BaseModel):
     novas_buscas: int = 0
     reescritas: int = 0
     rastro: Rastro = Field(default_factory=Rastro)
+
+    def para_registro(self) -> dict[str, Any]:
+        """Estado pronto para gravar (arquivo de rastro, resultado da tarefa): sem a pergunta crua.
+
+        A pergunta original pode ter CPF, nome ou número de processo; o que fica é `triagem.pergunta_sanitizada`,
+        já mascarada pela Triagem (RNF01: dado pessoal só fica com consentimento). Os caminhos dos arquivos também
+        saem, pois o nome pode conter dados pessoais.
+        """
+        return self.model_dump(mode="json", exclude={"pergunta", "arquivos"})

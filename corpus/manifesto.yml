@@ -6,17 +6,25 @@ fontes:
     origem: https://github.com/LawCodex/br
     versao: e2a0e14bfc5cddf9a88b2aa05c66536cdb547aa1
     obtido_em: 2026-11-04
-    escopo: 25 normas (CLT e correlatas), 5.284 artigos
+    escopo: 25 normas (CLT e correlatas, 5.284 artigos) + atualização EC 141/2026 (26 normas) com notas de vigência e divisor LC 150 (versão ec141_2026_notas_divisor em corpus/atualizacoes_legislacao/)
     licenca: revisão pendente (ver README_lawcodex.md)
   - id: jurisprudencia-base-reduzida
     tipo_fonte: ementa
     origem: ver docs/legado/origens_huggingface_jurisprudencia.md
-    versao: a registrar
+    versao: base reduzida (179.812 registros; recorte indexado de 20.000 docs / 303.257 chunks em lex_jurisprudencia)
+  - id: recorte-demo-jurisprudencia
+    tipo_fonte: [sumula, ementa]
+    origem: corpus/jurisprudencia/README.md (Livro de Súmulas do TST + RepoJus TRT-10 2024)
+    versao: "tst-livro-sumulas:46321b2d8d04 + repojus:91aa953b3c97"
+    obtido_em: 2026-11-19
+    escopo: 349 súmulas vigentes do TST e 203 ementas anonimizadas do TRT-10 (buscador local da demo)
+    licenca: texto oficial (súmulas); CC BY 4.0 (RepoJus)
   - id: sumulas-oj-tst
-    tipo_fonte: [sumula, oj]
-    origem: https://www.tst.jus.br/sumulas
-    versao: a coletar (Eng. de dados, semana 2)
+    tipo_fonte: [sumula, oj, tema_repetitivo]
+    origem: Coletânea TRT-3 (até 28/06/2024, pp. 65-256) e índice de IRR do TST (19/11/2026, pp. 12-121)
+    versao: "lex_precedentes bdf048e6 (1.493 registros: 463 súmulas, 709 OJs, 321 temas de IRR; 1.022 buscáveis; 1.268 chunks)"
+    observacao: "22 enunciados em quarentena por notícia de cancelamento; revisão oficial TST 2026 pendente na Curadoria"
   - id: trt10-decisoes
     tipo_fonte: ementa
     origem: https://www.trt10.jus.br
-    versao: a coletar
+    versao: a coletar (acervo de documentos processuais do TRT-10 para classificadores e leitores)

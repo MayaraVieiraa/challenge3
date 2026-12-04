@@ -1,0 +1,87 @@
+{
+  "docs_teste": 3504,
+  "referencia": "metadados RepoJus (prata)",
+  "campos": {
+    "numero_processo": {
+      "cobertura": 0.9920091324200914,
+      "preenchido": 3476,
+      "acerto": 0.9848744292237442,
+      "inventado": 0.007134703196347032,
+      "omitido": 28,
+      "sem_referencia": 0,
+      "com_referencia": 3504
+    },
+    "classe": {
+      "cobertura": 0.9363584474885844,
+      "preenchido": 3281,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    },
+    "relator": {
+      "cobertura": 0.9868721461187214,
+      "preenchido": 3458,
+      "acerto": 0.9657534246575342,
+      "inventado": 0.021118721461187213,
+      "omitido": 46,
+      "sem_referencia": 0,
+      "com_referencia": 3504
+    },
+    "orgao_julgador": {
+      "cobertura": 0.4908675799086758,
+      "preenchido": 1720,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    },
+    "data_julgamento": {
+      "cobertura": 0.8239155251141552,
+      "preenchido": 2887,
+      "acerto": 0.8200134318334452,
+      "inventado": 0.03492276695768973,
+      "omitido": 216,
+      "sem_referencia": 2015,
+      "com_referencia": 1489
+    },
+    "papeis_partes": {
+      "cobertura": 0.990296803652968,
+      "preenchido": 3470,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    },
+    "recorrentes": {
+      "cobertura": 0.5285388127853882,
+      "preenchido": 1852,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    },
+    "valores_citados": {
+      "cobertura": 0.4726027397260274,
+      "preenchido": 1656,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    },
+    "pedidos": {
+      "cobertura": 0.6529680365296804,
+      "preenchido": 2288,
+      "acerto": null,
+      "inventado": null,
+      "omitido": 0,
+      "sem_referencia": 0,
+      "com_referencia": 0
+    }
+  }
+}

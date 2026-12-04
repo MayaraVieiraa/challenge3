@@ -1,7 +1,19 @@
-# lex_clt.ai
-Aplicação com inteligência artificial para analisar processos trabalhistas, informar direitos e auxiliar trabalhadores na compreensão de sua situação, com respostas fundamentadas na legislação, na jurisprudência e normas.
+# Lexai
+Aplicação que ajuda trabalhadores a compreender documentos e decisões trabalhistas, com explicações rastreáveis na legislação, na jurisprudência e nos próprios documentos — sem substituir a orientação jurídica profissional.
 
 > 🚧 Projeto em desenvolvimento. As funcionalidades descritas representam o escopo planejado e serão implementadas e avaliadas progressivamente.
+
+## Princípios do produto
+
+1. Explicar, não aconselhar: a aplicação não diz à pessoa o que deve fazer.
+2. Toda afirmação deve apontar para uma fonte verificável.
+3. Respostas com referência certa são avaliadas por regras e conjuntos de teste; a LLM é usada para redigir explicações.
+4. Nenhuma resposta chega ao usuário sem passar pelos portões de qualidade.
+5. Dados pessoais só são mantidos com consentimento explícito.
+
+O fluxo multiagente é **Triagem → Pesquisa → Análise → Comunicação → Validação**, coordenado por um orquestrador. A arquitetura, decisões e demonstração estão em [docs/agentes/arquitetura.md](docs/agentes/arquitetura.md); o plano de entrega e o relatório final estão em [docs/plano-final.md](docs/plano-final.md) e [docs/relatorio-final.md](docs/relatorio-final.md).
+
+Em execução, o frontend React chama o backend FastAPI, que enfileira tarefas no Redis; o worker processa documentos e consultas e acessa PostgreSQL/pgvector. MinIO guarda originais apenas com opt-in, e MLflow rastreia modelos.
 
 ## Estrutura Lexai integrada
 
@@ -340,3 +352,10 @@ python -m unittest discover -s tests -p "test_multiagentes*.py" -v
 ```
 
 Os notebooks versionados não contêm respostas inventadas dos modelos. A primeira execução real Qwen/Gemma foi concluída no Kaggle, com feedback e revisão registrados. Veja [os resultados da demonstração](docs/resultados_multiagentes.md), incluindo limitações e correções posteriores ao piloto.
+
+## MLOps e deploy
+
+- **Pipeline de ML:** `make pipeline` (DVC: só refaz o que mudou), `make portao-regressao`, `make esquemas`; parâmetros em `params.yaml`; relatórios em `treino/relatorios/`; consolidado em `treino/relatorios/final.md`.
+- **Modelos em uso:** `worker/modelos/em_uso.yml` (ou o alias `em-uso` no MLflow); promoção e rollback com `treino/promover.py`; cards em `docs/model-cards/`.
+- **Relatório de MLOps:** [`docs/relatorio_mlops.md`](docs/relatorio_mlops.md) · ML Test Score: [`treino/ml_test_score.md`](treino/ml_test_score.md).
+- **Deploy:** [`docs/deploy.md`](docs/deploy.md) (`infra/docker-compose.prod.yml`, imagens no GHCR); hospedagem em aberto na [decisão 0012](docs/decisoes/0012-hospedagem.md).
