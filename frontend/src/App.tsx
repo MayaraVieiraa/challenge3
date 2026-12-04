@@ -653,7 +653,8 @@ export default function App() {
     ) : active === "ajuda" ? (
       <Help />
     ) : active === "processo" ? (
-      <MeuProcesso comConta={usuario.perfil === "conta"} processo={processo} documentos={documentos} consultado={processoConsultado} perguntar={perguntar}
+      <MeuProcesso comConta={usuario.perfil === "conta"} termosPendentes={Boolean(usuario.termosPendentes)}
+        termosAceitos={() => setUsuario({ ...usuario, termosPendentes: false })} processo={processo} documentos={documentos} consultado={processoConsultado} perguntar={perguntar}
         openUpload={openUpload} carregarExemplo={() => void carregarExemplo()} ir={setActive} />
     ) : (
       <Inicio nome={usuario.nome} processo={processo} documentos={documentos} atividades={atividades} ir={setActive}

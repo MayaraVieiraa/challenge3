@@ -6,23 +6,48 @@ a função única de acesso a `trechos_usuario` (exige `conta_id`) e "apagar meu
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from backend.auth import gerar_hash_senha, verificar_senha
 
+# Muda sempre que o texto aceito na tela mudar (frontend/src/termos.ts): quem aceitou a versão anterior aceita de novo.
+VERSAO_TERMOS = "2026-12-04-rascunho"
+_EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+class ContaExistente(Exception):
+    """Já há conta com o e-mail informado."""
+
 
 def criar_conta(conn: Any, email: str, senha: str) -> str:
+    """Cria a conta de quem aceitou os termos vigentes; o chamador confere o aceite antes."""
     email_norm = email.strip().lower()
-    if "@" not in email_norm:
+    if not _EMAIL.fullmatch(email_norm):
         raise ValueError("E-mail inválido.")
     senha_hash = gerar_hash_senha(senha)
     row = conn.execute(
-        "INSERT INTO contas (email, senha_hash) VALUES (%s, %s) RETURNING id::text",
-        (email_norm, senha_hash),
+        "INSERT INTO contas (email, senha_hash, termos_versao, termos_aceitos_em) VALUES (%s, %s, %s, now()) "
+        "ON CONFLICT (email) DO NOTHING RETURNING id::text",
+        (email_norm, senha_hash, VERSAO_TERMOS),
     ).fetchone()
+    if not row:
+        raise ContaExistente
     return str(row[0])
+
+
+def aceitar_termos(conn: Any, conta_id: str) -> None:
+    conn.execute(
+        "UPDATE contas SET termos_versao = %s, termos_aceitos_em = now() WHERE id = %s::uuid",
+        (VERSAO_TERMOS, conta_id),
+    )
+
+
+def termos_aceitos(conn: Any, conta_id: str) -> bool:
+    row = conn.execute("SELECT termos_versao FROM contas WHERE id = %s::uuid", (conta_id,)).fetchone()
+    return bool(row) and row[0] == VERSAO_TERMOS
 
 
 def autenticar_conta(conn: Any, email: str, senha: str) -> str | None:

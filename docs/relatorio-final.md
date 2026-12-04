@@ -134,7 +134,7 @@ Detalhe em `docs/relatorio_mlops.md`. Em resumo:
 - **Consentimento:** a guarda do original é opcional, só com conta; fica cifrada, com prazo, e o consentimento é gravado por tarefa.
 - **Isolamento:** a tarefa de uma conta só é lida pela própria conta; os trechos do documento são separados por usuário.
 - **Apagar meus dados:** remove conta, sessões, consentimentos, tarefas, resultados, originais guardados e, no Redis, eventos, trechos e itens na fila.
-- **O que falta:** a exclusão automática no fim do prazo não foi verificada; o aceite no cadastro não é gravado no servidor.
+- **O que falta:** a exclusão automática no fim do prazo não foi verificada; o texto dos termos aceitos no cadastro (versão e data gravadas no servidor) ainda é rascunho, sem revisão jurídica.
 
 **[Laysa]** Revisão dos avisos.
 
