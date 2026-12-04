@@ -9,7 +9,7 @@
 #
 # Aprovação: rascunho do Eng. de IA; a Curadoria (Laysa) aprova na issue #27. Enquanto `aprovado: false`, o app
 # avisa que o conteúdo está em revisão jurídica.
-versao: "rascunho-2026-12-03"
+versao: "rascunho-2026-12-04"
 aprovado: false
 
 # tipo do documento (worker/modelos/tipo_documento.py e worker/leitura/extracao.py) -> passos
@@ -25,7 +25,7 @@ tipos:
         fonte: {clt: "899"}
       - texto: "Se a sentença não diz o valor exato, antes de cobrar há uma fase de liquidação, que pode ser feita por cálculo."
         fonte: {clt: "879"}
-      - texto: "Na Vara do Trabalho e no Tribunal Regional, a pessoa pode atuar sem advogado; nos recursos ao Tribunal Superior do Trabalho, isso não é possível."
+      - texto: "Na Vara do Trabalho e no Tribunal Regional, a pessoa pode atuar sem advogado; isso não alcança a ação rescisória, a ação cautelar, o mandado de segurança e os recursos ao Tribunal Superior do Trabalho."
         fonte: {sumula: "425"}
   recurso_ordinario:
     fase: conhecimento

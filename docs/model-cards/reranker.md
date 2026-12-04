@@ -11,4 +11,5 @@
 - **Memória e latência no M4:** 568 M parâmetros, 3,75 GB após carga; 5,3 s p50 para 30 pares (MPS). É o segundo maior consumo do worker.
 - **Limitações:** só legislação medida; 7 perguntas com resposta no teste; o ganho sobre o híbrido é pequeno (0,006 de nDCG@5).
 - **Run do MLflow:** experimentos `benchmark_rerankers` e `registro_reranker`.
+- **Uso responsável (rascunho, aguarda a Curadoria):** a nota ordena trechos e não mede correção jurídica.
 - **Aprovação da Curadoria:** pendente.

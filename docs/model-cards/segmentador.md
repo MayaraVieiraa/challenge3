@@ -7,4 +7,5 @@
 - **Erro grave:** parágrafo do dispositivo lido como fundamentação ou o contrário (718 de 24.643 parágrafos no candidato).
 - **Limitações:** sem sentenças de 1º grau no lote; rótulo prata. A Cientista de dados valida uma amostra antes de virar ouro.
 - **Run do MLflow:** experimento `segmentador`.
+- **Uso responsável (rascunho, aguarda a Curadoria):** erro de segmentação pode misturar fundamentação e decisão; o trecho citado fica visível.
 - **Aprovação da Curadoria:** pendente.

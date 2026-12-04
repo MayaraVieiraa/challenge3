@@ -8,4 +8,5 @@
 - **Erro grave:** troca entre ganhar e perder. Medido no recurso; por pedido não há ouro ainda.
 - **Robustez a OCR:** as regras caem de 0,92 para 0,70 com 2% de ruído; o candidato de caracteres com aumento de ruído fica em 0,94 mas troca mais provido/desprovido em ruído baixo ([relatório](../../treino/relatorios/ruido_ocr.md)).
 - **Limitações:** "sentença mantida" não diz quem ganhou; nível pedido precisa do rótulo-ouro da Cientista de dados.
+- **Uso responsável (rascunho, aguarda a Curadoria):** o resultado de cada pedido é mostrado com o trecho do dispositivo, para conferência.
 - **Aprovação da Curadoria:** pendente.

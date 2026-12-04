@@ -39,7 +39,7 @@ App web (React) → Backend (FastAPI; não importa nenhuma biblioteca de ML) →
 Apoio: MLflow (registro e versão em uso), S3 local (original só com opt-in), DVC (pipeline), Airflow (rotinas), Evidently (deriva)
 ```
 
-- **Eventos:** cada evento (status, frase, aviso, concluído) recebe um número de sequência por tarefa, é gravado em `resultados` e publicado no canal da tarefa. Quem reconecta lê do banco o que perdeu (`worker/publicacao.py`).
+- **Eventos:** cada evento (status, frase, aviso, concluído) recebe um número de sequência por tarefa, é gravado em `resultados` e publicado no canal da tarefa. Quem reconecta lê o histórico da tarefa (no Redis ou, se expirado, no banco) e recebe o que perdeu (`worker/publicacao.py`).
 - **Agentes** (decisão 0002): Triagem (mascara dados e recusa conselho), Pesquisa (lei, súmulas e o documento da pessoa), Análise (frases com trecho), Comunicação (linguagem simples) e Validação (NLI frase a frase). Um orquestrador coordena os cinco.
 - **Versões:** cada resultado grava a versão dos modelos, do prompt e dos índices (RNF03).
 
@@ -129,7 +129,14 @@ Detalhe em `docs/relatorio_mlops.md`. Em resumo:
 - **Guardas de saída:** barram conselho, promessa e número fora do trecho.
 - **No app:** os prazos aparecem como regra da lei, nunca como "você tem até", e há um aviso fixo de que o app não substitui advogado, Defensoria ou atermação.
 
-**[Davi]** Login com Argon2, consentimento gravado e "apagar meus dados" (#92, #93). **[Laysa]** Revisão dos avisos.
+**Contas e direitos da pessoa** (rascunho de 04/12, para o Davi revisar):
+- **Contas:** senha com Argon2, sessão que expira e limite de tentativas de login.
+- **Consentimento:** a guarda do original é opcional, só com conta; fica cifrada, com prazo, e o consentimento é gravado por tarefa.
+- **Isolamento:** a tarefa de uma conta só é lida pela própria conta; os trechos do documento são separados por usuário.
+- **Apagar meus dados:** remove conta, sessões, consentimentos, tarefas, resultados, originais guardados e, no Redis, eventos, trechos e itens na fila.
+- **O que falta:** a exclusão automática no fim do prazo não foi verificada; o aceite no cadastro não é gravado no servidor.
+
+**[Laysa]** Revisão dos avisos.
 
 ## 10. Avaliação com pessoas (plano)
 

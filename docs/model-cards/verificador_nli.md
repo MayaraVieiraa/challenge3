@@ -11,4 +11,5 @@
 - **Memória e latência no M4:** 279 M parâmetros, 1,5 GB; 133 ms por par, ~3 s por resposta de 10 frases (MPS). Na CPU ~7× mais lento.
 - **Limitações:** pares só de legislação; poucos "não trata"; janela de 512 tokens.
 - **Run do MLflow:** experimentos `benchmark_nli` e `registro_verificador_nli`.
+- **Uso responsável (rascunho, aguarda a Curadoria):** frase aprovada não significa resposta completa; contradições sutis ainda passam.
 - **Aprovação da Curadoria:** pendente (rótulos dos pares e limiar).

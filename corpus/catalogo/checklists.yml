@@ -1,7 +1,7 @@
 # Checklists (RF08): documentos e provas que costumam aparecer em cada tipo de pedido, como INFORMAÇÃO GERAL.
 # Não é orientação para o caso de ninguém. Cada item cita a fonte que liga o pedido à prova (mesmas regras de
 # fases.yml). Rascunho do Eng. de IA; a Curadoria (Laysa) aprova na issue #27.
-versao: "rascunho-2026-12-03"
+versao: "rascunho-2026-12-04"
 aprovado: false
 
 pedidos:
@@ -15,7 +15,7 @@ pedidos:
     fonte: {clt: "74"}
   - id: jornada_registro
     termos: ["horas extras", "hora extra", "jornada"]
-    texto: "Quando a empresa com mais de 10 empregados não apresenta os controles de frequência sem justificativa, a jornada alegada pelo trabalhador passa a ser presumida verdadeira, até prova em contrário."
+    texto: "Quando a empresa obrigada a registrar a jornada não apresenta os controles de frequência sem justificativa, a jornada alegada pelo trabalhador pode ser presumida verdadeira, até prova em contrário."
     fonte: {sumula: "338"}
   - id: adicional_noturno
     termos: ["noturn"]
