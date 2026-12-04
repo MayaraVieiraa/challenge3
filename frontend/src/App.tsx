@@ -92,6 +92,7 @@ function ChatSidebar({
   pendente,
   atendida,
   nome,
+  perguntou,
 }: {
   mobileOpen: boolean
   close: () => void
@@ -101,6 +102,7 @@ function ChatSidebar({
   pendente: PerguntaPendente | null
   atendida: () => void
   nome: string
+  perguntou: () => void
 }) {
   const [question, setQuestion] = useState("")
   const [asking, setAsking] = useState(false)
@@ -142,6 +144,7 @@ function ChatSidebar({
     nextId.current += 2
     setQuestion("")
     setAsking(true)
+    perguntou()
     setMessages((old) => [...old, { id: id - 1, by: "user", text: value }, { id, by: "ai", eventos: [] }])
     try {
       const tarefaId = await enviarPergunta(value, documentoId)
@@ -545,11 +548,22 @@ export default function App() {
     const id = ++contador.current
     setAtividades((old) => [{ id, titulo, detalhe, pagina, quando: new Date(), lida: false }, ...old])
   }
-  function followDocument(arquivo: File, tarefaId: string) {
+  const [viuGlossario, setViuGlossario] = useState(false)
+  const [perguntou, setPerguntou] = useState(false)
+  useEffect(() => { if (active === "glossario") setViuGlossario(true) }, [active])
+  async function carregarExemplo(destino = "processo") {
+    try {
+      const arquivo = await documentoDeExemplo()
+      followDocument(arquivo, await enviarDocumento(arquivo, false), destino)
+    } catch (e) {
+      registrar("Não consegui carregar o exemplo", (e as Error).message, "documentos")
+    }
+  }
+  function followDocument(arquivo: File, tarefaId: string, destino = "documentos") {
     setDocumentos((old) => [{ tarefaId, nome: arquivo.name, arquivo, enviadoEm: new Date(), eventos: [] }, ...old])
     setContexto(tarefaId)
     setUploadOpen(false)
-    setActive("documentos")
+    setActive(destino)
     registrar("Documento enviado", arquivo.name, "documentos")
     conexoes.current.set(tarefaId, acompanhar(tarefaId, (event: Evento) => {
       setDocumentos((old) => old.map((d) => (d.tarefaId === tarefaId ? { ...d, eventos: [...d.eventos, event] } : d)))
@@ -580,6 +594,8 @@ export default function App() {
     setProcesso(null)
     setAtividades([])
     setPendente(null)
+    setViuGlossario(false)
+    setPerguntou(false)
     setUsuario(null)
     setSession((value) => value + 1)
     setUploadOpen(false)
@@ -588,7 +604,7 @@ export default function App() {
     setActive("principal")
   }
   if (active === "principal" || active === "login" || !usuario) {
-    return <PublicPage key={active} login={active === "login"} navigate={setActive} signedIn={Boolean(usuario)} enter={(value) => { setUsuario(value); setActive("inicio") }} />
+    return <PublicPage key={active} login={active === "login"} navigate={setActive} signedIn={Boolean(usuario)} enter={(value) => { setUsuario(value); setActive("inicio"); if (value.perfil === "demonstracao" && !documentos.length) void carregarExemplo("inicio") }} />
   }
   const openUpload = () => setUploadOpen(true)
   const content =
@@ -601,9 +617,17 @@ export default function App() {
     ) : active === "ajuda" ? (
       <Help />
     ) : active === "processo" ? (
-      <MeuProcesso processo={processo} consultado={processoConsultado} perguntar={perguntar} />
+      <MeuProcesso processo={processo} documentos={documentos} consultado={processoConsultado} perguntar={perguntar}
+        openUpload={openUpload} carregarExemplo={() => void carregarExemplo()} ir={setActive} />
     ) : (
-      <Inicio nome={usuario.nome} processo={processo} documentos={documentos} atividades={atividades} ir={setActive} openUpload={openUpload} />
+      <Inicio nome={usuario.nome} processo={processo} documentos={documentos} atividades={atividades} ir={setActive}
+        openUpload={openUpload} carregarExemplo={() => void carregarExemplo()}
+        conhecidos={[
+          { rotulo: "Consultar um processo ou enviar um documento", feito: Boolean(processo) || documentos.length > 0 },
+          { rotulo: "Ler a explicação de uma decisão", feito: documentos.some(temFrases) },
+          { rotulo: "Fazer uma pergunta ao assistente", feito: perguntou },
+          { rotulo: "Visitar o glossário", feito: viuGlossario },
+        ]} />
     )
   return (
     <div className="app-shell" key={session}>
@@ -617,6 +641,7 @@ export default function App() {
         pendente={pendente}
         atendida={() => setPendente(null)}
         nome={usuario.nome}
+        perguntou={() => setPerguntou(true)}
       />
       <div className="app-main">
         <Header
