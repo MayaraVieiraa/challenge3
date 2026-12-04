@@ -1,7 +1,0 @@
-# Hash de cada prompt versionado (#130). Mudou o texto? Crie uma versão nova (vN+1) e registre aqui.
-analise/v1: e3fc4cfc2f2d15f813361eba78925bd24e951c9d7dbf00bf62c2cfeb06aa7c35
-analise/v2: 59f7a9d7b845f5370341243877781298a513e77cc2ff9df9dee8c09446334c02
-comunicacao/v1: d41f469d2d7e92c1258ae80a501ae0844c60cfca4e3df4247a0549bc2b878f8c
-comunicacao/v2: 48923c3cfcf1e589077364c8776572d3d039b63ab3f55c28da9f564bb84108c0
-explicador/v1: 41036b0959052b317654729690e0900e78cb764415c774745e73675113076b99
-explicador/v3: fc558ba581a26cb6d6cdb186fdac2bcdd68a9b556c91ec395418abc276b18cea

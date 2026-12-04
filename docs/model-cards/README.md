@@ -14,8 +14,15 @@ portão de regressão de cada um está em `treino/portoes/linha_base.json`. Mode
 | Reranker | `BAAI/bge-reranker-v2-m3` | [reranker.md](reranker.md) | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (mais leve) |
 | Verificador NLI | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` + regras de saída | [verificador_nli.md](verificador_nli.md) | `…-xnli-multilingual-nli-2mil7`, `multilingual-MiniLMv2-L6` (`treino/benchmark_nli.py`) |
 | Embeddings | `BAAI/bge-m3` | [embeddings.md](embeddings.md) | — |
-| LLM | `qwen3:8b` | [llm_qwen3_8b.md](llm_qwen3_8b.md) | `gemma3:4b` (eliminado) |
-| Motor de resposta do app | multiagente, prompts v2 | [motor_multiagente.md](motor_multiagente.md) | — |
-| Motor de resposta do serviço | v3.6 congelada | [motor_v36.md](motor_v36.md) | — |
+
+## Motores de resposta e LLM
+
+O que de fato responde a pessoa. Os dois motores ficam atrás de uma chave; a escolha entre eles depende do portão.
+
+| Modelo | Estado | Card |
+|---|---|---|
+| Motor B "agentes" (Triagem → Pesquisa → Análise → Comunicação → Validação) | em uso | [motor_agentes.md](motor_agentes.md) |
+| Motor A "v3.6" (Laysa), versão congelada | não roda no app hoje | [motor_v36.md](motor_v36.md) |
+| LLM `qwen3:8b` (local no M4; por API na versão hospedada) | local em uso; API ainda não medida | [llm_qwen3_8b.md](llm_qwen3_8b.md) |
 
 Nenhum modelo tem aprovação da Curadoria registrada ainda: todos os cards terminam com **pendente**.
