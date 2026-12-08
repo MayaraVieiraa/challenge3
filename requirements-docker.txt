@@ -2,7 +2,7 @@
 # testado (2026-12-03). O torch entra antes, da versão só CPU (o serviço roda a busca com device='cpu').
 fastapi==0.165.0
 uvicorn==0.55.0
-pydantic==2.14.3
+pydantic==2.14.4
 sentence-transformers==6.3.0
 transformers==5.23.0
 huggingface_hub==2.4.0
