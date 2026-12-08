@@ -56,3 +56,34 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
     estado: i === atual ? "current" : detalhe ? "done" : "next",
   }));
 }
+
+/**
+ * Fase do catálogo (corpus/catalogo_fases.yml) compatível com o que o DataJud mostrou. Usa só os andamentos e a
+ * linha do tempo; não lê o texto de decisão nenhuma. Execução vence as demais: é a etapa mais adiante.
+ */
+export function faseDoCatalogo(processo: Processo | null, etapaAtual: Etapa | undefined): string | null {
+  const movimentos = (processo?.instancias ?? []).flatMap((i) => i.movimentos);
+  if (movimentos.some((m) => /execucao|liquidacao|penhora|transito em julgado|alvara/.test(semAcento(m.nome)))) return "execucao";
+  const porEtapa: Record<string, string> = {
+    Ajuizamento: "peticao_inicial",
+    Audiência: "audiencia",
+    Decisão: "sentenca",
+    Recurso: "recurso",
+  };
+  return processo && etapaAtual ? porEtapa[etapaAtual.nome] ?? null : null;
+}
+
+/** O que o worker disse sobre um documento que não virou explicação (foto ruim, captura de tela, falha). */
+export function avisosDoDocumento(documento: DocumentoEnviado | null): string[] {
+  if (!documento || temFrases(documento)) return [];
+  const textos = documento.eventos.flatMap((e) => {
+    if (e.tipo === "erro") return [`${e.mensagem} ${e.o_que_fazer}`.trim()];
+    if (e.tipo === "aviso") return [e.texto];
+    return [];
+  });
+  return [...new Set(textos)];
+}
+
+export const DATAJUD_SEM_TEXTO =
+  "A consulta ao DataJud traz só os andamentos do processo (datas e nomes dos atos), não o texto da decisão. " +
+  "Para ver a decisão explicada em linguagem simples, envie o PDF ou uma foto da decisão.";

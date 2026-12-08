@@ -149,3 +149,25 @@ export async function estadoServico(): Promise<Servico> {
     return { api: false, fila: false, workers: 0 };
   }
 }
+
+/** Catálogo de fases (RF05), servido pelo backend a partir de corpus/catalogo_fases.yml. Informação geral, sem prazo do caso. */
+export type FaseCatalogo = {
+  id: string;
+  titulo: string;
+  resumo: string;
+  exige_advogado: boolean;
+  aviso_sumula_425?: string;
+  proximos_passos_possiveis: string[];
+};
+export type CatalogoFases = { status: string; fases: FaseCatalogo[] };
+
+export async function catalogoFases(): Promise<CatalogoFases | null> {
+  try {
+    const r = await fetch("/api/catalogo/fases");
+    if (!r.ok) return null;
+    const corpo = await r.json();
+    return Array.isArray(corpo?.fases) ? (corpo as CatalogoFases) : null;
+  } catch {
+    return null;
+  }
+}

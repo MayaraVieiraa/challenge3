@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
-import { consultarProcesso, estadoServico, textoEtapa } from "./api"
-import type { Instancia, Processo, Servico } from "./api"
+import { catalogoFases, consultarProcesso, estadoServico, textoEtapa } from "./api"
+import type { CatalogoFases, FaseCatalogo, Instancia, Processo, Servico } from "./api"
 import { aceitarTermos, primeiroNome } from "./auth"
 import { TEXTO_TERMOS } from "./termos"
-import { baixar, semAcento, situacao } from "./estado"
+import { baixar, semAcento, situacao, temFrases } from "./estado"
 import type { Atividade, DocumentoEnviado } from "./estado"
 import { Icon } from "./Icon"
 import { Respostas } from "./Respostas"
-import { dataBr, etapas, leitura, principal } from "./painel"
+import { avisosDoDocumento, DATAJUD_SEM_TEXTO, dataBr, etapas, faseDoCatalogo, leitura, principal } from "./painel"
 import type { Frase } from "./painel"
 
 type Perguntar = (texto: string, documentoId?: string | null) => void
@@ -168,6 +168,38 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
 type Aba = "resumo" | "pedidos" | "fundamentos"
 const ABAS: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "Pedidos analisados"], ["fundamentos", "Fundamentos"]]
 
+/** Arquivo enviado que não virou explicação: mostra o que o worker disse, em vez de pedir um envio que já foi feito. */
+function DocumentoSemLeitura({ nome, avisos, comDataJud, openUpload }: { nome: string; avisos: string[]; comDataJud: boolean; openUpload: () => void }) {
+  return (
+    <div className="notice-box" role="status">
+      <p><strong>Não consegui ler “{nome}” como uma decisão.</strong></p>
+      {avisos.map((a) => <p key={a}>{a}</p>)}
+      {comDataJud && <p>{DATAJUD_SEM_TEXTO}</p>}
+      <button className="link-button" onClick={openUpload}>Enviar outro arquivo <Icon name="arrow" size={17} /></button>
+    </div>
+  )
+}
+
+/** Orientações gerais do catálogo para a fase que o DataJud indica. Não são sobre a decisão do caso, que o DataJud não traz. */
+function PassosDaFase({ fase, etapa, rascunho }: { fase: FaseCatalogo; etapa: string; rascunho: boolean }) {
+  return (
+    <>
+      <p className="meta">Pela consulta ao DataJud, o processo parece estar na etapa <strong>{etapa}</strong>. Em geral, nesta fase ({fase.titulo.toLowerCase()}): {fase.resumo}</p>
+      {fase.proximos_passos_possiveis.map((passo, i) => (
+        <div className="next-item" key={passo}>
+          <div className="number">{i + 1}</div>
+          <div><strong>Orientação geral · {fase.titulo}</strong><p>{passo}</p></div>
+        </div>
+      ))}
+      {fase.exige_advogado && fase.aviso_sumula_425 && <p className="warning">{fase.aviso_sumula_425}</p>}
+      <p className="warning" style={{ marginTop: 14 }}>
+        Informação geral sobre a fase, não sobre o seu caso: o DataJud mostra só os andamentos, sem o texto da decisão. Confirme prazos com um profissional.
+        {rascunho && " Conteúdo em revisão jurídica."}
+      </p>
+    </>
+  )
+}
+
 function Frases({ frases, vazio }: { frases: Frase[]; vazio: string }) {
   if (!frases.length) return <p>{vazio}</p>
   return <Respostas eventos={[...frases, { tipo: "concluido", versoes: {} }]} />
@@ -208,6 +240,19 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
   const analisando = documento !== null && situacao(documento) === "analisando"
   const aguarde = analisando ? "A análise está em andamento; o conteúdo aparece aqui conforme fica pronto." : null
   const semDocumento = "Envie uma decisão ou use o documento de exemplo para ver a explicação."
+  const [catalogo, setCatalogo] = useState<CatalogoFases | null>(null)
+  useEffect(() => {
+    if (processo && !catalogo) void catalogoFases().then(setCatalogo)
+  }, [processo, catalogo])
+  // Arquivo que terminou sem frases (foto ruim, captura de tela, falha): o aviso do worker aparece na tela.
+  const avisosDoc = avisosDoDocumento(documento)
+  const docSemLeitura = documento !== null && !analisando && !temFrases(documento) && avisosDoc.length > 0
+  const semDecisao = processo ? DATAJUD_SEM_TEXTO : semDocumento
+  const idFase = faseDoCatalogo(processo, atual)
+  const faseGeral = catalogo?.fases.find((f) => f.id === idFase) ?? null
+  const semFaseDataJud = atual
+    ? `A consulta ao DataJud indica a etapa “${atual.nome}”, mas ainda não há orientação geral cadastrada para ela. Envie a decisão para ver o que costuma vir depois, com a fonte de cada passo.`
+    : "A consulta ao DataJud não trouxe andamentos suficientes para indicar a fase. Envie a decisão para ver o que costuma vir depois, com a fonte de cada passo."
   async function consultar(e: FormEvent) {
     e.preventDefault()
     setBuscando(true)
@@ -300,8 +345,9 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             <div className="tabs" role="tablist">
               {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
             </div>
+            {docSemLeitura && documento ? <DocumentoSemLeitura nome={documento.nome} avisos={avisosDoc} comDataJud={processo !== null} openUpload={openUpload} /> : (
             <div className="tab-content">
-              {aba === "resumo" && <Frases frases={resumo} vazio={aguarde ?? semDocumento} />}
+              {aba === "resumo" && <Frases frases={resumo} vazio={aguarde ?? semDecisao} />}
               {aba === "pedidos" && (pedidos.length ? (
                 <div className="request-list">
                   {pedidos.map((p) => {
@@ -314,9 +360,10 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
                     )
                   })}
                 </div>
-              ) : <p>{aguarde ?? (documento ? "Não identifiquei pedidos neste documento." : semDocumento)}</p>)}
-              {aba === "fundamentos" && <Frases frases={fundamentos} vazio={aguarde ?? (documento ? "Não há explicação jurídica para este documento." : semDocumento)} />}
+              ) : <p>{aguarde ?? (documento ? "Não identifiquei pedidos neste documento." : semDecisao)}</p>)}
+              {aba === "fundamentos" && <Frases frases={fundamentos} vazio={aguarde ?? (documento ? "Não há explicação jurídica para este documento." : semDecisao)} />}
             </div>
+            )}
             <div className="source-row">
               <div><Icon name="quote" size={17} /><span>{documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
               {documento && <button onClick={() => ir("documentos")}>Ver análise completa</button>}
@@ -328,7 +375,10 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
               <div><span className="section-label">POSSÍVEIS PRÓXIMOS PASSOS</span><h2>O que pode acontecer agora</h2></div>
               <Icon name="clock" size={23} />
             </div>
-            {proximos.length === 0 && <div className="next-item"><div className="number">?</div><div><strong>Ainda sem informações</strong><p>{aguarde ?? semDocumento}</p></div></div>}
+            {proximos.length === 0 && faseGeral && atual && !aguarde && <PassosDaFase fase={faseGeral} etapa={atual.nome} rascunho={catalogo?.status !== "aprovado"} />}
+            {proximos.length === 0 && !(faseGeral && atual && !aguarde) && (
+              <div className="next-item"><div className="number">?</div><div><strong>Ainda sem informações</strong><p>{aguarde ?? (processo ? semFaseDataJud : docSemLeitura ? "Não consegui ler o arquivo enviado. Envie a decisão em PDF ou uma foto nítida." : semDocumento)}</p></div></div>
+            )}
             {proximos.slice(0, 5).map((f, i) => (
               <div className="next-item" key={f.ordem}>
                 <div className="number">{i + 1}</div>
