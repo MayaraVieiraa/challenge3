@@ -29,6 +29,8 @@ class Movimento(BaseModel):
     data: str | None = None
     nome: str
     complementos: list[str] = Field(default_factory=list)
+    rotulo: str | None = Field(default=None, description="tipo do andamento pelo catálogo de regras")
+    significado: str | None = Field(default=None, description="o que o andamento quer dizer, em linguagem simples")
 
 
 class Instancia(BaseModel):
@@ -79,9 +81,17 @@ def _instancia(fonte: dict, maximo: int) -> Instancia:
         grau=fonte.get("grau"), classe=_nome(fonte.get("classe")), orgao_julgador=_nome(fonte.get("orgaoJulgador")),
         assuntos=[n for a in assuntos if (n := _nome(a))], ajuizamento=fonte.get("dataAjuizamento"),
         atualizado_em=fonte.get("dataHoraUltimaAtualizacao"), total_movimentos=len(movimentos),
-        movimentos=[Movimento(data=m.get("dataHora"), nome=m["nome"],
-                              complementos=[n for c in m.get("complementosTabelados") or [] if (n := _nome(c))])
-                    for m in movimentos[:maximo]])
+        movimentos=[_movimento(m) for m in movimentos[:maximo]])
+
+
+def _movimento(m: dict) -> Movimento:
+    """Andamento com o significado do catálogo de regras (o botão "Explicar" da tela responde na hora, sem LLM)."""
+    from comum.explicacao_processual import classificar
+
+    complementos = [n for c in m.get("complementosTabelados") or [] if (n := _nome(c))]
+    _, rotulo, significado, _ = classificar({"nome": m["nome"], "complementos": complementos, "codigo": m.get("codigo")})
+    return Movimento(data=m.get("dataHora"), nome=m["nome"], complementos=complementos, rotulo=rotulo,
+                     significado=significado)
 
 
 def corpo_busca(digitos: str) -> dict:

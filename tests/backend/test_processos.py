@@ -93,3 +93,13 @@ def test_explicacao_processual_fica_em_comum_e_o_worker_reusa():
     from worker.evidencia.consulta_processual import explicacao as worker_
 
     assert worker_.analisar is comum_.analisar and worker_.CATALOGO is comum_.CATALOGO
+
+
+def test_cada_andamento_vem_com_o_significado_para_o_botao_explicar(monkeypatch):
+    n = numero()
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "movimentos": [
+        {"nome": "Remessa", "dataHora": "2026-07-03T10:00:00.000Z"},
+        {"nome": "Conclusão", "dataHora": "2026-07-01T10:00:00.000Z"}]}])
+    movs = consultar(n).json()["instancias"][0]["movimentos"]
+    assert movs[0]["rotulo"] == "Remessa" and "enviado a outro órgão" in movs[0]["significado"]
+    assert "não quer dizer que o processo terminou" in movs[1]["significado"]

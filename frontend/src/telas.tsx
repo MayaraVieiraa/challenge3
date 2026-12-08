@@ -132,6 +132,7 @@ export function Inicio({ nome, processo, documentos, atividades, conhecidos, ir,
 
 function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Perguntar }) {
   const [todas, setTodas] = useState(false)
+  const [aberto, setAberto] = useState<number | null>(null)
   const lista = todas ? instancia.movimentos : instancia.movimentos.slice(0, 10)
   return (
     <section className="card">
@@ -150,7 +151,17 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
             <div>
               <strong>{m.nome}</strong>
               {m.complementos.length > 0 && <span>{m.complementos.join(", ")}</span>}
-              <button className="quiet-button" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Explicar</button>
+              {m.significado ? (
+                <button className="quiet-button" aria-expanded={aberto === i} onClick={() => setAberto(aberto === i ? null : i)}>{aberto === i ? "Ocultar" : "Explicar"}</button>
+              ) : (
+                <button className="quiet-button" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Explicar</button>
+              )}
+              {aberto === i && m.significado && (
+                <div className="mov-explicacao">
+                  <p><strong>{m.rotulo}:</strong> {m.significado}</p>
+                  <button className="source-link" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Perguntar mais ao assistente</button>
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -260,6 +271,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
   const [erro, setErro] = useState("")
   const [aba, setAba] = useState<Aba>("resumo")
   const [detalhes, setDetalhes] = useState(false)
+  const [verFase, setVerFase] = useState(false)
   const [marcado, setMarcado] = useState(false)
   const podeConsultar = comConta && !termosPendentes
   async function aceitar() {
@@ -309,7 +321,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
     <main className="content">
       <Titulo olho={processo ? `PROCESSO Nº ${processo.numero}` : "SEU PROCESSO"} titulo="Meu processo"
         texto="Acompanhe a situação, as decisões e os possíveis próximos passos."
-        acao={<div className="updated"><span className="pulse" /> {documento ? `Documento: ${documento.nome}` : "Aguardando informações"}</div>} />
+        acao={<div className="updated"><span className="pulse" /> {documento ? `Documento: ${documento.nome}` : processo ? `Consulta ao DataJud · ${processo.tribunal}` : "Aguardando informações"}</div>} />
 
       <form className="card lookup" onSubmit={consultar}>
         <label htmlFor="numero-processo">Consultar pelo número (base pública do DataJud)</label>
@@ -346,9 +358,28 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             : "Com uma consulta ou um documento, o Lexai mostra em que etapa o processo parece estar."}</p>
         </div>
         {atual
-          ? <button className="link-button" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Entender esta fase <Icon name="arrow" size={17} /></button>
+          ? faseGeral
+            ? <button className="link-button" aria-expanded={verFase} onClick={() => setVerFase(!verFase)}>{verFase ? "Ocultar explicação" : "Entender esta fase"} <Icon name="arrow" size={17} /></button>
+            : <button className="link-button" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Entender esta fase <Icon name="arrow" size={17} /></button>
           : <button className="link-button" onClick={carregarExemplo}>Ver um exemplo <Icon name="arrow" size={17} /></button>}
       </section>
+
+      {verFase && faseGeral && atual && (
+        <section className="card fase-explicada" aria-label="Explicação da fase">
+          <span className="section-label">ENTENDER ESTA FASE</span>
+          <h2>{faseGeral.titulo}</h2>
+          <p>{faseGeral.resumo}</p>
+          {processo?.explicacao && (
+            <p><strong>Último andamento no DataJud:</strong> “{processo.explicacao.ultima.nome}”, em {processo.explicacao.ultima.data_exibicao}. {processo.explicacao.ultima.significado}</p>
+          )}
+          {faseGeral.aviso_sumula_425 && <p className="warning">{faseGeral.aviso_sumula_425}</p>}
+          <p className="meta">
+            {faseGeral.exige_advogado ? "Nesta fase, os atos costumam exigir advogado. " : ""}
+            Informação geral sobre a fase{catalogo?.status !== "aprovado" ? " (conteúdo em revisão jurídica)" : ""}, não sobre o seu caso. Os próximos passos possíveis estão em “Possíveis próximos passos”.
+          </p>
+          <button className="source-link" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Perguntar mais ao assistente</button>
+        </section>
+      )}
 
       <div className="dashboard-grid">
         <div className="main-column">

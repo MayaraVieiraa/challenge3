@@ -108,7 +108,7 @@ export function acompanhar(tarefaId: string, receber: (evento: Evento) => void):
   };
 }
 
-export type Movimento = { data: string | null; nome: string; complementos: string[] };
+export type Movimento = { data: string | null; nome: string; complementos: string[]; rotulo?: string | null; significado?: string | null };
 export type Instancia = {
   grau: string | null;
   classe: string | null;
