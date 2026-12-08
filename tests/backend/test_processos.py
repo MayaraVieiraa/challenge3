@@ -25,7 +25,7 @@ def preparar(monkeypatch, status=200, fontes=()):
     processos._cache.clear()
     monkeypatch.setitem(app.dependency_overrides, conta_com_termos, lambda: "conta-1")
     monkeypatch.setattr(config, "datajud_api_key", "APIKey chave==")
-    monkeypatch.setattr(processos.consultar, "__defaults__", (enviar,))
+    monkeypatch.setattr(processos.consultar, "__defaults__", (enviar, lambda _s: None))
     return chamadas
 
 
@@ -103,3 +103,21 @@ def test_cada_andamento_vem_com_o_significado_para_o_botao_explicar(monkeypatch)
     movs = consultar(n).json()["instancias"][0]["movimentos"]
     assert movs[0]["rotulo"] == "Remessa" and "enviado a outro órgão" in movs[0]["significado"]
     assert "não quer dizer que o processo terminou" in movs[1]["significado"]
+
+
+def test_429_passageiro_tenta_de_novo_e_consulta(monkeypatch):
+    n = numero()
+    respostas = iter([(429, {}), (200, {"hits": {"hits": [{"_source": {"numeroProcesso": n, "grau": "G1"}}]}})])
+    esperas = []
+    processos._cache.clear()
+    monkeypatch.setitem(app.dependency_overrides, conta_com_termos, lambda: "conta-1")
+    monkeypatch.setattr(config, "datajud_api_key", "APIKey chave==")
+    monkeypatch.setattr(processos.consultar, "__defaults__", (lambda *_a: next(respostas), esperas.append))
+    r = consultar(n)
+    assert r.status_code == 200 and r.json()["encontrado"] is True and esperas == [3]
+
+
+def test_429_insistente_desiste_depois_de_tres_tentativas(monkeypatch):
+    chamadas = preparar(monkeypatch, status=429)
+    r = consultar(numero())
+    assert r.status_code == 429 and len(chamadas) == 3
