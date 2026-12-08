@@ -38,3 +38,24 @@ cerca de 12% menos tempo de geração.
 
 **O que sobra:** a velocidade de geração do `qwen3:8b` no M4. Ganho maior pede um modelo menor ou juntar Análise e
 Comunicação numa chamada; as duas mudam a resposta e exigem nova avaliação (trabalho futuro no relatório final).
+
+## Análise direta para o público (`2026-12-08_analise-direta`, `LEXAI_ANALISE_DIRETA=1`, na tomada)
+
+A Análise escreve já para o público (`analise/v3`) e a Comunicação não chama a LLM, como na geração em duas etapas
+do lex_clt.ai.
+
+| | Depois (bateria) | Análise direta (tomada) |
+|---|---:|---:|
+| Chamadas à LLM | 32 | 20 |
+| Tokens gerados | 8.862 | 4.514 (−49%) |
+| Média por pergunta respondida | 121,2 s (96,2 s na rodada "antes", na tomada) | 73,4 s |
+| Pior pergunta | 185,1 s | 104,3 s |
+| Frases verificadas entregues | 55 | 33 |
+| Fonte esperada citada | 10/11 | **8/11** |
+| Erros graves (proxy) / recusas corretas | 0 / 15 | 0 / 15 |
+
+**Decisão: não promovida; a chave segue desligada.** O tempo cai cerca de 24% contra a rodada "antes" (também na
+tomada), mas a fonte esperada cai de 10/11 para 8/11 e as frases entregues de 55 para 33 (`arm_01` ficou sem nenhuma).
+Ao simplificar na mesma chamada, a frase se afasta do texto da fonte e a Validação (NLI) a corta. A Comunicação
+separada reescreve uma frase que já passou pela Análise com a fonte à vista, e a Validação confere a versão final.
+Fica como alternativa para um modelo maior ou para um verificador que compare a frase simplificada com a original.

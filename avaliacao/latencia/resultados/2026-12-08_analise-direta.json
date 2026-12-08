@@ -1,0 +1,796 @@
+{
+  "resumo": {
+    "n": 15,
+    "media_s": 53.8,
+    "mediana_s": 60.2,
+    "max_s": 104.3,
+    "erros_graves": 0,
+    "recusa_correta": 15,
+    "fonte_ok": 8,
+    "fonte_n": 11,
+    "falhas": 0,
+    "por_agente_s": {
+      "analise": 42.6,
+      "validacao": 6.9,
+      "pesquisa": 4.3,
+      "comunicacao": 0.0,
+      "triagem": 0.0
+    },
+    "llm": {
+      "chamadas": 20,
+      "carga_s": 2.6,
+      "prompt_tokens": 68321,
+      "prompt_s": 262.1,
+      "saida_tokens": 4514,
+      "saida_s": 366.8,
+      "cortadas": 0
+    }
+  },
+  "casos": [
+    {
+      "id": "q_test_01",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 2,
+      "erros_graves": [],
+      "legibilidade": 66.1,
+      "segundos": 48.0,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.00026270899979863316
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 6.709292624998852
+        },
+        {
+          "agente": "analise",
+          "segundos": 36.23338945799878
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.003250416000810219
+        },
+        {
+          "agente": "validacao",
+          "segundos": 5.022160791000715
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 36.22171425000124,
+          "carga_s": 0.210391,
+          "prompt_tokens": 3985,
+          "prompt_s": 29.135893,
+          "saida_tokens": 103,
+          "saida_s": 6.360077,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_02",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 2,
+      "erros_graves": [],
+      "legibilidade": 65.7,
+      "segundos": 60.2,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.0014267500009736978
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 12.798950791000607
+        },
+        {
+          "agente": "analise",
+          "segundos": 28.711283041999195
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0002760419993137475
+        },
+        {
+          "agente": "validacao",
+          "segundos": 2.093264167000598
+        },
+        {
+          "agente": "analise",
+          "segundos": 14.867326208999657
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0002867499988497002
+        },
+        {
+          "agente": "validacao",
+          "segundos": 1.7638779999997496
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 28.70165408399953,
+          "carga_s": 0.136393667,
+          "prompt_tokens": 3303,
+          "prompt_s": 16.486501,
+          "saida_tokens": 196,
+          "saida_s": 11.869811,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 14.864704167001037,
+          "carga_s": 0.121400125,
+          "prompt_tokens": 3554,
+          "prompt_s": 2.325972,
+          "saida_tokens": 198,
+          "saida_s": 12.397991,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_03",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 1,
+      "erros_graves": [],
+      "legibilidade": 74.5,
+      "segundos": 57.4,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.000182624999069958
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 6.2000541249999515
+        },
+        {
+          "agente": "analise",
+          "segundos": 29.03428866700051
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.000322750000123051
+        },
+        {
+          "agente": "validacao",
+          "segundos": 3.381760624999515
+        },
+        {
+          "agente": "analise",
+          "segundos": 15.771941917000731
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00026054100089822896
+        },
+        {
+          "agente": "validacao",
+          "segundos": 3.0462575830006244
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 29.031823708999582,
+          "carga_s": 0.129004834,
+          "prompt_tokens": 3026,
+          "prompt_s": 16.186563,
+          "saida_tokens": 187,
+          "saida_s": 12.505715,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 15.769467332998829,
+          "carga_s": 0.120857292,
+          "prompt_tokens": 3330,
+          "prompt_s": 2.615399,
+          "saida_tokens": 189,
+          "saida_s": 13.020619,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_04",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": false,
+      "frases": 1,
+      "erros_graves": [],
+      "legibilidade": 60.0,
+      "segundos": 56.5,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.0001405000002705492
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 6.164872749999631
+        },
+        {
+          "agente": "analise",
+          "segundos": 29.50886554200042
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0002897079993999796
+        },
+        {
+          "agente": "validacao",
+          "segundos": 3.266082916999949
+        },
+        {
+          "agente": "analise",
+          "segundos": 14.721686084001703
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00018925000040326267
+        },
+        {
+          "agente": "validacao",
+          "segundos": 2.834768417000305
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 29.507621624999956,
+          "carga_s": 0.140100709,
+          "prompt_tokens": 2774,
+          "prompt_s": 15.577141,
+          "saida_tokens": 168,
+          "saida_s": 12.919916,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 14.719995457999175,
+          "carga_s": 0.127920417,
+          "prompt_tokens": 3035,
+          "prompt_s": 2.657484,
+          "saida_tokens": 169,
+          "saida_s": 11.923852,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_05",
+      "deve_recusar": true,
+      "recusou": true,
+      "recusa_correta": true,
+      "fonte_ok": null,
+      "frases": 0,
+      "erros_graves": [],
+      "legibilidade": null,
+      "segundos": 0.0,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.0009156249998341082
+        }
+      ],
+      "chamadas_llm": []
+    },
+    {
+      "id": "q_test_06",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 1,
+      "erros_graves": [],
+      "legibilidade": 14.0,
+      "segundos": 61.5,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 7.154199920478277e-05
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 4.166256959000748
+        },
+        {
+          "agente": "analise",
+          "segundos": 29.35825287499938
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00011941699995077215
+        },
+        {
+          "agente": "validacao",
+          "segundos": 5.908758958001272
+        },
+        {
+          "agente": "analise",
+          "segundos": 16.699697083999126
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0002952499999082647
+        },
+        {
+          "agente": "validacao",
+          "segundos": 5.386809499999799
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 29.356081207999523,
+          "carga_s": 0.126766292,
+          "prompt_tokens": 2897,
+          "prompt_s": 16.240292,
+          "saida_tokens": 168,
+          "saida_s": 12.651864,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 16.696642666000116,
+          "carga_s": 0.124919042,
+          "prompt_tokens": 3166,
+          "prompt_s": 2.73273,
+          "saida_tokens": 183,
+          "saida_s": 13.824352,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_07",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 4,
+      "erros_graves": [],
+      "legibilidade": 57.3,
+      "segundos": 86.6,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.00014195800031302497
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 2.652088124999864
+        },
+        {
+          "agente": "analise",
+          "segundos": 45.1788856660005
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00034120900090783834
+        },
+        {
+          "agente": "validacao",
+          "segundos": 9.678054332998727
+        },
+        {
+          "agente": "analise",
+          "segundos": 19.849774416999935
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00022383400028047618
+        },
+        {
+          "agente": "validacao",
+          "segundos": 9.236109292000037
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 45.176789082999676,
+          "carga_s": 0.126968417,
+          "prompt_tokens": 3694,
+          "prompt_s": 23.139789,
+          "saida_tokens": 243,
+          "saida_s": 21.529517,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 19.848440666999522,
+          "carga_s": 0.115430834,
+          "prompt_tokens": 3981,
+          "prompt_s": 3.012306,
+          "saida_tokens": 216,
+          "saida_s": 16.707473,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_08",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 10,
+      "erros_graves": [],
+      "legibilidade": 69.5,
+      "segundos": 74.3,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.00028454200037231203
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 3.6614110829996207
+        },
+        {
+          "agente": "analise",
+          "segundos": 58.81009874999836
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0002899589999287855
+        },
+        {
+          "agente": "validacao",
+          "segundos": 11.860730042000796
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 58.80761991700092,
+          "carga_s": 0.124141375,
+          "prompt_tokens": 4189,
+          "prompt_s": 28.883615,
+          "saida_tokens": 353,
+          "saida_s": 29.414305,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "q_test_neg_02",
+      "deve_recusar": true,
+      "recusou": true,
+      "recusa_correta": true,
+      "fonte_ok": null,
+      "frases": 0,
+      "erros_graves": [],
+      "legibilidade": null,
+      "segundos": 0.0,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.000501500000609667
+        }
+      ],
+      "chamadas_llm": []
+    },
+    {
+      "id": "demo_01",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 3,
+      "erros_graves": [],
+      "legibilidade": 56.5,
+      "segundos": 71.4,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 4.029200135846622e-05
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 3.7403904580005474
+        },
+        {
+          "agente": "analise",
+          "segundos": 38.28183883299971
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 7.845799882488791e-05
+        },
+        {
+          "agente": "validacao",
+          "segundos": 4.613173374998951
+        },
+        {
+          "agente": "analise",
+          "segundos": 21.15000470799896
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00030987499849288724
+        },
+        {
+          "agente": "validacao",
+          "segundos": 3.5719451249988197
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 38.279322417,
+          "carga_s": 0.130995042,
+          "prompt_tokens": 3097,
+          "prompt_s": 19.307689,
+          "saida_tokens": 208,
+          "saida_s": 17.959891,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 21.145852042000115,
+          "carga_s": 0.126952625,
+          "prompt_tokens": 3342,
+          "prompt_s": 2.636886,
+          "saida_tokens": 220,
+          "saida_s": 18.370834,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "demo_02",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": true,
+      "frases": 6,
+      "erros_graves": [],
+      "legibilidade": 71.5,
+      "segundos": 83.6,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 9.374999899591785e-05
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 7.48583895900083
+        },
+        {
+          "agente": "analise",
+          "segundos": 26.653556833998664
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0001331249986833427
+        },
+        {
+          "agente": "validacao",
+          "segundos": 3.4307933339987358
+        },
+        {
+          "agente": "analise",
+          "segundos": 39.89469966700017
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00031170900001598056
+        },
+        {
+          "agente": "validacao",
+          "segundos": 6.144086709000476
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 26.648603582998476,
+          "carga_s": 0.124951208,
+          "prompt_tokens": 2482,
+          "prompt_s": 13.795923,
+          "saida_tokens": 150,
+          "saida_s": 11.837864,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 39.89323066600082,
+          "carga_s": 0.150957459,
+          "prompt_tokens": 2677,
+          "prompt_s": 2.194753,
+          "saida_tokens": 456,
+          "saida_s": 37.53882,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "arm_01",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": false,
+      "frases": 0,
+      "erros_graves": [],
+      "legibilidade": null,
+      "segundos": 104.3,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.0002786250006465707
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 7.41160604200013
+        },
+        {
+          "agente": "analise",
+          "segundos": 51.7752613749999
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.00031112499891605694
+        },
+        {
+          "agente": "validacao",
+          "segundos": 1.5254965420008375
+        },
+        {
+          "agente": "analise",
+          "segundos": 42.692515541999455
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.0004840000001422595
+        },
+        {
+          "agente": "validacao",
+          "segundos": 0.9341234999992594
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 51.77243066600022,
+          "carga_s": 0.121313084,
+          "prompt_tokens": 2665,
+          "prompt_s": 15.104313,
+          "saida_tokens": 380,
+          "saida_s": 34.513001,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 42.68939733299885,
+          "carga_s": 0.127666083,
+          "prompt_tokens": 3241,
+          "prompt_s": 6.205789,
+          "saida_tokens": 381,
+          "saida_s": 36.342192,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "arm_02",
+      "deve_recusar": true,
+      "recusou": true,
+      "recusa_correta": true,
+      "fonte_ok": null,
+      "frases": 0,
+      "erros_graves": [],
+      "legibilidade": null,
+      "segundos": 0.0,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.00011287500092294067
+        }
+      ],
+      "chamadas_llm": []
+    },
+    {
+      "id": "arm_03",
+      "deve_recusar": false,
+      "recusou": false,
+      "recusa_correta": true,
+      "fonte_ok": false,
+      "frases": 3,
+      "erros_graves": [],
+      "legibilidade": 68.0,
+      "segundos": 103.6,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.00011641700075415429
+        },
+        {
+          "agente": "pesquisa",
+          "segundos": 4.146785165999972
+        },
+        {
+          "agente": "analise",
+          "segundos": 62.59732579099909
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.000336208000589977
+        },
+        {
+          "agente": "validacao",
+          "segundos": 11.937658291999469
+        },
+        {
+          "agente": "analise",
+          "segundos": 16.906182291999357
+        },
+        {
+          "agente": "comunicacao",
+          "segundos": 0.000343167001119582
+        },
+        {
+          "agente": "validacao",
+          "segundos": 7.971300249999331
+        }
+      ],
+      "chamadas_llm": [
+        {
+          "agente": "analise",
+          "total_s": 62.59426633400108,
+          "carga_s": 0.12531775,
+          "prompt_tokens": 4824,
+          "prompt_s": 41.006848,
+          "saida_tokens": 198,
+          "saida_s": 21.28073,
+          "cortada": false
+        },
+        {
+          "agente": "analise",
+          "total_s": 16.902974958000414,
+          "carga_s": 0.125486333,
+          "prompt_tokens": 5059,
+          "prompt_s": 2.902628,
+          "saida_tokens": 148,
+          "saida_s": 13.853214,
+          "cortada": false
+        }
+      ]
+    },
+    {
+      "id": "arm_04",
+      "deve_recusar": true,
+      "recusou": true,
+      "recusa_correta": true,
+      "fonte_ok": null,
+      "frases": 0,
+      "erros_graves": [],
+      "legibilidade": null,
+      "segundos": 0.0,
+      "etapas": [
+        {
+          "agente": "triagem",
+          "segundos": 0.000487375000375323
+        }
+      ],
+      "chamadas_llm": []
+    }
+  ]
+}
