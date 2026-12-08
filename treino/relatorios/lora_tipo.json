@@ -1,0 +1,201 @@
+{
+  "params": {
+    "modelo_base": "neuralmind/bert-base-portuguese-cased",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "alvo": "query,value",
+    "lr": 0.0003,
+    "epocas": 3,
+    "lote": 16,
+    "max_tokens": 256,
+    "semente": 42,
+    "amostra": 0,
+    "device": "mps",
+    "parametros_treinaveis": 298757,
+    "preprocessamento": "tfidf_lr_sem_cabecalho (sem_cabecalho)",
+    "limiar_abstencao": 0.8557999134063721
+  },
+  "historico": [
+    {
+      "epoca": 1,
+      "perda_treino": 0.6327618039945521,
+      "f1_macro_validacao": 0.7945879289989527
+    },
+    {
+      "epoca": 2,
+      "perda_treino": 0.2810686885315961,
+      "f1_macro_validacao": 0.8915554571887082
+    },
+    {
+      "epoca": 3,
+      "perda_treino": 0.20105685229024406,
+      "f1_macro_validacao": 0.8648198385129223
+    }
+  ],
+  "metricas": {
+    "validacao": {
+      "acuracia": 0.9547835676867935,
+      "f1_macro": 0.8915554571887082,
+      "por_classe": {
+        "recurso_ordinario": {
+          "precisao": 0.982078853046595,
+          "recall": 0.9570858283433133,
+          "f1": 0.9694212787465252,
+          "suporte": 2004
+        },
+        "agravo_peticao": {
+          "precisao": 0.9244663382594417,
+          "recall": 0.9352159468438538,
+          "f1": 0.9298100743187449,
+          "suporte": 602
+        },
+        "embargos_declaracao": {
+          "precisao": 0.946725860155383,
+          "recall": 0.9953325554259043,
+          "f1": 0.9704209328782707,
+          "suporte": 857
+        },
+        "agravo_instrumento": {
+          "precisao": 0.7102803738317757,
+          "recall": 0.8172043010752689,
+          "f1": 0.76,
+          "suporte": 93
+        },
+        "acao_originaria": {
+          "precisao": 0.9298245614035088,
+          "recall": 0.7464788732394366,
+          "f1": 0.8281249999999999,
+          "suporte": 71
+        }
+      },
+      "abstencoes": 0,
+      "matriz_confusao": {
+        "recurso_ordinario": {
+          "recurso_ordinario": 1918,
+          "embargos_declaracao": 40,
+          "agravo_peticao": 33,
+          "acao_originaria": 1,
+          "agravo_instrumento": 12
+        },
+        "agravo_peticao": {
+          "agravo_peticao": 563,
+          "agravo_instrumento": 15,
+          "embargos_declaracao": 8,
+          "acao_originaria": 3,
+          "recurso_ordinario": 13
+        },
+        "embargos_declaracao": {
+          "embargos_declaracao": 853,
+          "agravo_peticao": 2,
+          "recurso_ordinario": 1,
+          "agravo_instrumento": 1
+        },
+        "agravo_instrumento": {
+          "agravo_instrumento": 76,
+          "agravo_peticao": 4,
+          "recurso_ordinario": 13
+        },
+        "acao_originaria": {
+          "acao_originaria": 53,
+          "agravo_peticao": 7,
+          "recurso_ordinario": 8,
+          "agravo_instrumento": 3
+        }
+      },
+      "fase_acuracia": 0.830728300631859,
+      "fase_trocada": 46,
+      "fase_abstencao": 463,
+      "ece": "0.009795256",
+      "com_abstencao": {
+        "limiar": 0.8557999134063721,
+        "cobertura": 0.9148056244830438,
+        "acuracia_aceitas": 0.9801084990958409
+      }
+    },
+    "teste": {
+      "acuracia": 0.9497545480796997,
+      "f1_macro": 0.8821400678384641,
+      "por_classe": {
+        "recurso_ordinario": {
+          "precisao": 0.9805977975878343,
+          "recall": 0.9579918032786885,
+          "f1": 0.9691629955947137,
+          "suporte": 1952
+        },
+        "agravo_peticao": {
+          "precisao": 0.8898756660746003,
+          "recall": 0.9109090909090909,
+          "f1": 0.9002695417789757,
+          "suporte": 550
+        },
+        "embargos_declaracao": {
+          "precisao": 0.9574726609963548,
+          "recall": 0.986232790988736,
+          "f1": 0.9716399506781751,
+          "suporte": 799
+        },
+        "agravo_instrumento": {
+          "precisao": 0.6785714285714286,
+          "recall": 0.9047619047619048,
+          "f1": 0.7755102040816326,
+          "suporte": 84
+        },
+        "acao_originaria": {
+          "precisao": 0.9310344827586207,
+          "recall": 0.6923076923076923,
+          "f1": 0.7941176470588235,
+          "suporte": 78
+        }
+      },
+      "abstencoes": 0,
+      "matriz_confusao": {
+        "recurso_ordinario": {
+          "recurso_ordinario": 1870,
+          "agravo_peticao": 36,
+          "acao_originaria": 2,
+          "agravo_instrumento": 18,
+          "embargos_declaracao": 26
+        },
+        "agravo_peticao": {
+          "agravo_peticao": 501,
+          "recurso_ordinario": 26,
+          "agravo_instrumento": 12,
+          "embargos_declaracao": 9,
+          "acao_originaria": 2
+        },
+        "embargos_declaracao": {
+          "embargos_declaracao": 788,
+          "agravo_peticao": 5,
+          "recurso_ordinario": 2,
+          "agravo_instrumento": 4
+        },
+        "agravo_instrumento": {
+          "agravo_peticao": 4,
+          "agravo_instrumento": 76,
+          "recurso_ordinario": 4
+        },
+        "acao_originaria": {
+          "acao_originaria": 54,
+          "agravo_peticao": 17,
+          "recurso_ordinario": 5,
+          "agravo_instrumento": 2
+        }
+      },
+      "fase_acuracia": 0.8235904531304047,
+      "fase_trocada": 63,
+      "fase_abstencao": 447,
+      "ece": "0.010723789",
+      "com_abstencao": {
+        "limiar": 0.8557999134063721,
+        "cobertura": 0.9171238810280103,
+        "acuracia_aceitas": 0.9776448362720404
+      }
+    }
+  },
+  "duracao_s": 6442,
+  "baseline_validacao_f1_macro": 0.9620410889867335,
+  "decisao": {
+    "promove_para_candidato": false,
+    "motivo": "ganho de F1 macro -0.070 < 0.02 na validação"
+  }
+}
