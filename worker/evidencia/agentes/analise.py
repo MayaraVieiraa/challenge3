@@ -56,16 +56,31 @@ class AgenteAnalise(Agente):
             usuario += NOTA_CASO_CONCRETO
         refazendo = bool(estado.frases_para_refazer and estado.explicacao)
         if refazendo:
-            anteriores = "\n".join(
-                f"- frase {f.ordem}: {f.texto!r} (trecho {next((k for k, v in rotulos.items() if v == f.trecho_id), None)})"
-                + (f" → REPROVADA: {estado.frases_para_refazer[f.ordem]}" if f.ordem in estado.frases_para_refazer else "")
-                for f in estado.explicacao.frases)
-            usuario += ("\nSua versão anterior teve frases reprovadas pelo Agente de Validação:\n" + anteriores +
-                        "\nReescreva a explicação: mantenha as frases aprovadas, corrija as reprovadas usando só o "
-                        "trecho citado, ou omita-as se nenhum trecho as sustenta.\n")
+            reprovadas = estado.frases_para_refazer
+            rotulo = {v: k for k, v in rotulos.items()}
+            aprovadas = [f for f in estado.explicacao.frases if f.ordem not in reprovadas]
+            usuario += ("\nAs frases abaixo já foram aprovadas pelo Agente de Validação e serão mantidas como estão "
+                        "(não as repita):\n" + ("\n".join(f"- {f.texto!r}" for f in aprovadas) or "- nenhuma") +
+                        "\n\nEstas frases foram REPROVADAS:\n" + "\n".join(
+                            f"- frase {f.ordem}: {f.texto!r} (trecho {rotulo.get(f.trecho_id)}) → REPROVADA: "
+                            f"{reprovadas[f.ordem]}" for f in estado.explicacao.frases if f.ordem in reprovadas) +
+                        "\nReescreva só as frases reprovadas, usando só o trecho citado, ou omita a que nenhum trecho "
+                        "sustenta.\n")
         r = self.llm.gerar(PROMPT, usuario, ExplicacaoLLM)
-        frases = [FraseGerada(ordem=i, texto=limpar(f.texto), trecho_id=rotulos.get((f.trecho or "").strip("[] ")))
-                  for i, f in enumerate(r.frases)]
+        geradas = [(limpar(f.texto), rotulos.get((f.trecho or "").strip("[] "))) for f in r.frases]
+        if refazendo:
+            # Medição de 08/12: reescrever a explicação inteira custava ~280 tokens (20-40 s) na 2ª rodada, e as frases já
+            # aprovadas voltavam com outras palavras. Agora só as reprovadas vão à LLM; as aprovadas ficam como estão.
+            novas, pares = iter(geradas), []
+            for f in estado.explicacao.frases:
+                if f.ordem not in reprovadas:
+                    pares.append((f.texto, f.trecho_id))
+                elif (g := next(novas, None)) is not None:
+                    pares.append(g)
+            pares += list(novas)
+        else:
+            pares = geradas
+        frases = [FraseGerada(ordem=i, texto=t, trecho_id=tid) for i, (t, tid) in enumerate(pares)]
         estado.explicacao = Explicacao(tarefa_id=estado.tarefa_id, prompt_id=PROMPT_ID, modelo_llm=self.llm.modelo,
                                        frases=frases)
         sem_fonte = sum(f.trecho_id is None for f in frases)
