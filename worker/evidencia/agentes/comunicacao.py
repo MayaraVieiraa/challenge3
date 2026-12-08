@@ -77,6 +77,15 @@ class AgenteComunicacao(Agente):
     def executar(self, estado: EstadoTarefa) -> Saida:
         originais = estado.explicacao.frases
         texto = " ".join(f.texto for f in originais)
+        from .analise import PROMPTS_PARA_PUBLICO
+
+        if estado.explicacao.prompt_id in PROMPTS_PARA_PUBLICO:
+            # A Análise já escreveu para o público: nada a reescrever, só a medida de legibilidade fica no rastro.
+            nota = flesch_pt(texto)
+            return Saida(f"frases já escritas para '{estado.persona}' pela Análise ({estado.explicacao.prompt_id}); "
+                         f"sem nova chamada à LLM (legibilidade {nota})",
+                         dict(prompt=None, legibilidade_antes=nota, legibilidade_depois=nota, termos_glossario=[],
+                              reaproveitadas=len(originais), frases=[f.model_dump() for f in originais]))
         chave = (estado.tarefa_id, estado.persona)
         if self._memo[0] != chave:
             self._memo = (chave, {})

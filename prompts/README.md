@@ -12,6 +12,7 @@ não bater com os arquivos, inclusive por uma vírgula.
 |---|---|---|---|
 | `analise/v1` | Agente de Análise | anterior, selecionável | `e3fc4cfc2f2d15f813361eba78925bd24e951c9d7dbf00bf62c2cfeb06aa7c35` |
 | `analise/v2` | Agente de Análise | em uso | `59f7a9d7b845f5370341243877781298a513e77cc2ff9df9dee8c09446334c02` |
+| `analise/v3` | Agente de Análise | candidato (`LEXAI_ANALISE_DIRETA=1`) | `9cd53abaf67367788025543c5ad0dab27bd0c0fe38906f3d5b9126ce4b133438` |
 | `comunicacao/v1` | Agente de Comunicação | anterior, selecionável | `d41f469d2d7e92c1258ae80a501ae0844c60cfca4e3df4247a0549bc2b878f8c` |
 | `comunicacao/v2` | Agente de Comunicação | em uso | `48923c3cfcf1e589077364c8776572d3d039b63ab3f55c28da9f564bb84108c0` |
 | `explicador/v1` | geração do motor v3.6 (base) | base da v3 e dos pedidos antigos | `41036b0959052b317654729690e0900e78cb764415c774745e73675113076b99` |
@@ -19,8 +20,14 @@ não bater com os arquivos, inclusive por uma vírgula.
 
 ## analise — Agente de Análise (motor "agentes")
 
-- **Arquivos:** [v1](analise/v1.md), [v2](analise/v2.md). Carregado por `worker/evidencia/agentes/analise.py`; a
-  variável `LEXAI_PROMPT_ANALISE` troca a versão (padrão `analise/v2`).
+- **Arquivos:** [v1](analise/v1.md), [v2](analise/v2.md), [v3](analise/v3.md). Carregado por
+  `worker/evidencia/agentes/analise.py`; a variável `LEXAI_PROMPT_ANALISE` troca a versão (padrão `analise/v2`, ou
+  `analise/v3` com `LEXAI_ANALISE_DIRETA=1`).
+- **v2 → v3 (08/12, candidato):** a v3 é a v2 com a redação para o PÚBLICO da mensagem (regras 14 a 17: frases curtas
+  e glossário para leigo, termos técnicos para advogado, simplificar a palavra e nunca a regra). A mensagem recebe
+  `PÚBLICO` e os termos do `GLOSSARIO` da Comunicação que aparecem nas evidências ou na pergunta. Com ela a Comunicação
+  não chama a LLM (só mede a legibilidade): uma chamada a menos por pergunta. Só vira padrão se a bateria de latência
+  mostrar ganho sem erro grave a mais e sem perder fonte esperada.
 - **Para que serve:** transformar as evidências recuperadas em uma explicação de 3 a 7 frases, cada uma ligada ao
   trecho que a sustenta.
 - **Regras principais (v2):** usar só as evidências e citar o trecho de cada frase (1); uma afirmação por frase (2);
