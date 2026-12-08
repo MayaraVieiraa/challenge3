@@ -119,7 +119,22 @@ export type Instancia = {
   total_movimentos: number;
   movimentos: Movimento[];
 };
-export type Processo = { numero: string; tribunal: string; encontrado: boolean; instancias: Instancia[]; avisos: string[] };
+export type AfirmacaoDataJud = { texto: string; refs: string[] };
+export type MovimentoExplicado = { id: string; data_exibicao: string; nome: string; rotulo?: string; significado: string };
+/** Explicação por regras dos andamentos (comum/explicacao_processual.py): sem LLM, cada frase aponta as movimentações. */
+export type ExplicacaoDataJud = {
+  resumo: AfirmacaoDataJud[];
+  ultima: MovimentoExplicado;
+  linha_do_tempo: MovimentoExplicado[];
+  relacoes: AfirmacaoDataJud[];
+  permitem_concluir: AfirmacaoDataJud[];
+  nao_permitem_concluir: string[];
+  total_movimentacoes: number;
+};
+export type Processo = {
+  numero: string; tribunal: string; encontrado: boolean; instancias: Instancia[]; avisos: string[];
+  explicacao?: ExplicacaoDataJud | null;
+};
 
 export async function consultarProcesso(numero: string): Promise<Processo> {
   let r: Response;

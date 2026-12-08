@@ -67,3 +67,29 @@ def test_conta_sem_aceite_dos_termos_nao_consulta_o_datajud(monkeypatch):
     assert consultar(numero()).status_code == 403 and not chamadas
     monkeypatch.setattr(banco, "termos_aceitos", lambda conn, conta: True)
     assert consultar(numero()).status_code == 200 and len(chamadas) == 1
+
+
+def test_consulta_traz_a_explicacao_dos_andamentos_sem_llm(monkeypatch):
+    n = numero()
+    movimentos = [{"nome": "Distribuição", "dataHora": "2026-01-10T10:00:00.000Z"},
+                  {"nome": "Procedência em Parte", "dataHora": "2026-06-02T10:00:00.000Z"},
+                  {"nome": "Recurso Ordinário", "dataHora": "2026-06-20T10:00:00.000Z"}]
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "movimentos": movimentos}])
+    e = consultar(n).json()["explicacao"]
+    assert e["ultima"]["nome"] == "Recurso Ordinário" and e["ultima"]["id"] == "M3"
+    assert any("procedente em parte" in a["texto"] and a["refs"] == ["M2"] for a in e["permitem_concluir"])
+    assert any("sem registro posterior do julgamento" in a["texto"] for a in e["permitem_concluir"])
+    assert any("fundamentos" in t for t in e["nao_permitem_concluir"])
+
+
+def test_sem_movimentacao_com_data_nao_ha_explicacao(monkeypatch):
+    n = numero()
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "movimentos": [{"nome": "Sentença"}]}])
+    assert consultar(n).json()["explicacao"] is None
+
+
+def test_explicacao_processual_fica_em_comum_e_o_worker_reusa():
+    from comum import explicacao_processual as comum_
+    from worker.evidencia.consulta_processual import explicacao as worker_
+
+    assert worker_.analisar is comum_.analisar and worker_.CATALOGO is comum_.CATALOGO

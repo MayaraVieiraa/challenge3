@@ -48,6 +48,8 @@ class Processo(BaseModel):
     encontrado: bool
     instancias: list[Instancia] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)
+    explicacao: dict | None = Field(default=None, description="explicação por regras das movimentações "
+                                    "(comum.explicacao_processual); None sem movimentações")
 
 
 def interpretar_numero(numero: str) -> tuple[str, str]:
@@ -107,6 +109,29 @@ def montar(digitos: str, tribunal: str, resposta: dict, maximo_movimentos: int) 
         avisos.append("Há registro com sigilo, que não é exibido.")
     if not achados:
         avisos.append("Nada encontrado. Isso não significa que o processo não exista.")
+    instancias = [_instancia(f, max(1, min(maximo_movimentos, 100))) for f in publicos]
     formatado = f"{digitos[:7]}-{digitos[7:9]}.{digitos[9:13]}.{digitos[13]}.{digitos[14:16]}.{digitos[16:]}"
-    return Processo(numero=formatado, tribunal=tribunal.upper(), encontrado=bool(publicos),
-                    instancias=[_instancia(f, max(1, min(maximo_movimentos, 100))) for f in publicos], avisos=avisos)
+    return Processo(numero=formatado, tribunal=tribunal.upper(), encontrado=bool(publicos), instancias=instancias,
+                    avisos=avisos, explicacao=explicar(instancias))
+
+
+def _data_exibicao(data: str | None) -> str | None:
+    """'2024-05-10T13:00:00.000Z' ou '20240510130000' → '10/05/2024'; None se não der para ler."""
+    d = re.sub(r"\D", "", data or "")[:8]
+    return f"{d[6:8]}/{d[4:6]}/{d[:4]}" if len(d) == 8 else None
+
+
+def explicar(instancias: list[Instancia]) -> dict | None:
+    """O que as movimentações dizem, em linguagem simples, sem LLM (decisão da tela "Meu processo", 08/12/2026).
+    Junta os graus, da mais recente para a mais antiga; M1 é a mais antiga, para as referências baterem com a lista."""
+    from comum.explicacao_processual import analisar
+
+    itens = [(m.data or "", m, i.grau) for i in instancias for m in i.movimentos if _data_exibicao(m.data)]
+    if not itens:
+        return None
+    itens.sort(key=lambda t: re.sub(r"\D", "", t[0]), reverse=True)
+    historico = [{"id": f"M{len(itens) - n}", "data": data, "data_exibicao": _data_exibicao(data), "nome": m.nome,
+                  "complementos": list(m.complementos), "grau": grau} for n, (data, m, grau) in enumerate(itens)]
+    limitacoes = ["no máximo 100 movimentações por grau"] if any(i.total_movimentos > len(i.movimentos)
+                                                                   for i in instancias) else []
+    return analisar(historico, limitacoes)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { catalogoFases, consultarProcesso, estadoServico, textoEtapa } from "./api"
-import type { CatalogoFases, FaseCatalogo, Instancia, Processo, Servico } from "./api"
+import type { AfirmacaoDataJud, CatalogoFases, ExplicacaoDataJud, FaseCatalogo, Instancia, MovimentoExplicado, Processo, Servico } from "./api"
 import { aceitarTermos, primeiroNome } from "./auth"
 import { TEXTO_TERMOS } from "./termos"
 import { baixar, semAcento, situacao, temFrases } from "./estado"
@@ -168,6 +168,44 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
 type Aba = "resumo" | "pedidos" | "fundamentos"
 const ABAS: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "Pedidos analisados"], ["fundamentos", "Fundamentos"]]
 
+/** Movimentações citadas por uma frase da explicação do DataJud, para conferir no histórico. */
+function refsDataJud(refs: string[], movs: Map<string, MovimentoExplicado>): string {
+  return refs.map((r) => movs.get(r)).filter((m): m is MovimentoExplicado => !!m).map((m) => `${m.nome} (${m.data_exibicao})`).join("; ")
+}
+
+/** "Entenda a decisão" só com a consulta ao DataJud: o que os andamentos dizem, sem o texto da decisão. */
+function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJud; aba: Aba }) {
+  const movs = new Map([...explicacao.linha_do_tempo, explicacao.ultima].map((m) => [m.id, m]))
+  const lista = (itens: AfirmacaoDataJud[]) => (
+    <ul className="datajud-frases">
+      {itens.map((a, i) => {
+        const fonte = refsDataJud(a.refs, movs)
+        return <li key={i}><p>{a.texto}</p>{fonte && <small>Fonte: DataJud · {fonte}</small>}</li>
+      })}
+    </ul>
+  )
+  if (aba === "resumo") return (
+    <>
+      {lista(explicacao.resumo)}
+      {explicacao.relacoes.length > 0 && lista(explicacao.relacoes)}
+      <p className="meta">{DATAJUD_SEM_TEXTO}</p>
+    </>
+  )
+  if (aba === "pedidos") return (
+    <>
+      <p className="meta">Os pedidos da ação não aparecem no DataJud. Pelos andamentos, dá para dizer:</p>
+      {lista(explicacao.permitem_concluir)}
+    </>
+  )
+  return (
+    <>
+      <p className="meta">Os fundamentos estão no texto da decisão, que o DataJud não traz. Pelos andamentos não dá para saber:</p>
+      <ul className="datajud-frases">{explicacao.nao_permitem_concluir.map((t) => <li key={t}><p>{t}</p></li>)}</ul>
+      <p className="meta">{DATAJUD_SEM_TEXTO}</p>
+    </>
+  )
+}
+
 /** Arquivo enviado que não virou explicação: mostra o que o worker disse, em vez de pedir um envio que já foi feito. */
 function DocumentoSemLeitura({ nome, avisos, comDataJud, openUpload }: { nome: string; avisos: string[]; comDataJud: boolean; openUpload: () => void }) {
   return (
@@ -248,6 +286,9 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
   const avisosDoc = avisosDoDocumento(documento)
   const docSemLeitura = documento !== null && !analisando && !temFrases(documento) && avisosDoc.length > 0
   const semDecisao = processo ? DATAJUD_SEM_TEXTO : semDocumento
+  // Sem decisão lida (nenhum arquivo, ou arquivo sem leitura), a aba explica os andamentos do DataJud.
+  const explicacaoDataJud = processo?.explicacao ?? null
+  const usaDataJud = explicacaoDataJud !== null && !aguarde && (documento === null || docSemLeitura)
   const idFase = faseDoCatalogo(processo, atual)
   const faseGeral = catalogo?.fases.find((f) => f.id === idFase) ?? null
   const semFaseDataJud = atual
@@ -345,7 +386,8 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             <div className="tabs" role="tablist">
               {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
             </div>
-            {docSemLeitura && documento ? <DocumentoSemLeitura nome={documento.nome} avisos={avisosDoc} comDataJud={processo !== null} openUpload={openUpload} /> : (
+            {docSemLeitura && documento && <DocumentoSemLeitura nome={documento.nome} avisos={avisosDoc} comDataJud={processo !== null && !explicacaoDataJud} openUpload={openUpload} />}
+            {usaDataJud && explicacaoDataJud ? <div className="tab-content"><ExplicacaoDoDataJud explicacao={explicacaoDataJud} aba={aba} /></div> : docSemLeitura ? null : (
             <div className="tab-content">
               {aba === "resumo" && <Frases frases={resumo} vazio={aguarde ?? semDecisao} />}
               {aba === "pedidos" && (pedidos.length ? (
@@ -365,7 +407,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             </div>
             )}
             <div className="source-row">
-              <div><Icon name="quote" size={17} /><span>{documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
+              <div><Icon name="quote" size={17} /><span>{usaDataJud ? <>Explicação baseada nos <strong>andamentos do DataJud (CNJ)</strong>, sem o texto da decisão.</> : documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
               {documento && <button onClick={() => ir("documentos")}>Ver análise completa</button>}
             </div>
           </section>
