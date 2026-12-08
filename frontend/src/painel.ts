@@ -56,6 +56,10 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
   const dataExecucao = usaCatalogo ? ultimaDe("execucao", "alvara", "pagamento")
     : porPadrao(/execucao|liquidacao|penhora|alvara/);
   const emExecucao = classeExecucao || dataExecucao !== null;
+  // Sem andamento de liquidação/penhora, a execução começa quando o cumprimento de sentença foi ajuizado.
+  const inicioCumprimento = (processo?.instancias ?? []).filter((i) => /cumprimento de sentenca|execucao/.test(semAcento(i.classe ?? "")))
+    .map((i) => i.ajuizamento).filter(Boolean).sort()[0];
+  const desdeExecucao = dataExecucao ?? (inicioCumprimento ? dataBr(inicioCumprimento) : null);
   // Cumprimento de sentença costuma ser um processo à parte: audiência, sentença e recurso ficam no processo principal,
   // que esta consulta não traz. "Sem registro" ali daria a entender que não aconteceram.
   const principalFora = "No processo principal";
@@ -66,8 +70,17 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
       : classeExecucao ? principalFora : emExecucao ? "Antes da execução" : null), true],
     ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : classeExecucao ? principalFora : null), dataRecurso !== null || acordao],
   ];
-  if (emExecucao) achados.push(["Execução", dataExecucao ? `Desde ${dataExecucao}` : "Cobrança em andamento", true]);
-  const atual = achados.reduce((ultimo, [, d, conhecido], i) => (d && conhecido ? i : ultimo), -1);
+  if (emExecucao) achados.push(["Execução", desdeExecucao ? `Desde ${desdeExecucao}` : "Cobrança em andamento", true]);
+  // Etapa atual: a de data mais recente (um recurso na execução, como o agravo de petição, pode vir depois do início
+  // da cobrança). O que veio do documento enviado conta como mais recente; o resto sem data só desempata pela ordem.
+  const DO_DOCUMENTO = new Set(["No documento enviado", "Acórdão no documento"]);
+  const chave = (detalhe: string) => {
+    const d = /(\d{2})\/(\d{2})\/(\d{4})/.exec(detalhe);
+    if (d) return Number(`${d[3]}${d[2]}${d[1]}`);
+    return DO_DOCUMENTO.has(detalhe) ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+  };
+  const atual = achados.reduce((melhor, [, d, conhecido], i) =>
+    d && conhecido && (melhor < 0 || chave(d) >= chave(achados[melhor][1] as string)) ? i : melhor, -1);
   return achados.map(([nome, detalhe, conhecido], i) => ({
     nome,
     detalhe: detalhe ?? "Sem registro",

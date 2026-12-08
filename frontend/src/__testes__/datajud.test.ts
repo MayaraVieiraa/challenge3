@@ -126,3 +126,20 @@ describe("processo em execução", () => {
     expect(e[2]).toEqual({ nome: "Decisão", detalhe: "01/06/2024", estado: "done" });
     expect(e[4]).toEqual({ nome: "Execução", detalhe: "Desde 01/03/2025", estado: "current" });
   });
+
+it("agravo de petição: recurso de 2026 depois do cumprimento de 2024 → etapa atual é Recurso, não Execução", () => {
+  const p = processo([{ nome: "Recurso de Revista", data: "2026-05-22" }], "2026-02-06");
+  p.instancias.push({ ...p.instancias[0], grau: "G1", classe: "Cumprimento de sentença", ajuizamento: "2024-11-26", movimentos: [] });
+  const e = etapas(p, null);
+  expect(e.find((x) => x.estado === "current")).toEqual({ nome: "Recurso", detalhe: "22/05/2026", estado: "current" });
+  expect(e[4].detalhe).toBe("Desde 26/11/2024");
+  expect(faseDoCatalogo(p, e[3])).toBe("recurso");
+});
+
+it("documento com acórdão continua sendo a etapa atual mesmo com ajuizamento datado", () => {
+  const p = processo([], "2024-01-10");
+  const doc = { tarefaId: "t", nome: "a.pdf", arquivo: new File([], "a.pdf"), enviadoEm: new Date(0),
+    eventos: [{ tipo: "frase", ordem: 0, texto: "Este é um acórdão do TRT.", fonte: "Seu documento", trecho_id: "x" }] } as never;
+  const e = etapas(p, doc);
+  expect(e.find((x) => x.estado === "current")?.nome).toBe("Recurso");
+});
