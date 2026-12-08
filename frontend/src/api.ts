@@ -130,6 +130,7 @@ export type ExplicacaoDataJud = {
   permitem_concluir: AfirmacaoDataJud[];
   nao_permitem_concluir: string[];
   total_movimentacoes: number;
+  citadas?: Record<string, { id: string; nome: string; data_exibicao: string }>;
 };
 export type Processo = {
   numero: string; tribunal: string; encontrado: boolean; instancias: Instancia[]; avisos: string[];

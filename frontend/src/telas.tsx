@@ -201,7 +201,8 @@ function refsDataJud(refs: string[], movs: Map<string, MovimentoExplicado>): str
 
 /** "Entenda a decisão" só com a consulta ao DataJud: o que os andamentos dizem, sem o texto da decisão. */
 function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJud; aba: Aba }) {
-  const movs = new Map([...explicacao.linha_do_tempo, explicacao.ultima].map((m) => [m.id, m]))
+  const citadas = Object.values(explicacao.citadas ?? {}).map((m) => ({ ...m, significado: "" }))
+  const movs = new Map<string, MovimentoExplicado>([...citadas, ...explicacao.linha_do_tempo, explicacao.ultima].map((m) => [m.id, m]))
   const lista = (itens: AfirmacaoDataJud[]) => (
     <ul className="datajud-frases">
       {itens.map((a, i) => {

@@ -146,3 +146,13 @@ def test_resumo_destaca_a_decisao_recente_e_a_publicacao(monkeypatch):
     assert textos[0].startswith("O DataJud trouxe 4 movimentações.")
     assert any(t.startswith('Em 21/09/2026, o juiz registrou uma decisão ("Outras Decisões")') for t in textos)
     assert any("publicada no Diário de Justiça em 22/09/2026" in t and "abre prazo" in t for t in textos)
+
+
+def test_toda_frase_do_resumo_com_andamento_tem_o_andamento_citado(monkeypatch):
+    n = numero()
+    movimentos = [{"nome": "Publicação", "dataHora": "2026-09-22T10:00:00Z"},
+                  {"nome": "Outras Decisões", "dataHora": "2026-09-21T11:00:00Z"}]
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "movimentos": movimentos}])
+    e = consultar(n).json()["explicacao"]
+    refs = {r for f in e["resumo"] for r in f["refs"]}
+    assert refs and refs <= set(e["citadas"])

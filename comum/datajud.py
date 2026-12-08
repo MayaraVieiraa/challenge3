@@ -148,4 +148,9 @@ def explicar(instancias: list[Instancia]) -> dict | None:
     # O que é o processo e por que ele existe vem antes dos andamentos (pedido da usuária, 08/12/2026).
     explicacao['identificacao'] = identificar([i.model_dump() for i in instancias])
     explicacao['resumo'] = explicacao['identificacao'] + explicacao['resumo']
+    # Toda movimentação citada por uma frase, para a tela mostrar a fonte (a linha do tempo leva só as relevantes).
+    refs = {r for chave in ('resumo', 'relacoes', 'permitem_concluir', 'decisao_recente')
+            for a in explicacao.get(chave) or [] for r in a.get('refs') or []}
+    explicacao['citadas'] = {m['id']: {'id': m['id'], 'nome': m['nome'], 'data_exibicao': m['data_exibicao']}
+                             for m in historico if m['id'] in refs}
     return explicacao
