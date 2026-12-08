@@ -365,7 +365,7 @@ def identificar(instancias):
             continue
         vistos.add(classe)
         onde = ', '.join(x for x in (GRAUS.get(inst.get('grau') or '', inst.get('grau')), inst.get('orgao_julgador')) if x)
-        assuntos = [a for a in inst.get('assuntos') or [] if a]
+        assuntos = [a.strip() for a in inst.get('assuntos') or [] if a and a.strip()]
         texto = f'É um processo de "{classe}"' + (f' ({onde})' if onde else '')
         texto += f', sobre {", ".join(assuntos)}.' if assuntos else '.'
         explicacao = next((t for p, t in CLASSES if p.search(_base(classe))), None)
