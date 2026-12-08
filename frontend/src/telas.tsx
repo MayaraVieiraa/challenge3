@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
-import { consultarProcesso, estadoServico, textoEtapa } from "./api"
-import type { Instancia, Processo, Servico } from "./api"
+import { catalogoFases, consultarProcesso, estadoServico, textoEtapa } from "./api"
+import type { AfirmacaoDataJud, CatalogoFases, ExplicacaoDataJud, FaseCatalogo, Instancia, MovimentoExplicado, Processo, Servico } from "./api"
 import { aceitarTermos, primeiroNome } from "./auth"
 import { TEXTO_TERMOS } from "./termos"
-import { baixar, semAcento, situacao } from "./estado"
+import { baixar, semAcento, situacao, temFrases } from "./estado"
 import type { Atividade, DocumentoEnviado } from "./estado"
 import { Icon } from "./Icon"
 import { Respostas } from "./Respostas"
-import { dataBr, etapas, leitura, principal } from "./painel"
+import { avisosDoDocumento, DATAJUD_SEM_TEXTO, dataBr, etapas, faseDoCatalogo, leitura, principal } from "./painel"
 import type { Frase } from "./painel"
 
 type Perguntar = (texto: string, documentoId?: string | null) => void
@@ -130,9 +130,23 @@ export function Inicio({ nome, processo, documentos, atividades, conhecidos, ir,
   )
 }
 
+/** O DataJud repete o mesmo andamento no mesmo dia (duas "Publicação", por exemplo): mostra uma vez, com a contagem. */
+function agruparRepetidos(movimentos: Instancia["movimentos"]) {
+  const saida: (Instancia["movimentos"][number] & { vezes: number })[] = []
+  for (const m of movimentos) {
+    const anterior = saida[saida.length - 1]
+    const igual = anterior && (anterior.data ?? "").slice(0, 10) === (m.data ?? "").slice(0, 10) && anterior.nome === m.nome
+      && anterior.complementos.join("|") === m.complementos.join("|")
+    if (igual) anterior.vezes += 1
+    else saida.push({ ...m, vezes: 1 })
+  }
+  return saida
+}
+
 function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Perguntar }) {
   const [todas, setTodas] = useState(false)
-  const lista = todas ? instancia.movimentos : instancia.movimentos.slice(0, 10)
+  const [aberto, setAberto] = useState<number | null>(null)
+  const lista = agruparRepetidos(todas ? instancia.movimentos : instancia.movimentos.slice(0, 10))
   return (
     <section className="card">
       <div className="card-head">
@@ -148,9 +162,19 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
           <li key={i}>
             <time>{data(m.data)}</time>
             <div>
-              <strong>{m.nome}</strong>
+              <strong>{m.nome}{m.vezes > 1 && <small className="repeticoes"> · {m.vezes} registros no mesmo dia</small>}</strong>
               {m.complementos.length > 0 && <span>{m.complementos.join(", ")}</span>}
-              <button className="quiet-button" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Explicar</button>
+              {m.significado ? (
+                <button className="quiet-button" aria-expanded={aberto === i} onClick={() => setAberto(aberto === i ? null : i)}>{aberto === i ? "Ocultar" : "Explicar"}</button>
+              ) : (
+                <button className="quiet-button" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Explicar</button>
+              )}
+              {aberto === i && m.significado && (
+                <div className="mov-explicacao">
+                  <p><strong>{m.rotulo}:</strong> {m.significado}</p>
+                  <button className="source-link" onClick={() => perguntar(`O que significa a movimentação "${m.nome}" em um processo trabalhista?`)}>Perguntar mais ao assistente</button>
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -167,6 +191,77 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
 
 type Aba = "resumo" | "pedidos" | "fundamentos"
 const ABAS: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "Pedidos analisados"], ["fundamentos", "Fundamentos"]]
+// Sem decisão lida, as abas dizem o que os andamentos mostram e o que eles não mostram.
+const ABAS_DATAJUD: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "O que dá para saber"], ["fundamentos", "O que não dá para saber"]]
+
+/** Movimentações citadas por uma frase da explicação do DataJud, para conferir no histórico. */
+function refsDataJud(refs: string[], movs: Map<string, MovimentoExplicado>): string {
+  return refs.map((r) => movs.get(r)).filter((m): m is MovimentoExplicado => !!m).map((m) => `${m.nome} (${m.data_exibicao})`).join("; ")
+}
+
+/** "Entenda a decisão" só com a consulta ao DataJud: o que os andamentos dizem, sem o texto da decisão. */
+function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJud; aba: Aba }) {
+  const citadas = Object.values(explicacao.citadas ?? {}).map((m) => ({ ...m, significado: "" }))
+  const movs = new Map<string, MovimentoExplicado>([...citadas, ...explicacao.linha_do_tempo, explicacao.ultima].map((m) => [m.id, m]))
+  const lista = (itens: AfirmacaoDataJud[]) => (
+    <ul className="datajud-frases">
+      {itens.map((a, i) => {
+        const fonte = refsDataJud(a.refs, movs)
+        return <li key={i}><p>{a.texto}</p>{fonte ? <small>Fonte: DataJud · {fonte}</small> : a.fonte && <small>Fonte: {a.fonte}</small>}</li>
+      })}
+    </ul>
+  )
+  if (aba === "resumo") return (
+    <>
+      {lista(explicacao.resumo)}
+      {explicacao.relacoes.length > 0 && lista(explicacao.relacoes)}
+    </>
+  )
+  if (aba === "pedidos") return (
+    <>
+      <p className="meta">Os pedidos da ação não aparecem no DataJud. Pelos andamentos, dá para dizer:</p>
+      {lista(explicacao.permitem_concluir)}
+    </>
+  )
+  return (
+    <>
+      <p className="meta">Os fundamentos estão no texto da decisão, que o DataJud não traz. Pelos andamentos não dá para saber:</p>
+      <ul className="datajud-frases">{explicacao.nao_permitem_concluir.map((t) => <li key={t}><p>{t}</p></li>)}</ul>
+    </>
+  )
+}
+
+/** Arquivo enviado que não virou explicação: mostra o que o worker disse, em vez de pedir um envio que já foi feito. */
+function DocumentoSemLeitura({ nome, avisos, comDataJud, openUpload }: { nome: string; avisos: string[]; comDataJud: boolean; openUpload: () => void }) {
+  return (
+    <div className="notice-box" role="status">
+      <p><strong>Não consegui ler “{nome}” como uma decisão.</strong></p>
+      {avisos.map((a) => <p key={a}>{a}</p>)}
+      {comDataJud && <p>{DATAJUD_SEM_TEXTO}</p>}
+      <button className="link-button" onClick={openUpload}>Enviar outro arquivo <Icon name="arrow" size={17} /></button>
+    </div>
+  )
+}
+
+/** Orientações gerais do catálogo para a fase que o DataJud indica. Não são sobre a decisão do caso, que o DataJud não traz. */
+function PassosDaFase({ fase, etapa, rascunho }: { fase: FaseCatalogo; etapa: string; rascunho: boolean }) {
+  return (
+    <>
+      <p className="meta">Pela consulta ao DataJud, o processo parece estar na etapa <strong>{etapa}</strong>. Em geral, nesta fase ({fase.titulo.toLowerCase()}): {fase.resumo}</p>
+      {fase.proximos_passos_possiveis.map((passo, i) => (
+        <div className="next-item" key={passo}>
+          <div className="number">{i + 1}</div>
+          <div><strong>Orientação geral · {fase.titulo}</strong><p>{passo}</p></div>
+        </div>
+      ))}
+      {fase.exige_advogado && fase.aviso_sumula_425 && <p className="warning">{fase.aviso_sumula_425}</p>}
+      <p className="warning" style={{ marginTop: 14 }}>
+        Informação geral sobre a fase, não sobre o seu caso: o DataJud mostra só os andamentos, sem o texto da decisão. Confirme prazos com um profissional.
+        {rascunho && " Conteúdo em revisão jurídica."}
+      </p>
+    </>
+  )
+}
 
 function Frases({ frases, vazio }: { frases: Frase[]; vazio: string }) {
   if (!frases.length) return <p>{vazio}</p>
@@ -190,6 +285,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
   const [erro, setErro] = useState("")
   const [aba, setAba] = useState<Aba>("resumo")
   const [detalhes, setDetalhes] = useState(false)
+  const [verFase, setVerFase] = useState(false)
   const [marcado, setMarcado] = useState(false)
   const podeConsultar = comConta && !termosPendentes
   async function aceitar() {
@@ -208,6 +304,22 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
   const analisando = documento !== null && situacao(documento) === "analisando"
   const aguarde = analisando ? "A análise está em andamento; o conteúdo aparece aqui conforme fica pronto." : null
   const semDocumento = "Envie uma decisão ou use o documento de exemplo para ver a explicação."
+  const [catalogo, setCatalogo] = useState<CatalogoFases | null>(null)
+  useEffect(() => {
+    if (processo && !catalogo) void catalogoFases().then(setCatalogo)
+  }, [processo, catalogo])
+  // Arquivo que terminou sem frases (foto ruim, captura de tela, falha): o aviso do worker aparece na tela.
+  const avisosDoc = avisosDoDocumento(documento)
+  const docSemLeitura = documento !== null && !analisando && !temFrases(documento) && avisosDoc.length > 0
+  const semDecisao = processo ? DATAJUD_SEM_TEXTO : semDocumento
+  // Sem decisão lida (nenhum arquivo, ou arquivo sem leitura), a aba explica os andamentos do DataJud.
+  const explicacaoDataJud = processo?.explicacao ?? null
+  const usaDataJud = explicacaoDataJud !== null && !aguarde && (documento === null || docSemLeitura)
+  const idFase = faseDoCatalogo(processo, atual)
+  const faseGeral = catalogo?.fases.find((f) => f.id === idFase) ?? null
+  const semFaseDataJud = atual
+    ? `A consulta ao DataJud indica a etapa “${atual.nome}”, mas ainda não há orientação geral cadastrada para ela. Envie a decisão para ver o que costuma vir depois, com a fonte de cada passo.`
+    : "A consulta ao DataJud não trouxe andamentos suficientes para indicar a fase. Envie a decisão para ver o que costuma vir depois, com a fonte de cada passo."
   async function consultar(e: FormEvent) {
     e.preventDefault()
     setBuscando(true)
@@ -223,7 +335,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
     <main className="content">
       <Titulo olho={processo ? `PROCESSO Nº ${processo.numero}` : "SEU PROCESSO"} titulo="Meu processo"
         texto="Acompanhe a situação, as decisões e os possíveis próximos passos."
-        acao={<div className="updated"><span className="pulse" /> {documento ? `Documento: ${documento.nome}` : "Aguardando informações"}</div>} />
+        acao={<div className="updated"><span className="pulse" /> {documento ? `Documento: ${documento.nome}` : processo ? `Consulta ao DataJud · ${processo.tribunal}` : "Aguardando informações"}</div>} />
 
       <form className="card lookup" onSubmit={consultar}>
         <label htmlFor="numero-processo">Consultar pelo número (base pública do DataJud)</label>
@@ -250,7 +362,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             <div className="status-symbol"><Icon name="case" size={24} /></div>
             <div>
               <h2>{atual ? atual.nome : "Ainda sem informações"}</h2>
-              <p>{atual ? atual.detalhe : "Consulte o número ou envie um documento."}</p>
+              <p>{atual ? atual.detalhe : "Consulte o número ou envie um documento."}{atual && processo?.explicacao ? ` · último andamento em ${processo.explicacao.ultima.data_exibicao}` : ""}</p>
             </div>
           </div>
         </div>
@@ -260,9 +372,28 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             : "Com uma consulta ou um documento, o Lexai mostra em que etapa o processo parece estar."}</p>
         </div>
         {atual
-          ? <button className="link-button" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Entender esta fase <Icon name="arrow" size={17} /></button>
+          ? faseGeral
+            ? <button className="link-button" aria-expanded={verFase} onClick={() => setVerFase(!verFase)}>{verFase ? "Ocultar explicação" : "Entender esta fase"} <Icon name="arrow" size={17} /></button>
+            : <button className="link-button" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Entender esta fase <Icon name="arrow" size={17} /></button>
           : <button className="link-button" onClick={carregarExemplo}>Ver um exemplo <Icon name="arrow" size={17} /></button>}
       </section>
+
+      {verFase && faseGeral && atual && (
+        <section className="card fase-explicada" aria-label="Explicação da fase">
+          <span className="section-label">ENTENDER ESTA FASE</span>
+          <h2>{faseGeral.titulo}</h2>
+          <p>{faseGeral.resumo}</p>
+          {processo?.explicacao && (
+            <p><strong>Último andamento no DataJud:</strong> “{processo.explicacao.ultima.nome}”, em {processo.explicacao.ultima.data_exibicao}. {processo.explicacao.ultima.significado}</p>
+          )}
+          {faseGeral.aviso_sumula_425 && <p className="warning">{faseGeral.aviso_sumula_425}</p>}
+          <p className="meta">
+            {faseGeral.exige_advogado ? "Nesta fase, os atos costumam exigir advogado. " : ""}
+            Informação geral sobre a fase{catalogo?.status !== "aprovado" ? " (conteúdo em revisão jurídica)" : ""}, não sobre o seu caso. Os próximos passos possíveis estão em “Possíveis próximos passos”.
+          </p>
+          <button className="source-link" onClick={() => perguntar(`O que significa a fase de ${atual.nome.toLowerCase()} em um processo trabalhista?`)}>Perguntar mais ao assistente</button>
+        </section>
+      )}
 
       <div className="dashboard-grid">
         <div className="main-column">
@@ -294,14 +425,16 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
 
           <section className="card explanation-card">
             <div className="card-head">
-              <div><span className="section-label">ENTENDA A DECISÃO</span><h2>Resumo em linguagem simples</h2></div>
+              <div><span className="section-label">{usaDataJud ? "ENTENDA O PROCESSO" : "ENTENDA A DECISÃO"}</span><h2>{usaDataJud ? "O que os andamentos mostram" : "Resumo em linguagem simples"}</h2></div>
               <div className="confidence"><Icon name="shield" size={15} /> Com fontes</div>
             </div>
             <div className="tabs" role="tablist">
-              {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
+              {(usaDataJud ? ABAS_DATAJUD : ABAS).map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
             </div>
+            {docSemLeitura && documento && <DocumentoSemLeitura nome={documento.nome} avisos={avisosDoc} comDataJud={processo !== null && !explicacaoDataJud} openUpload={openUpload} />}
+            {usaDataJud && explicacaoDataJud ? <div className="tab-content"><ExplicacaoDoDataJud explicacao={explicacaoDataJud} aba={aba} /></div> : docSemLeitura ? null : (
             <div className="tab-content">
-              {aba === "resumo" && <Frases frases={resumo} vazio={aguarde ?? semDocumento} />}
+              {aba === "resumo" && <Frases frases={resumo} vazio={aguarde ?? semDecisao} />}
               {aba === "pedidos" && (pedidos.length ? (
                 <div className="request-list">
                   {pedidos.map((p) => {
@@ -314,11 +447,12 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
                     )
                   })}
                 </div>
-              ) : <p>{aguarde ?? (documento ? "Não identifiquei pedidos neste documento." : semDocumento)}</p>)}
-              {aba === "fundamentos" && <Frases frases={fundamentos} vazio={aguarde ?? (documento ? "Não há explicação jurídica para este documento." : semDocumento)} />}
+              ) : <p>{aguarde ?? (documento ? "Não identifiquei pedidos neste documento." : semDecisao)}</p>)}
+              {aba === "fundamentos" && <Frases frases={fundamentos} vazio={aguarde ?? (documento ? "Não há explicação jurídica para este documento." : semDecisao)} />}
             </div>
+            )}
             <div className="source-row">
-              <div><Icon name="quote" size={17} /><span>{documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
+              <div><Icon name="quote" size={17} /><span>{usaDataJud ? <>Explicação baseada nos <strong>andamentos do DataJud (CNJ)</strong>, que não trazem o texto das decisões. Para entender uma decisão, envie o PDF ou uma foto dela.</> : documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
               {documento && <button onClick={() => ir("documentos")}>Ver análise completa</button>}
             </div>
           </section>
@@ -328,7 +462,10 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
               <div><span className="section-label">POSSÍVEIS PRÓXIMOS PASSOS</span><h2>O que pode acontecer agora</h2></div>
               <Icon name="clock" size={23} />
             </div>
-            {proximos.length === 0 && <div className="next-item"><div className="number">?</div><div><strong>Ainda sem informações</strong><p>{aguarde ?? semDocumento}</p></div></div>}
+            {proximos.length === 0 && faseGeral && atual && !aguarde && <PassosDaFase fase={faseGeral} etapa={atual.nome} rascunho={catalogo?.status !== "aprovado"} />}
+            {proximos.length === 0 && !(faseGeral && atual && !aguarde) && (
+              <div className="next-item"><div className="number">?</div><div><strong>Ainda sem informações</strong><p>{aguarde ?? (processo ? semFaseDataJud : docSemLeitura ? "Não consegui ler o arquivo enviado. Envie a decisão em PDF ou uma foto nítida." : semDocumento)}</p></div></div>
+            )}
             {proximos.slice(0, 5).map((f, i) => (
               <div className="next-item" key={f.ordem}>
                 <div className="number">{i + 1}</div>

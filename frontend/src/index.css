@@ -195,6 +195,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .source-link { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
 .request-list { min-height: 112px; padding: 12px 2px; display: grid; gap: 8px; }
 .request-list > div { display: flex; gap: 9px; align-items: center; }
+.datajud-frases { margin: 0; padding: 10px 2px 4px 18px; display: grid; gap: 10px; }
+.datajud-frases p { margin: 0; }
+.repeticoes { font-weight: 400; color: var(--muted, #66736f); font-size: 12px; }
+.mov-explicacao { margin-top: 6px; padding: 10px 12px; border-radius: 8px; background: #eef4f1; display: grid; gap: 6px; }
+.mov-explicacao p { margin: 0; font-size: 14px; line-height: 1.5; }
+.fase-explicada { margin-top: 16px; display: grid; gap: 8px; }
+.fase-explicada h2, .fase-explicada p { margin: 0; }
+.datajud-frases small { display: block; margin-top: 3px; color: var(--muted, #6b7280); font-size: 12px; }
 .result { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
 .result.accepted { color: #28715e; background: #e3f1eb; }.result.denied { color: #8e6054; background: #f5e9e5; }
 .request-list p, .request-list strong, .request-list small { margin: 0; display: block; }.request-list strong { font-size: 10.5px; }.request-list small { font-size: 9px; color: #78847f; margin-top: 2px; }
@@ -355,3 +363,5 @@ footer { display: flex; justify-content: space-between; padding: 16px 34px; colo
 .checklist li.done { color: #1e6755; font-weight: 600; }
 .understanding-bar span { transition: width .3s ease; }
 .explanation-card .tab-content { font-size: 13px; }
+.answer-origin { font-size: .9em; font-weight: 700; color: #1d5c4d; }
+.answer-source { display: block; margin-top: 4px; font-size: .85em; color: #387362; }

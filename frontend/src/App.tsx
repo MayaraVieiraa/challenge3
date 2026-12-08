@@ -12,8 +12,22 @@ import { TAMANHO_MAXIMO, documentoDeExemplo, temFrases } from "./estado"
 import type { Atividade, DocumentoEnviado, PerguntaPendente } from "./estado"
 import { Documentos, Glossario, Inicio, MeuProcesso } from "./telas"
 import type { Processo } from "./api"
+import { respostaDoProcesso } from "./painel"
+import type { FraseDoProcesso } from "./painel"
 
-type Mensagem = { id: number; by: "user" | "ai"; text?: string; eventos?: Evento[] }
+type Mensagem = { id: number; by: "user" | "ai"; text?: string; eventos?: Evento[]; doProcesso?: FraseDoProcesso[] }
+
+/** Resposta pelos andamentos do DataJud, por regras: aparece na hora, antes da resposta da lei e da jurisprudência. */
+function RespostaDoProcesso({ numero, frases }: { numero: string; frases: FraseDoProcesso[] }) {
+  return (
+    <div className="answer">
+      <p className="answer-origin">Pelo processo consultado ({numero}), nos andamentos do DataJud:</p>
+      {frases.map((f, i) => (
+        <div key={i} className="answer-sentence"><p>{f.texto}</p><small className="answer-source">Fonte: {f.fonte}</small></div>
+      ))}
+    </div>
+  )
+}
 
 const navItems: { id: string; label: string }[] = [
   { id: "inicio", label: "Início" },
@@ -93,6 +107,7 @@ function ChatSidebar({
   atendida,
   nome,
   perguntou,
+  processo,
 }: {
   mobileOpen: boolean
   close: () => void
@@ -103,6 +118,7 @@ function ChatSidebar({
   atendida: () => void
   nome: string
   perguntou: () => void
+  processo: Processo | null
 }) {
   const [question, setQuestion] = useState("")
   const [asking, setAsking] = useState(false)
@@ -140,12 +156,15 @@ function ChatSidebar({
   async function perguntar(texto: string, documentoId: string | null) {
     const value = texto.trim()
     if (!value || asking) return
-    const id = nextId.current + 1
-    nextId.current += 2
+    // Pergunta sobre o processo consultado: primeiro o que os andamentos mostram (sem IA), depois a lei e a jurisprudência.
+    const doProcesso = documentoId ? [] : respostaDoProcesso(value, processo)
+    const id = nextId.current + 2
+    nextId.current += 3
     setQuestion("")
     setAsking(true)
     perguntou()
-    setMessages((old) => [...old, { id: id - 1, by: "user", text: value }, { id, by: "ai", eventos: [] }])
+    setMessages((old) => [...old, { id: id - 2, by: "user", text: value },
+      ...(doProcesso.length ? [{ id: id - 1, by: "ai" as const, doProcesso }] : []), { id, by: "ai", eventos: [] }])
     try {
       const tarefaId = await enviarPergunta(value, documentoId)
       if (mounted.current) stop.current = acompanhar(tarefaId, (event) => receive(id, event))
@@ -192,7 +211,7 @@ function ChatSidebar({
           </div>
           <div>
             <h2>Assistente do seu processo</h2>
-            <span><i /> {asking ? "Respondendo..." : documentoPronto ? "Respondendo sobre seu documento" : "Lei e jurisprudência"}</span>
+            <span><i /> {asking ? "Respondendo..." : documentoPronto ? "Respondendo sobre seu documento" : processo ? `Lei, jurisprudência e o processo ${processo.tribunal}` : "Lei e jurisprudência"}</span>
           </div>
           <button type="button" aria-label="Informações sobre o assistente" aria-expanded={ajuda} onClick={() => setAjuda((v) => !v)}><Icon name="help" size={17} /></button>
         </div>
@@ -200,7 +219,8 @@ function ChatSidebar({
         {ajuda && (
           <p className="chat-help">
             As respostas são geradas por IA a partir da lei, da jurisprudência e, se você escolher, do seu documento. Cada
-            frase mostra a fonte. Uma resposta pode levar alguns minutos.
+            frase mostra a fonte. Uma resposta pode levar alguns minutos. Perguntas sobre a fase ou os andamentos do
+            processo consultado recebem antes, na hora e sem IA, o que os andamentos do DataJud mostram.
           </p>
         )}
         <label className="chat-context">
@@ -220,7 +240,8 @@ function ChatSidebar({
             <div key={message.id} className={`chat-entry ${message.by}`}>
               {message.by === "ai" && <div className="mini-assistant"><Icon name="spark" size={13} /></div>}
               <div>
-                <div className="message">{message.eventos ? <Respostas eventos={message.eventos} /> : message.text}</div>
+                <div className="message">{message.doProcesso && processo ? <RespostaDoProcesso numero={processo.numero} frases={message.doProcesso} />
+                  : message.eventos ? <Respostas eventos={message.eventos} /> : message.text}</div>
               </div>
             </div>
           ))}
@@ -232,6 +253,7 @@ function ChatSidebar({
           <div className="suggestions">
             <button onClick={() => setQuestion("O que é recurso ordinário?")}>O que é recurso ordinário?</button>
             <button onClick={() => setQuestion("Preciso fazer algo agora?")}>Preciso fazer algo agora?</button>
+            {processo && <button onClick={() => setQuestion("Em que fase está meu processo?")}>Em que fase está meu processo?</button>}
           </div>
           <form className="chat-form" onSubmit={ask}>
             <textarea
@@ -679,6 +701,7 @@ export default function App() {
         atendida={() => setPendente(null)}
         nome={usuario.nome}
         perguntou={() => setPerguntou(true)}
+        processo={processo}
       />
       <div className="app-main">
         <Header

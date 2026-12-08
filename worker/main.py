@@ -66,6 +66,26 @@ def bater(redis: Redis) -> None:
     threading.Thread(target=laco, daemon=True, name="batimento").start()
 
 
+def aquecer(montar_orquestrador=None) -> bool:
+    """Monta o sistema multiagente e carrega a LLM antes da 1ª tarefa, para a primeira pergunta não pagar a carga dos
+    modelos. Falha aqui não impede o worker de subir: a tarefa carrega o que faltar, como antes."""
+    import time
+
+    t0 = time.perf_counter()
+    try:
+        if montar_orquestrador is None:
+            from .pipelines import _orquestrador as montar_orquestrador
+        orq = montar_orquestrador()
+        llm = getattr(orq.agentes.get("analise"), "llm", None)
+        if llm is not None and hasattr(llm, "aquecer"):
+            llm.aquecer()
+    except Exception:  # noqa: BLE001 - Ollama fechado ou modelo ausente: a 1ª tarefa mostra o erro ao usuário
+        log.warning("aquecimento falhou; os modelos carregam na primeira tarefa", exc_info=True)
+        return False
+    log.info("modelos aquecidos", extra={"segundos": round(time.perf_counter() - t0, 1)})
+    return True
+
+
 def main() -> None:
     _carregar_env()
     # socket_timeout=None: o redis-py 8 usa 5 s por padrão e corta a espera bloqueante da fila do RQ (BLPOP),
@@ -76,6 +96,8 @@ def main() -> None:
     for nome, m in em_uso().items():  # resolve uma vez; os pesos carregam na primeira tarefa
         log.info("modelo em uso", extra={"modelo": nome, "versao": m.rotulo, "origem_versao": m.origem})
     bater(redis)
+    if os.getenv("WORKER_AQUECER", "1") == "1":
+        aquecer()
     classe_worker()(filas(redis), connection=redis).work(with_scheduler=False)
 
 

@@ -50,18 +50,21 @@ def test_dado_pessoal_e_mascarado_antes_dos_agentes():
 
 def test_frase_reprovada_volta_para_a_analise_uma_vez_e_e_corrigida():
     ruim = [BOA[0], dict(texto="O prazo para pagar é de vinte dias.", trecho="T1")]
-    orq, llm, _ = sistema([ruim, BOA])
+    orq, llm, _ = sistema([ruim, [BOA[1]]])  # na 2ª rodada a LLM reescreve só a reprovada
     estado = orq.responder(PERGUNTA)
     devolucoes = [m for m in estado.rastro.mensagens if m.tipo == "devolucao"]
     # Desde 19/11 a regra de números barra "vinte dias" (o trecho diz dez) antes do NLI.
     assert len(devolucoes) == 1 and devolucoes[0].para == "analise" and "vinte dias" in devolucoes[0].motivo
     assert "REPROVADA" in llm.ultimo_usuario["ExplicacaoLLM"]
     assert len(estado.resposta.frases) == 2 and not any("removidas" in a for a in estado.resposta.avisos)
+    # a aprovada não volta à LLM: fica com o texto já validado
+    assert "Reescreva só as frases reprovadas" in llm.ultimo_usuario["ExplicacaoLLM"]
+    assert estado.resposta.frases[0].texto.startswith("Em palavras simples: O empregador paga")
 
 
 def test_frase_que_continua_reprovada_e_removida_com_aviso():
     ruim = [BOA[0], dict(texto="Uma regra inventada qualquer.", trecho="T2")]
-    orq, llm, _ = sistema([ruim, ruim])
+    orq, llm, _ = sistema([ruim, [ruim[1]]])
     estado = orq.responder(PERGUNTA)
     assert llm.chamadas.count("ExplicacaoLLM") == 2  # limite: uma reescrita
     assert [f.ordem for f in estado.resposta.frases] == [0]

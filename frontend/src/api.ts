@@ -108,7 +108,7 @@ export function acompanhar(tarefaId: string, receber: (evento: Evento) => void):
   };
 }
 
-export type Movimento = { data: string | null; nome: string; complementos: string[] };
+export type Movimento = { data: string | null; nome: string; complementos: string[]; rotulo?: string | null; significado?: string | null };
 export type Instancia = {
   grau: string | null;
   classe: string | null;
@@ -119,7 +119,23 @@ export type Instancia = {
   total_movimentos: number;
   movimentos: Movimento[];
 };
-export type Processo = { numero: string; tribunal: string; encontrado: boolean; instancias: Instancia[]; avisos: string[] };
+export type AfirmacaoDataJud = { texto: string; refs: string[]; fonte?: string };
+export type MovimentoExplicado = { id: string; data_exibicao: string; nome: string; rotulo?: string; categoria?: string; significado: string };
+/** Explicação por regras dos andamentos (comum/explicacao_processual.py): sem LLM, cada frase aponta as movimentações. */
+export type ExplicacaoDataJud = {
+  resumo: AfirmacaoDataJud[];
+  ultima: MovimentoExplicado;
+  linha_do_tempo: MovimentoExplicado[];
+  relacoes: AfirmacaoDataJud[];
+  permitem_concluir: AfirmacaoDataJud[];
+  nao_permitem_concluir: string[];
+  total_movimentacoes: number;
+  citadas?: Record<string, { id: string; nome: string; data_exibicao: string }>;
+};
+export type Processo = {
+  numero: string; tribunal: string; encontrado: boolean; instancias: Instancia[]; avisos: string[];
+  explicacao?: ExplicacaoDataJud | null;
+};
 
 export async function consultarProcesso(numero: string): Promise<Processo> {
   let r: Response;
@@ -147,5 +163,27 @@ export async function estadoServico(): Promise<Servico> {
     return { api: true, fila: corpo.redis === "ok", workers: Number(corpo.workers ?? 0) };
   } catch {
     return { api: false, fila: false, workers: 0 };
+  }
+}
+
+/** Catálogo de fases (RF05), servido pelo backend a partir de corpus/catalogo_fases.yml. Informação geral, sem prazo do caso. */
+export type FaseCatalogo = {
+  id: string;
+  titulo: string;
+  resumo: string;
+  exige_advogado: boolean;
+  aviso_sumula_425?: string;
+  proximos_passos_possiveis: string[];
+};
+export type CatalogoFases = { status: string; fases: FaseCatalogo[] };
+
+export async function catalogoFases(): Promise<CatalogoFases | null> {
+  try {
+    const r = await fetch("/api/catalogo/fases");
+    if (!r.ok) return null;
+    const corpo = await r.json();
+    return Array.isArray(corpo?.fases) ? (corpo as CatalogoFases) : null;
+  } catch {
+    return null;
   }
 }

@@ -47,6 +47,9 @@ fases:
     proximos_passos_possiveis:
       - Aguardar julgamento do recurso ou publicação de acórdão.
       - Consultar advogado ou Defensoria para avaliar cabimento de recursos posteriores.
+  # REVISÃO PENDENTE (08/12/2026, teste de usabilidade com um cumprimento de sentença em execução provisória):
+  # o resumo e os passos abaixo falam em "decisão definitiva" e em alvará/levantamento, que em regra não valem na
+  # execução provisória (art. 899 da CLT: até a penhora). Avaliar um texto ou uma fase própria para esse caso.
   - id: execucao
     titulo: Liquidação e execução
     exige_advogado: false

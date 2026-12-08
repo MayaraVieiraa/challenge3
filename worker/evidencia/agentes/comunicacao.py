@@ -69,15 +69,43 @@ class AgenteComunicacao(Agente):
 
     def __init__(self, llm: LLM):
         self.llm = llm
+        # Adaptações já feitas nesta tarefa: (tarefa, público) → {frase da Análise: frase adaptada}. Quando a Validação
+        # devolve só algumas frases, a Análise mantém as aprovadas com o mesmo texto e só as novas voltam à LLM
+        # (medição de 08/12: readaptar tudo custava de 14 a 36 s por pergunta).
+        self._memo: tuple[tuple[str, str], dict[str, str]] = (("", ""), {})
 
     def executar(self, estado: EstadoTarefa) -> Saida:
         originais = estado.explicacao.frases
         texto = " ".join(f.texto for f in originais)
+        from .analise import PROMPTS_PARA_PUBLICO
+
+        if estado.explicacao.prompt_id in PROMPTS_PARA_PUBLICO:
+            # A Análise já escreveu para o público: nada a reescrever, só a medida de legibilidade fica no rastro.
+            nota = flesch_pt(texto)
+            return Saida(f"frases já escritas para '{estado.persona}' pela Análise ({estado.explicacao.prompt_id}); "
+                         f"sem nova chamada à LLM (legibilidade {nota})",
+                         dict(prompt=None, legibilidade_antes=nota, legibilidade_depois=nota, termos_glossario=[],
+                              reaproveitadas=len(originais), frases=[f.model_dump() for f in originais]))
+        chave = (estado.tarefa_id, estado.persona)
+        if self._memo[0] != chave:
+            self._memo = (chave, {})
+        memo = self._memo[1]
+        pendentes = [f for f in originais if f.texto not in memo]
+        novas = {f.ordem: memo[f.texto] for f in originais if f.texto in memo}
+        if pendentes:
+            texto_pendente = " ".join(f.texto for f in pendentes)
+            termos = {k: v for k, v in GLOSSARIO.items() if k.lower() in texto_pendente.lower()}
+            usuario = (f"PÚBLICO: {estado.persona}\nGLOSSÁRIO: {termos or 'nenhum termo'}\n\nFRASES:\n" +
+                       "\n".join(f"{f.ordem}. {f.texto}" for f in pendentes))
+            r = self.llm.gerar(PROMPT, usuario, ComunicacaoLLM)
+            pedidas = {f.ordem for f in pendentes}
+            novas.update({f.ordem: f.texto.strip() for f in r.frases if f.texto.strip() and f.ordem in pedidas})
+            por_ordem = {f.ordem: f.texto for f in pendentes}
+            memo.update({por_ordem[o]: t for o, t in novas.items() if o in por_ordem})
+        # A frase já adaptada que a Análise mantém na 2ª rodada (aprovada pela Validação) passa como está.
+        memo.update({t: t for t in novas.values()})
         termos = {k: v for k, v in GLOSSARIO.items() if k.lower() in texto.lower()}
-        usuario = (f"PÚBLICO: {estado.persona}\nGLOSSÁRIO: {termos or 'nenhum termo'}\n\nFRASES:\n" +
-                   "\n".join(f"{f.ordem}. {f.texto}" for f in originais))
-        r = self.llm.gerar(PROMPT, usuario, ComunicacaoLLM)
-        novas = {f.ordem: f.texto.strip() for f in r.frases if f.texto.strip()}
+        reaproveitadas = len(originais) - len(pendentes)
         # Contrato com a Validação: mesmas frases, mesma ordem, mesmo trecho. Frase perdida volta à versão original.
         mantidas = [o.ordem for o in originais if o.ordem not in novas]
         frases = [FraseGerada(ordem=o.ordem, texto=novas.get(o.ordem, o.texto), trecho_id=o.trecho_id) for o in originais]
@@ -85,6 +113,8 @@ class AgenteComunicacao(Agente):
         estado.explicacao = Explicacao(tarefa_id=estado.tarefa_id, prompt_id=estado.explicacao.prompt_id,
                                        modelo_llm=estado.explicacao.modelo_llm, frases=frases)
         return Saida(f"adaptou {len(frases) - len(mantidas)} frases para '{estado.persona}' "
-                     f"(legibilidade {antes} → {depois})" + (f"; manteve originais {mantidas}" if mantidas else ""),
+                     f"(legibilidade {antes} → {depois})" + (f"; manteve originais {mantidas}" if mantidas else "")
+                     + (f"; reaproveitou {reaproveitadas} da rodada anterior" if reaproveitadas else ""),
                      dict(prompt=PROMPT_ID, legibilidade_antes=antes, legibilidade_depois=depois,
-                          termos_glossario=list(termos), frases=[f.model_dump() for f in frases]))
+                          termos_glossario=list(termos), reaproveitadas=reaproveitadas,
+                          frases=[f.model_dump() for f in frases]))
