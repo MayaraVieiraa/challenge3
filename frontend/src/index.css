@@ -363,3 +363,5 @@ footer { display: flex; justify-content: space-between; padding: 16px 34px; colo
 .checklist li.done { color: #1e6755; font-weight: 600; }
 .understanding-bar span { transition: width .3s ease; }
 .explanation-card .tab-content { font-size: 13px; }
+.answer-origin { font-size: .9em; font-weight: 700; color: #1d5c4d; }
+.answer-source { display: block; margin-top: 4px; font-size: .85em; color: #387362; }

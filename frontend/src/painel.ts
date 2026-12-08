@@ -119,3 +119,35 @@ export function avisosDoDocumento(documento: DocumentoEnviado | null): string[] 
 export const DATAJUD_SEM_TEXTO =
   "A consulta ao DataJud traz só os andamentos do processo (datas e nomes dos atos), não o texto da decisão. " +
   "Para ver a decisão explicada em linguagem simples, envie o PDF ou uma foto da decisão.";
+
+export type FraseDoProcesso = { texto: string; fonte: string };
+
+// Perguntas sobre a situação do processo consultado: fase, andamentos, decisão recente, prazo, "o que fazer agora".
+// Pergunta sobre um termo ("O que é recurso ordinário?") não entra: vai só para a lei e a jurisprudência.
+const SOBRE_O_PROCESSO = /\b(meu processo|o processo|desse processo|deste processo|processo consultado|em que fase|qual fase|que etapa|qual etapa|andamento|ultimas movimentac|ultima movimentac|situacao|em que pe|o que aconteceu|preciso fazer|devo fazer|o que fazer|prazo|ultima decisao|decisao recente|foi decidido|publicacao)/;
+
+/**
+ * Resposta do chat a partir da consulta ao DataJud, sem LLM: as frases por regras que o "Meu processo" já mostra, cada
+ * uma com a movimentação que a sustenta. Vazio quando não há processo consultado ou a pergunta não é sobre ele.
+ */
+export function respostaDoProcesso(pergunta: string, processo: Processo | null): FraseDoProcesso[] {
+  if (!processo || !SOBRE_O_PROCESSO.test(semAcento(pergunta))) return [];
+  const explicacao = processo.explicacao;
+  if (!explicacao) {
+    return [{ texto: `O DataJud não trouxe andamentos com data para o processo ${processo.numero}, então não dá para dizer em que fase ele está.`,
+      fonte: `DataJud · ${processo.tribunal}` }];
+  }
+  const movs = new Map<string, { nome: string; data_exibicao: string }>();
+  for (const m of Object.values(explicacao.citadas ?? {})) movs.set(m.id, m);
+  for (const m of [...explicacao.linha_do_tempo, explicacao.ultima]) movs.set(m.id, m);
+  const frases = explicacao.resumo.map((a) => {
+    const citadas = a.refs.map((r) => movs.get(r)).filter((m): m is { nome: string; data_exibicao: string } => !!m)
+      .map((m) => `${m.nome} (${m.data_exibicao})`).join("; ");
+    return { texto: a.texto, fonte: citadas ? `DataJud · ${citadas}` : a.fonte ?? `DataJud · ${processo.tribunal}` };
+  });
+  frases.push({
+    texto: "O DataJud mostra só os andamentos, não o texto das decisões. O Lexai não diz o que fazer no seu caso: confirme prazos e próximos passos com o advogado do processo, a Defensoria Pública ou o sindicato.",
+    fonte: "Lexai · limites da consulta ao DataJud",
+  });
+  return frases;
+}
