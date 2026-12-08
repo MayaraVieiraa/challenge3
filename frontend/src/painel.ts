@@ -56,18 +56,22 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
   const dataExecucao = usaCatalogo ? ultimaDe("execucao", "alvara", "pagamento")
     : porPadrao(/execucao|liquidacao|penhora|alvara/);
   const emExecucao = classeExecucao || dataExecucao !== null;
-  const achados: [string, string | null][] = [
-    ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null],
-    ["Audiência", dataAudiencia],
-    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso" : emExecucao ? "Antes da execução" : null)],
-    ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : null)],
+  // Cumprimento de sentença costuma ser um processo à parte: audiência, sentença e recurso ficam no processo principal,
+  // que esta consulta não traz. "Sem registro" ali daria a entender que não aconteceram.
+  const principalFora = "No processo principal";
+  const achados: [string, string | null, boolean][] = [
+    ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null, true],
+    ["Audiência", dataAudiencia ?? (classeExecucao ? principalFora : null), dataAudiencia !== null],
+    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso"
+      : classeExecucao ? principalFora : emExecucao ? "Antes da execução" : null), true],
+    ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : classeExecucao ? principalFora : null), dataRecurso !== null || acordao],
   ];
-  if (emExecucao) achados.push(["Execução", dataExecucao ?? "Cobrança em andamento"]);
-  const atual = achados.reduce((ultimo, [, d], i) => (d ? i : ultimo), -1);
-  return achados.map(([nome, detalhe], i) => ({
+  if (emExecucao) achados.push(["Execução", dataExecucao ? `Desde ${dataExecucao}` : "Cobrança em andamento", true]);
+  const atual = achados.reduce((ultimo, [, d, conhecido], i) => (d && conhecido ? i : ultimo), -1);
+  return achados.map(([nome, detalhe, conhecido], i) => ({
     nome,
     detalhe: detalhe ?? "Sem registro",
-    estado: i === atual ? "current" : detalhe ? "done" : "next",
+    estado: i === atual ? "current" : detalhe && conhecido ? "done" : "next",
   }));
 }
 

@@ -111,8 +111,8 @@ describe("processo em execução", () => {
     p.instancias[0].classe = "Cumprimento de sentença";
     const e = etapas(p, null);
     expect(e.map((x) => x.nome)).toEqual(["Ajuizamento", "Audiência", "Decisão", "Recurso", "Execução"]);
-    expect(e[2].detalhe).toBe("Antes da execução");
-    expect(e[4]).toEqual({ nome: "Execução", detalhe: "04/02/2026", estado: "current" });
+    expect(e.map((x) => x.detalhe)).toEqual(["30/01/2026", "No processo principal", "No processo principal", "No processo principal", "Desde 04/02/2026"]);
+    expect(e.map((x) => x.estado)).toEqual(["done", "next", "done", "next", "current"]);
     expect(faseDoCatalogo(p, e[4])).toBe("execucao");
   });
 
@@ -120,3 +120,9 @@ describe("processo em execução", () => {
     expect(etapas(processo([{ nome: "Audiência", data: "2024-03-01" }]), null)).toHaveLength(4);
   });
 });
+
+  it("execução só por andamento (sem classe de cumprimento): decisão fica antes da execução", () => {
+    const e = etapas(processo([{ nome: "Penhora", data: "2025-03-01" }, { nome: "Procedência", data: "2024-06-01" }]), null);
+    expect(e[2]).toEqual({ nome: "Decisão", detalhe: "01/06/2024", estado: "done" });
+    expect(e[4]).toEqual({ nome: "Execução", detalhe: "Desde 01/03/2025", estado: "current" });
+  });

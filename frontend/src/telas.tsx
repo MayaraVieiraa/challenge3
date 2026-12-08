@@ -130,10 +130,23 @@ export function Inicio({ nome, processo, documentos, atividades, conhecidos, ir,
   )
 }
 
+/** O DataJud repete o mesmo andamento no mesmo dia (duas "Publicação", por exemplo): mostra uma vez, com a contagem. */
+function agruparRepetidos(movimentos: Instancia["movimentos"]) {
+  const saida: (Instancia["movimentos"][number] & { vezes: number })[] = []
+  for (const m of movimentos) {
+    const anterior = saida[saida.length - 1]
+    const igual = anterior && (anterior.data ?? "").slice(0, 10) === (m.data ?? "").slice(0, 10) && anterior.nome === m.nome
+      && anterior.complementos.join("|") === m.complementos.join("|")
+    if (igual) anterior.vezes += 1
+    else saida.push({ ...m, vezes: 1 })
+  }
+  return saida
+}
+
 function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Perguntar }) {
   const [todas, setTodas] = useState(false)
   const [aberto, setAberto] = useState<number | null>(null)
-  const lista = todas ? instancia.movimentos : instancia.movimentos.slice(0, 10)
+  const lista = agruparRepetidos(todas ? instancia.movimentos : instancia.movimentos.slice(0, 10))
   return (
     <section className="card">
       <div className="card-head">
@@ -149,7 +162,7 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
           <li key={i}>
             <time>{data(m.data)}</time>
             <div>
-              <strong>{m.nome}</strong>
+              <strong>{m.nome}{m.vezes > 1 && <small className="repeticoes"> · {m.vezes} registros no mesmo dia</small>}</strong>
               {m.complementos.length > 0 && <span>{m.complementos.join(", ")}</span>}
               {m.significado ? (
                 <button className="quiet-button" aria-expanded={aberto === i} onClick={() => setAberto(aberto === i ? null : i)}>{aberto === i ? "Ocultar" : "Explicar"}</button>
@@ -178,6 +191,8 @@ function Grau({ instancia, perguntar }: { instancia: Instancia; perguntar: Pergu
 
 type Aba = "resumo" | "pedidos" | "fundamentos"
 const ABAS: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "Pedidos analisados"], ["fundamentos", "Fundamentos"]]
+// Sem decisão lida, as abas dizem o que os andamentos mostram e o que eles não mostram.
+const ABAS_DATAJUD: [Aba, string][] = [["resumo", "Resumo"], ["pedidos", "O que dá para saber"], ["fundamentos", "O que não dá para saber"]]
 
 /** Movimentações citadas por uma frase da explicação do DataJud, para conferir no histórico. */
 function refsDataJud(refs: string[], movs: Map<string, MovimentoExplicado>): string {
@@ -199,7 +214,6 @@ function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJu
     <>
       {lista(explicacao.resumo)}
       {explicacao.relacoes.length > 0 && lista(explicacao.relacoes)}
-      <p className="meta">{DATAJUD_SEM_TEXTO}</p>
     </>
   )
   if (aba === "pedidos") return (
@@ -212,7 +226,6 @@ function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJu
     <>
       <p className="meta">Os fundamentos estão no texto da decisão, que o DataJud não traz. Pelos andamentos não dá para saber:</p>
       <ul className="datajud-frases">{explicacao.nao_permitem_concluir.map((t) => <li key={t}><p>{t}</p></li>)}</ul>
-      <p className="meta">{DATAJUD_SEM_TEXTO}</p>
     </>
   )
 }
@@ -348,7 +361,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             <div className="status-symbol"><Icon name="case" size={24} /></div>
             <div>
               <h2>{atual ? atual.nome : "Ainda sem informações"}</h2>
-              <p>{atual ? atual.detalhe : "Consulte o número ou envie um documento."}</p>
+              <p>{atual ? atual.detalhe : "Consulte o número ou envie um documento."}{atual && processo?.explicacao ? ` · último andamento em ${processo.explicacao.ultima.data_exibicao}` : ""}</p>
             </div>
           </div>
         </div>
@@ -411,11 +424,11 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
 
           <section className="card explanation-card">
             <div className="card-head">
-              <div><span className="section-label">ENTENDA A DECISÃO</span><h2>Resumo em linguagem simples</h2></div>
+              <div><span className="section-label">{usaDataJud ? "ENTENDA O PROCESSO" : "ENTENDA A DECISÃO"}</span><h2>{usaDataJud ? "O que os andamentos mostram" : "Resumo em linguagem simples"}</h2></div>
               <div className="confidence"><Icon name="shield" size={15} /> Com fontes</div>
             </div>
             <div className="tabs" role="tablist">
-              {ABAS.map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
+              {(usaDataJud ? ABAS_DATAJUD : ABAS).map(([id, rotulo]) => <button key={id} role="tab" aria-selected={aba === id} className={aba === id ? "selected" : ""} onClick={() => setAba(id)}>{rotulo}</button>)}
             </div>
             {docSemLeitura && documento && <DocumentoSemLeitura nome={documento.nome} avisos={avisosDoc} comDataJud={processo !== null && !explicacaoDataJud} openUpload={openUpload} />}
             {usaDataJud && explicacaoDataJud ? <div className="tab-content"><ExplicacaoDoDataJud explicacao={explicacaoDataJud} aba={aba} /></div> : docSemLeitura ? null : (
@@ -438,7 +451,7 @@ export function MeuProcesso({ comConta, termosPendentes, termosAceitos, processo
             </div>
             )}
             <div className="source-row">
-              <div><Icon name="quote" size={17} /><span>{usaDataJud ? <>Explicação baseada nos <strong>andamentos do DataJud (CNJ)</strong>, sem o texto da decisão.</> : documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
+              <div><Icon name="quote" size={17} /><span>{usaDataJud ? <>Explicação baseada nos <strong>andamentos do DataJud (CNJ)</strong>, que não trazem o texto das decisões. Para entender uma decisão, envie o PDF ou uma foto dela.</> : documento ? <>Explicação baseada em <strong>{documento.nome}</strong>.</> : "As fontes aparecem junto de cada frase."}</span></div>
               {documento && <button onClick={() => ir("documentos")}>Ver análise completa</button>}
             </div>
           </section>

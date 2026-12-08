@@ -132,4 +132,17 @@ def test_resumo_comeca_pelo_que_e_o_processo(monkeypatch):
     resumo = consultar(n).json()["explicacao"]["resumo"]
     assert resumo[0]["texto"].startswith('É um processo de "Cumprimento de sentença" (1º grau, 12ª Vara')
     assert "cobrança de uma decisão que já foi tomada" in resumo[0]["texto"] and resumo[0]["fonte"].startswith("DataJud")
-    assert "art. 899 da CLT" in resumo[1]["texto"]
+    assert "art. 899" in resumo[1]["texto"] and "Se houver recurso" in resumo[1]["texto"]
+
+
+def test_resumo_destaca_a_decisao_recente_e_a_publicacao(monkeypatch):
+    n = numero()
+    movimentos = [{"nome": "Petição", "dataHora": "2026-09-25T10:00:00Z"},
+                  {"nome": "Publicação", "dataHora": "2026-09-22T10:00:00Z"},
+                  {"nome": "Outras Decisões", "dataHora": "2026-09-21T11:00:00Z"},
+                  {"nome": "Conclusão", "dataHora": "2026-09-21T10:00:00Z"}]
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "movimentos": movimentos}])
+    textos = [f["texto"] for f in consultar(n).json()["explicacao"]["resumo"]]
+    assert textos[0].startswith("O DataJud trouxe 4 movimentações.")
+    assert any(t.startswith('Em 21/09/2026, o juiz registrou uma decisão ("Outras Decisões")') for t in textos)
+    assert any("publicada no Diário de Justiça em 22/09/2026" in t and "abre prazo" in t for t in textos)

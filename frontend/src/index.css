@@ -197,6 +197,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .request-list > div { display: flex; gap: 9px; align-items: center; }
 .datajud-frases { margin: 0; padding: 10px 2px 4px 18px; display: grid; gap: 10px; }
 .datajud-frases p { margin: 0; }
+.repeticoes { font-weight: 400; color: var(--muted, #66736f); font-size: 12px; }
 .mov-explicacao { margin-top: 6px; padding: 10px 12px; border-radius: 8px; background: #eef4f1; display: grid; gap: 6px; }
 .mov-explicacao p { margin: 0; font-size: 14px; line-height: 1.5; }
 .fase-explicada { margin-top: 16px; display: grid; gap: 8px; }

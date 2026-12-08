@@ -307,16 +307,41 @@ def analisar(historico, limitacoes=()):
     if any(m['categoria'].startswith('audiencia') for m in cronologico):
         nao_permitem.insert(1, 'A data em que uma audiência vai acontecer, salvo quando ela aparece no próprio registro.')
 
-    resumo = _resumo_por_regras(ultima, linha, permitem, len(cronologico))
+    recentes = _decisao_recente(cronologico, ultima_de)
+    resumo = _resumo_por_regras(ultima, linha, permitem, len(cronologico), recentes)
     return {'versao': VERSAO, 'origem_resumo': 'regras', 'resumo': resumo, 'ultima': ultima, 'linha_do_tempo': linha,
+            'decisao_recente': recentes,
             'relacoes': relacoes, 'permitem_concluir': permitem, 'nao_permitem_concluir': nao_permitem,
             'total_movimentacoes': len(cronologico)}
 
 
-def _resumo_por_regras(ultima, linha, permitem, total):
-    frases = [{'texto': f'O DataJud trouxe {total} movimentação(ões). A mais recente é "{ultima["nome"]}", em '
+def _decisao_recente(cronologico, ultima_de):
+    """A decisão mais recente e a publicação que veio depois dela: é o que costuma importar para quem acompanha o
+    processo (o DataJud não traz o conteúdo, mas mostra que houve decisão e quando foi publicada)."""
+    decisao = ultima_de('decisao', 'sentenca', 'acordao', 'embargos_julgados')
+    if decisao is None:
+        return []
+    frases = []
+    if decisao['categoria'] == 'decisao':   # sentença, acórdão e embargos já têm frase própria em "permitem"
+        frases.append(_afirmacao(f'Em {decisao["data_exibicao"]}, o juiz registrou uma decisão ("{_nome_completo(decisao)}"). '
+                                 'O DataJud não informa o que foi decidido: isso está no texto da decisão, nos autos.',
+                                 decisao))
+    depois = cronologico[cronologico.index(decisao) + 1:]
+    publicacao = next((m for m in depois if m['categoria'] == 'publicacao'), None)
+    if publicacao:
+        frases.append(_afirmacao(f'A decisão de {decisao["data_exibicao"]} foi publicada no Diário de Justiça em '
+                                 f'{publicacao["data_exibicao"]}. Em geral, a publicação abre prazo para as partes se '
+                                 'manifestarem ou recorrerem; confira o prazo com o advogado do processo.',
+                                 decisao, publicacao))
+    return frases
+
+
+def _resumo_por_regras(ultima, linha, permitem, total, recentes=()):
+    quantas = f'{total} movimentação' if total == 1 else f'{total} movimentações'
+    frases = [{'texto': f'O DataJud trouxe {quantas}. A mais recente é "{ultima["nome"]}", em '
                         f'{ultima["data_exibicao"]}: {ultima["significado"][0].lower()}{ultima["significado"][1:]}',
                'refs': [ultima['id']]}]
+    frases.extend(recentes)
     primeira = next((x for x in linha if x['categoria'] == 'distribuicao'), None)
     if primeira:
         frases.append({'texto': f'O processo foi distribuído em {primeira["data_exibicao"]}.', 'refs': [primeira['id']]})
@@ -347,9 +372,9 @@ CLASSES = tuple((re.compile(p), t) for p, t in (
     (r'\bexecucao', 'É um processo de cobrança de um valor reconhecido em decisão ou em documento.'),
 ))
 ASSUNTOS = tuple((re.compile(p), t) for p, t in (
-    (r'execucao provisoria', 'Execução provisória quer dizer que a cobrança começou antes de a decisão ficar '
-     'definitiva, porque ainda há recurso. Na Justiça do Trabalho, em regra ela vai só até a penhora, que garante o '
-     'valor (art. 899 da CLT).'),
+    (r'execucao provisoria', 'Execução provisória é a cobrança que começa enquanto a decisão ainda pode mudar, porque '
+     'cabe ou há recurso contra ela. A CLT permite a execução provisória até a penhora, que garante o valor (art. 899). '
+     'Se houver recurso, ele aparece no processo principal, que esta consulta não mostra.'),
 ))
 GRAUS = {'G1': '1º grau', 'G2': '2º grau', 'SUP': 'tribunal superior', 'TST': 'tribunal superior'}
 FONTE_DADOS = 'DataJud · dados do processo (classe, órgão e assuntos)'
