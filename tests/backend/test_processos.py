@@ -121,3 +121,15 @@ def test_429_insistente_desiste_depois_de_tres_tentativas(monkeypatch):
     chamadas = preparar(monkeypatch, status=429)
     r = consultar(numero())
     assert r.status_code == 429 and len(chamadas) == 3
+
+
+def test_resumo_comeca_pelo_que_e_o_processo(monkeypatch):
+    n = numero()
+    preparar(monkeypatch, fontes=[{"numeroProcesso": n, "grau": "G1", "classe": {"nome": "Cumprimento de sentença"},
+                                   "orgaoJulgador": {"nome": "12ª Vara do Trabalho de Brasília - DF"},
+                                   "assuntos": [{"nome": "Execução Provisória"}],
+                                   "movimentos": [{"nome": "Liquidação iniciada", "dataHora": "2026-02-04T10:00:00Z"}]}])
+    resumo = consultar(n).json()["explicacao"]["resumo"]
+    assert resumo[0]["texto"].startswith('É um processo de "Cumprimento de sentença" (1º grau, 12ª Vara')
+    assert "cobrança de uma decisão que já foi tomada" in resumo[0]["texto"] and resumo[0]["fonte"].startswith("DataJud")
+    assert "art. 899 da CLT" in resumo[1]["texto"]

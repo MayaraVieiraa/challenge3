@@ -104,3 +104,19 @@ describe("etapas pela classificação do backend", () => {
     expect(e[2]).toEqual({ nome: "Decisão", detalhe: "02/06/2026", estado: "current" });
   });
 });
+
+describe("processo em execução", () => {
+  it("cumprimento de sentença com liquidação: etapa atual é Execução, não Ajuizamento", () => {
+    const p = processo([{ nome: "Liquidação iniciada", data: "2026-02-04" }, { nome: "Distribuição", data: "2026-01-30" }], "2026-01-30");
+    p.instancias[0].classe = "Cumprimento de sentença";
+    const e = etapas(p, null);
+    expect(e.map((x) => x.nome)).toEqual(["Ajuizamento", "Audiência", "Decisão", "Recurso", "Execução"]);
+    expect(e[2].detalhe).toBe("Antes da execução");
+    expect(e[4]).toEqual({ nome: "Execução", detalhe: "04/02/2026", estado: "current" });
+    expect(faseDoCatalogo(p, e[4])).toBe("execucao");
+  });
+
+  it("sem execução, continuam as quatro etapas", () => {
+    expect(etapas(processo([{ nome: "Audiência", data: "2024-03-01" }]), null)).toHaveLength(4);
+  });
+});

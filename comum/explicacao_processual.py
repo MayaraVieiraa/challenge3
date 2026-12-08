@@ -322,3 +322,57 @@ def _resumo_por_regras(ultima, linha, permitem, total):
         frases.append({'texto': f'O processo foi distribuído em {primeira["data_exibicao"]}.', 'refs': [primeira['id']]})
     frases.extend([a for a in permitem if a['refs']][:2])    # o resto está nas seções abaixo do resumo
     return frases
+
+
+# --- o que é o processo (classe e assuntos do DataJud) ---------------------------------------------------------------
+# (padrão na classe ou no assunto, sem acento; explicação geral). A primeira que casar vale; informação geral, não do caso.
+CLASSES = tuple((re.compile(p), t) for p, t in (
+    (r'cumprimento de sentenca', 'É a fase de cobrança de uma decisão que já foi tomada (uma sentença ou um acordo): '
+     'a Justiça calcula os valores devidos e busca o pagamento. Os pedidos em si já foram julgados antes.'),
+    (r'agravo de peticao', 'É um recurso contra uma decisão do juiz na fase de cobrança (execução), julgado pelo TRT '
+     '(art. 897, "a", da CLT).'),
+    (r'agravo de instrumento', 'É um recurso contra a decisão que não deixou outro recurso seguir para o tribunal '
+     '(art. 897, "b", da CLT).'),
+    (r'recurso ordinario', 'É o recurso contra a sentença do juiz, julgado pelo TRT (art. 895 da CLT).'),
+    (r'recurso de revista', 'É o recurso ao TST contra uma decisão do TRT, limitado a questões de interpretação da lei '
+     '(art. 896 da CLT).'),
+    (r'homologacao de transacao extrajudicial', 'É o pedido para o juiz confirmar um acordo feito fora da Justiça '
+     'entre empregado e empregador (arts. 855-B a 855-E da CLT).'),
+    (r'embargos de terceiro', 'É o pedido de quem não faz parte do processo para proteger um bem atingido pela '
+     'cobrança, como numa penhora.'),
+    (r'sumarissimo', 'É uma ação trabalhista no rito sumaríssimo: causas de até 40 salários mínimos, com tramitação '
+     'mais rápida (art. 852-A da CLT).'),
+    (r'acao trabalhista|reclamacao trabalhista|rito ordinario|rito sumario', 'É uma ação trabalhista: pede-se à Justiça '
+     'do Trabalho que reconheça direitos ligados à relação de trabalho, como verbas da rescisão.'),
+    (r'\bexecucao', 'É um processo de cobrança de um valor reconhecido em decisão ou em documento.'),
+))
+ASSUNTOS = tuple((re.compile(p), t) for p, t in (
+    (r'execucao provisoria', 'Execução provisória quer dizer que a cobrança começou antes de a decisão ficar '
+     'definitiva, porque ainda há recurso. Na Justiça do Trabalho, em regra ela vai só até a penhora, que garante o '
+     'valor (art. 899 da CLT).'),
+))
+GRAUS = {'G1': '1º grau', 'G2': '2º grau', 'SUP': 'tribunal superior', 'TST': 'tribunal superior'}
+FONTE_DADOS = 'DataJud · dados do processo (classe, órgão e assuntos)'
+
+
+def identificar(instancias):
+    """Frases sobre o que é o processo e por que ele existe, a partir de classe, órgão e assuntos de cada grau.
+    `instancias`: dicts com 'grau', 'classe', 'orgao_julgador' e 'assuntos', do mais recente ao mais antigo."""
+    frases, vistos = [], set()
+    for inst in instancias:
+        classe = inst.get('classe')
+        if not classe or classe in vistos:
+            continue
+        vistos.add(classe)
+        onde = ', '.join(x for x in (GRAUS.get(inst.get('grau') or '', inst.get('grau')), inst.get('orgao_julgador')) if x)
+        assuntos = [a for a in inst.get('assuntos') or [] if a]
+        texto = f'É um processo de "{classe}"' + (f' ({onde})' if onde else '')
+        texto += f', sobre {", ".join(assuntos)}.' if assuntos else '.'
+        explicacao = next((t for p, t in CLASSES if p.search(_base(classe))), None)
+        if explicacao:
+            texto += f' {explicacao}'
+        frases.append({'texto': texto, 'refs': [], 'fonte': FONTE_DADOS})
+        for p, t in ASSUNTOS:
+            if any(p.search(_base(a)) for a in assuntos) and t not in {f['texto'] for f in frases}:
+                frases.append({'texto': t, 'refs': [], 'fonte': FONTE_DADOS})
+    return frases

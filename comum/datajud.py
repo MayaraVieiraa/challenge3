@@ -134,7 +134,7 @@ def _data_exibicao(data: str | None) -> str | None:
 def explicar(instancias: list[Instancia]) -> dict | None:
     """O que as movimentações dizem, em linguagem simples, sem LLM (decisão da tela "Meu processo", 08/12/2026).
     Junta os graus, da mais recente para a mais antiga; M1 é a mais antiga, para as referências baterem com a lista."""
-    from comum.explicacao_processual import analisar
+    from comum.explicacao_processual import analisar, identificar
 
     itens = [(m.data or "", m, i.grau) for i in instancias for m in i.movimentos if _data_exibicao(m.data)]
     if not itens:
@@ -144,4 +144,8 @@ def explicar(instancias: list[Instancia]) -> dict | None:
                   "complementos": list(m.complementos), "grau": grau} for n, (data, m, grau) in enumerate(itens)]
     limitacoes = ["no máximo 100 movimentações por grau"] if any(i.total_movimentos > len(i.movimentos)
                                                                    for i in instancias) else []
-    return analisar(historico, limitacoes)
+    explicacao = analisar(historico, limitacoes)
+    # O que é o processo e por que ele existe vem antes dos andamentos (pedido da usuária, 08/12/2026).
+    explicacao['identificacao'] = identificar([i.model_dump() for i in instancias])
+    explicacao['resumo'] = explicacao['identificacao'] + explicacao['resumo']
+    return explicacao

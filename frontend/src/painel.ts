@@ -51,12 +51,18 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
   const dataDecisao = usaCatalogo ? ultimaDe("sentenca", "acordo") : porPadrao(/procedencia|improcedencia|sentenca|acordao|extincao/);
   const dataRecurso = usaCatalogo ? ultimaDe("recurso", "acordao", "embargos_julgados", "transito_em_julgado")
     : porPadrao(/recurso|agravo|provimento|transito em julgado/);
+  // Cobrança do que foi decidido: pela classe ("Cumprimento de sentença", "Execução…") ou por andamento de execução.
+  const classeExecucao = (processo?.instancias ?? []).some((i) => /cumprimento de sentenca|execucao/.test(semAcento(i.classe ?? "")));
+  const dataExecucao = usaCatalogo ? ultimaDe("execucao", "alvara", "pagamento")
+    : porPadrao(/execucao|liquidacao|penhora|alvara/);
+  const emExecucao = classeExecucao || dataExecucao !== null;
   const achados: [string, string | null][] = [
     ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null],
     ["Audiência", dataAudiencia],
-    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso" : null)],
+    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso" : emExecucao ? "Antes da execução" : null)],
     ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : null)],
   ];
+  if (emExecucao) achados.push(["Execução", dataExecucao ?? "Cobrança em andamento"]);
   const atual = achados.reduce((ultimo, [, d], i) => (d ? i : ultimo), -1);
   return achados.map(([nome, detalhe], i) => ({
     nome,
@@ -78,6 +84,7 @@ export function faseDoCatalogo(processo: Processo | null, etapaAtual: Etapa | un
     Decisão: "sentenca",
     Recurso: "recurso",
   };
+  if (etapaAtual?.nome === "Execução") return "execucao";
   return processo && etapaAtual ? porEtapa[etapaAtual.nome] ?? null : null;
 }
 

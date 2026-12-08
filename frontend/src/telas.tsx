@@ -191,7 +191,7 @@ function ExplicacaoDoDataJud({ explicacao, aba }: { explicacao: ExplicacaoDataJu
     <ul className="datajud-frases">
       {itens.map((a, i) => {
         const fonte = refsDataJud(a.refs, movs)
-        return <li key={i}><p>{a.texto}</p>{fonte && <small>Fonte: DataJud · {fonte}</small>}</li>
+        return <li key={i}><p>{a.texto}</p>{fonte ? <small>Fonte: DataJud · {fonte}</small> : a.fonte && <small>Fonte: {a.fonte}</small>}</li>
       })}
     </ul>
   )
