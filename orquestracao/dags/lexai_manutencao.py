@@ -1,5 +1,5 @@
-"""Manutenção diária do armazenamento (RNF01): apaga entradas de upload esquecidas e originais com o prazo de guarda
-vencido (`PRAZO_GUARDA_DIAS`). Ver worker/manutencao.py."""
+"""Manutenção diária (RNF01): apaga entradas de upload esquecidas, originais com o prazo de guarda vencido
+(`PRAZO_GUARDA_DIAS`) e, no banco, trechos do usuário e sessões vencidos. Ver worker/manutencao.py."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -11,7 +11,7 @@ from orquestracao.etapas import LIMPAR_ARMAZENAMENTO
 
 with DAG(
     dag_id="lexai_manutencao",
-    description="limpeza da entrada e do prazo de guarda no S3",
+    description="limpeza da entrada e do prazo de guarda no S3 e no banco",
     schedule="30 6 * * *",
     start_date=datetime(2026, 11, 23),
     catchup=False,
