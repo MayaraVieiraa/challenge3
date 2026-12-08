@@ -44,6 +44,8 @@ worker = [
     "pillow>=10.0",
     "minio>=7.2",
     "tiktoken>=0.7",  # motor v3.6 (contagem de tokens da janela de contexto)
+    "rapidocr>=3.10.1",
+    "onnxruntime>=1.32.0",
 ]
 # OCR (semana 5): só no worker que lê fotos. `uv sync --group worker --group ocr`.
 ocr = [
