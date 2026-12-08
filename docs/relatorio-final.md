@@ -153,14 +153,14 @@ O teste com 5 a 10 pessoas foi cortado nesta versão (decisão 0015). **[Laysa]*
 2. **Curadoria em curso:** catálogo, glossário, model cards, gabarito de jurisprudência e a primeira versão em uso do índice dependem da aprovação jurídica.
 3. **Sentença de primeiro grau:** o classificador foi feito para acórdãos. Sentenças usam as regras do leitor multimodal, que têm menos medição.
 4. **Bateria pequena:** 15 perguntas na comparação das configurações; uma diferença de um caso não é significativa.
-5. **Latência:** cerca de 100 s por pergunta num único Mac.
+5. **Latência:** na medição por etapa de 08/12 (`avaliacao/latencia/`), 70,5 s em média por pergunta (mediana 86,8 s; máximo 165,6 s) no M4 ligado na tomada. A geração da LLM é 62% do tempo (cerca de 15 tokens/s), e as perguntas mais lentas são as em que a Validação devolve frases. Desde 08/12 a 2ª rodada reescreve só as frases reprovadas: 12% menos tokens gerados no total (até 38% nessas perguntas), 53 frases verificadas entregues em vez de 38 e uma fonte esperada a mais (10 de 11), sem erro grave. Na bateria a velocidade da LLM cai cerca de 27%: a demo deve rodar na tomada.
 6. **Cortes com desvio registrado (decisão 0015):** comparação OCR × VLM; LoRA completo; teste com pessoas; entrevistas; Label Studio em operação.
 
 ## 12. Trabalho futuro
 
 - BERTimbau + LoRA no tipo de documento, com rótulo ouro.
 - Modelo próprio para sentenças de primeiro grau.
-- Uma LLM menor com saída estruturada eficiente.
+- Uma LLM menor com saída estruturada eficiente, ou Análise e Comunicação numa só chamada: a geração (cerca de 15 tokens/s no M4) é o limite de tempo que sobra; as duas mudanças alteram a resposta e exigem nova avaliação.
 - Busca direto no pgvector, sem carregar o índice em memória.
 - Teste com pessoas.
 - Fotos reais em escala.
