@@ -80,7 +80,15 @@ class AgenteAnalise(Agente):
             pares += list(novas)
         else:
             pares = geradas
-        frases = [FraseGerada(ordem=i, texto=t, trecho_id=tid) for i, (t, tid) in enumerate(pares)]
+        # A LLM às vezes repete a mesma frase (visto no chat em 08/12: cada frase chegou duas vezes à tela).
+        vistas: set[str] = set()
+        unicos = []
+        for t, tid in pares:
+            chave = " ".join(t.lower().split())
+            if chave and chave not in vistas:
+                vistas.add(chave)
+                unicos.append((t, tid))
+        frases = [FraseGerada(ordem=i, texto=t, trecho_id=tid) for i, (t, tid) in enumerate(unicos)]
         estado.explicacao = Explicacao(tarefa_id=estado.tarefa_id, prompt_id=PROMPT_ID, modelo_llm=self.llm.modelo,
                                        frases=frases)
         sem_fonte = sum(f.trecho_id is None for f in frases)

@@ -78,3 +78,13 @@ def test_segunda_rodada_so_a_frase_reprovada_vai_a_llm():
     assert [f.texto for f in estado.resposta.frases] == [
         "Em palavras simples: O empregador paga as verbas rescisórias em até dez dias após o fim do contrato.",
         "Em palavras simples: O aviso prévio tem antecedência mínima de trinta dias."]
+
+
+def test_analise_nao_entrega_a_mesma_frase_duas_vezes():
+    from .fakes import sistema
+
+    boa = dict(texto="O empregador paga as verbas rescisórias em até dez dias após o fim do contrato.", trecho="T1")
+    repetida = dict(texto="O empregador  paga as verbas rescisórias em até dez dias após o fim do contrato.", trecho="T1")
+    orq, _, _ = sistema([[boa, repetida]])
+    estado = orq.responder("Quais verbas recebo na demissão sem justa causa e em quanto tempo?")
+    assert len(estado.resposta.frases) == 1
