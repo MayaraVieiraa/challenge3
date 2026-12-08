@@ -69,3 +69,38 @@ describe("aviso do worker para arquivo sem leitura", () => {
     expect(avisosDoDocumento(doc([aviso, aviso]))).toEqual(["Foto escura."]);
   });
 });
+
+describe("etapas pela classificação do backend", () => {
+  const mov = (id: string, data_exibicao: string, nome: string, categoria: string) =>
+    ({ id, data_exibicao, nome, categoria, significado: "" });
+  const comExplicacao = (linha: ReturnType<typeof mov>[]): Processo => ({
+    ...processo([{ nome: "Distribuição", data: "2026-02-06" }], "2026-02-06"),
+    explicacao: {
+      resumo: [], relacoes: [], permitem_concluir: [], nao_permitem_concluir: [], total_movimentacoes: linha.length,
+      linha_do_tempo: linha.slice(0, -1), ultima: linha[linha.length - 1],
+    },
+  });
+
+  it("acórdão com nome do tribunal ('Provimento em Parte') conta como recurso, e a decisão fica antes dele", () => {
+    const p = comExplicacao([
+      mov("M1", "06/02/2026", "Distribuição", "distribuicao"),
+      mov("M2", "16/03/2026", "Provimento em Parte", "acordao"),
+      mov("M3", "22/05/2026", "Recurso de Revista", "recurso"),
+      mov("M4", "03/07/2026", "Remessa", "remessa"),
+    ]);
+    const e = etapas(p, null);
+    expect(e.map((x) => x.detalhe)).toEqual(["06/02/2026", "Sem registro", "Antes do recurso", "22/05/2026"]);
+    expect(e[3].estado).toBe("current");
+    expect(faseDoCatalogo(p, e[3])).toBe("recurso");
+  });
+
+  it("sentença e audiência do 1º grau aparecem com a data do registro", () => {
+    const p = comExplicacao([
+      mov("M1", "10/01/2026", "Audiência de instrução (realizada)", "audiencia_realizada"),
+      mov("M2", "02/06/2026", "Extinção da execução ou do cumprimento da sentença", "sentenca"),
+    ]);
+    const e = etapas(p, null);
+    expect(e[1].detalhe).toBe("10/01/2026");
+    expect(e[2]).toEqual({ nome: "Decisão", detalhe: "02/06/2026", estado: "current" });
+  });
+});

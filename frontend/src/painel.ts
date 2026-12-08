@@ -40,14 +40,22 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
   const acordao = tipo.includes("acordao");
   const sentenca = tipo.includes("sentenca de primeiro grau");
   const ajuizamento = processo?.instancias.map((i) => i.ajuizamento).filter(Boolean).sort()[0];
-  const audiencia = achar(/audiencia/);
-  const decisao = achar(/procedencia|improcedencia|sentenca|acordao/);
-  const recurso = achar(/recurso|transito em julgado/);
+  // Com a explicação do backend, vale a classificação do catálogo (comum/explicacao_processual.py), que reconhece
+  // "Provimento em Parte", agravos, embargos, extinção etc. Sem ela, os padrões abaixo são a reserva.
+  const explicados = processo?.explicacao ? [...processo.explicacao.linha_do_tempo, processo.explicacao.ultima] : [];
+  const ultimaDe = (...categorias: string[]) =>
+    explicados.filter((m) => categorias.some((c) => (m.categoria ?? "").startsWith(c))).at(-1)?.data_exibicao ?? null;
+  const porPadrao = (padrao: RegExp) => { const m = achar(padrao); return m ? dataBr(m.data) : null };
+  const usaCatalogo = explicados.length > 0;
+  const dataAudiencia = usaCatalogo ? ultimaDe("audiencia") : porPadrao(/audiencia/);
+  const dataDecisao = usaCatalogo ? ultimaDe("sentenca", "acordo") : porPadrao(/procedencia|improcedencia|sentenca|acordao|extincao/);
+  const dataRecurso = usaCatalogo ? ultimaDe("recurso", "acordao", "embargos_julgados", "transito_em_julgado")
+    : porPadrao(/recurso|agravo|provimento|transito em julgado/);
   const achados: [string, string | null][] = [
     ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null],
-    ["Audiência", audiencia ? dataBr(audiencia.data) : null],
-    ["Decisão", decisao ? dataBr(decisao.data) : acordao || sentenca ? "No documento enviado" : null],
-    ["Recurso", recurso ? dataBr(recurso.data) : acordao ? "Acórdão no documento" : null],
+    ["Audiência", dataAudiencia],
+    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso" : null)],
+    ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : null)],
   ];
   const atual = achados.reduce((ultimo, [, d], i) => (d ? i : ultimo), -1);
   return achados.map(([nome, detalhe], i) => ({

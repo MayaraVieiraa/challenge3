@@ -120,7 +120,7 @@ export type Instancia = {
   movimentos: Movimento[];
 };
 export type AfirmacaoDataJud = { texto: string; refs: string[] };
-export type MovimentoExplicado = { id: string; data_exibicao: string; nome: string; rotulo?: string; significado: string };
+export type MovimentoExplicado = { id: string; data_exibicao: string; nome: string; rotulo?: string; categoria?: string; significado: string };
 /** Explicação por regras dos andamentos (comum/explicacao_processual.py): sem LLM, cada frase aponta as movimentações. */
 export type ExplicacaoDataJud = {
   resumo: AfirmacaoDataJud[];
