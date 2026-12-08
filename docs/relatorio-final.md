@@ -135,8 +135,10 @@ Detalhe em `docs/relatorio_mlops.md`. Em resumo:
 - **Isolamento:** a tarefa de uma conta só é lida pela própria conta; os trechos do documento são separados por usuário.
 - **Apagar meus dados:** remove conta, sessões, consentimentos, tarefas, resultados, originais guardados e, no Redis, eventos, trechos e itens na fila.
 - **Exclusão no fim do prazo:** a limpeza (`worker/manutencao.py`) foi verificada em 04/12 num armazenamento local, em
-  buckets de teste: apaga a entrada após 24 h e o original após o prazo. O agendamento no Airflow não foi verificado, e a
-  limpeza não remove registros do banco.
+  buckets de teste: apaga a entrada após 24 h e o original após o prazo. Desde 08/12 ela também limpa o banco: apaga os
+  trechos do usuário com prazo vencido e as sessões expiradas, e tira da tarefa a referência ao original apagado
+  (verificado no Postgres local). Resultados e tarefas não têm prazo próprio e só saem com "apagar meus dados". O
+  agendamento no Airflow não foi verificado.
 - **O que falta:** o texto dos termos aceitos no cadastro (versão e data gravadas no servidor) ainda é rascunho, sem revisão jurídica.
 
 **[Laysa]** Revisão dos avisos.
