@@ -40,20 +40,51 @@ export function etapas(processo: Processo | null, documento: DocumentoEnviado | 
   const acordao = tipo.includes("acordao");
   const sentenca = tipo.includes("sentenca de primeiro grau");
   const ajuizamento = processo?.instancias.map((i) => i.ajuizamento).filter(Boolean).sort()[0];
-  const audiencia = achar(/audiencia/);
-  const decisao = achar(/procedencia|improcedencia|sentenca|acordao/);
-  const recurso = achar(/recurso|transito em julgado/);
-  const achados: [string, string | null][] = [
-    ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null],
-    ["Audiência", audiencia ? dataBr(audiencia.data) : null],
-    ["Decisão", decisao ? dataBr(decisao.data) : acordao || sentenca ? "No documento enviado" : null],
-    ["Recurso", recurso ? dataBr(recurso.data) : acordao ? "Acórdão no documento" : null],
+  // Com a explicação do backend, vale a classificação do catálogo (comum/explicacao_processual.py), que reconhece
+  // "Provimento em Parte", agravos, embargos, extinção etc. Sem ela, os padrões abaixo são a reserva.
+  const explicados = processo?.explicacao ? [...processo.explicacao.linha_do_tempo, processo.explicacao.ultima] : [];
+  const ultimaDe = (...categorias: string[]) =>
+    explicados.filter((m) => categorias.some((c) => (m.categoria ?? "").startsWith(c))).at(-1)?.data_exibicao ?? null;
+  const porPadrao = (padrao: RegExp) => { const m = achar(padrao); return m ? dataBr(m.data) : null };
+  const usaCatalogo = explicados.length > 0;
+  const dataAudiencia = usaCatalogo ? ultimaDe("audiencia") : porPadrao(/audiencia/);
+  const dataDecisao = usaCatalogo ? ultimaDe("sentenca", "acordo") : porPadrao(/procedencia|improcedencia|sentenca|acordao|extincao/);
+  const dataRecurso = usaCatalogo ? ultimaDe("recurso", "acordao", "embargos_julgados", "transito_em_julgado")
+    : porPadrao(/recurso|agravo|provimento|transito em julgado/);
+  // Cobrança do que foi decidido: pela classe ("Cumprimento de sentença", "Execução…") ou por andamento de execução.
+  const classeExecucao = (processo?.instancias ?? []).some((i) => /cumprimento de sentenca|execucao/.test(semAcento(i.classe ?? "")));
+  const dataExecucao = usaCatalogo ? ultimaDe("execucao", "alvara", "pagamento")
+    : porPadrao(/execucao|liquidacao|penhora|alvara/);
+  const emExecucao = classeExecucao || dataExecucao !== null;
+  // Sem andamento de liquidação/penhora, a execução começa quando o cumprimento de sentença foi ajuizado.
+  const inicioCumprimento = (processo?.instancias ?? []).filter((i) => /cumprimento de sentenca|execucao/.test(semAcento(i.classe ?? "")))
+    .map((i) => i.ajuizamento).filter(Boolean).sort()[0];
+  const desdeExecucao = dataExecucao ?? (inicioCumprimento ? dataBr(inicioCumprimento) : null);
+  // Cumprimento de sentença costuma ser um processo à parte: audiência, sentença e recurso ficam no processo principal,
+  // que esta consulta não traz. "Sem registro" ali daria a entender que não aconteceram.
+  const principalFora = "No processo principal";
+  const achados: [string, string | null, boolean][] = [
+    ["Ajuizamento", ajuizamento ? dataBr(ajuizamento) : acordao || sentenca ? "Anterior à decisão" : null, true],
+    ["Audiência", dataAudiencia ?? (classeExecucao ? principalFora : null), dataAudiencia !== null],
+    ["Decisão", dataDecisao ?? (acordao || sentenca ? "No documento enviado" : dataRecurso ? "Antes do recurso"
+      : classeExecucao ? principalFora : emExecucao ? "Antes da execução" : null), true],
+    ["Recurso", dataRecurso ?? (acordao ? "Acórdão no documento" : classeExecucao ? principalFora : null), dataRecurso !== null || acordao],
   ];
-  const atual = achados.reduce((ultimo, [, d], i) => (d ? i : ultimo), -1);
-  return achados.map(([nome, detalhe], i) => ({
+  if (emExecucao) achados.push(["Execução", desdeExecucao ? `Desde ${desdeExecucao}` : "Cobrança em andamento", true]);
+  // Etapa atual: a de data mais recente (um recurso na execução, como o agravo de petição, pode vir depois do início
+  // da cobrança). O que veio do documento enviado conta como mais recente; o resto sem data só desempata pela ordem.
+  const DO_DOCUMENTO = new Set(["No documento enviado", "Acórdão no documento"]);
+  const chave = (detalhe: string) => {
+    const d = /(\d{2})\/(\d{2})\/(\d{4})/.exec(detalhe);
+    if (d) return Number(`${d[3]}${d[2]}${d[1]}`);
+    return DO_DOCUMENTO.has(detalhe) ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+  };
+  const atual = achados.reduce((melhor, [, d, conhecido], i) =>
+    d && conhecido && (melhor < 0 || chave(d) >= chave(achados[melhor][1] as string)) ? i : melhor, -1);
+  return achados.map(([nome, detalhe, conhecido], i) => ({
     nome,
     detalhe: detalhe ?? "Sem registro",
-    estado: i === atual ? "current" : detalhe ? "done" : "next",
+    estado: i === atual ? "current" : detalhe && conhecido ? "done" : "next",
   }));
 }
 
@@ -70,6 +101,7 @@ export function faseDoCatalogo(processo: Processo | null, etapaAtual: Etapa | un
     Decisão: "sentenca",
     Recurso: "recurso",
   };
+  if (etapaAtual?.nome === "Execução") return "execucao";
   return processo && etapaAtual ? porEtapa[etapaAtual.nome] ?? null : null;
 }
 
